@@ -1,0 +1,31 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+
+# local caches: rebuilt from data/ by `buddy db rebuild`
+*.duckdb
+*.duckdb.wal
+.cache/
+
+# my resume, contact details, GitHub evidence, application files and the helper's browser profile
+private/
+
+# private drop folder for job-alert emails
+inbox/*
+!inbox/.gitkeep
+
+# editor / tool state
+.claude/
+.vscode/
+.idea/
+*.tmp

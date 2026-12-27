@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel><title>Made-up test feed</title>
+<item><title>Amazon to lay off 500 employees</title><link>https://news.example.com/a?utm_medium=rss</link>
+<pubDate>Tue, 10 Mar 2026 09:00:00 GMT</pubDate></item>
+<item><title>Ten recipes for the weekend</title><link>https://news.example.com/b</link>
+<pubDate>Tue, 10 Mar 2026 10:00:00 GMT</pubDate></item>
+<item><title>Startup raises $5 million</title><link>https://news.example.com/c</link>
+<pubDate>Mon, 10 Mar 2024 10:00:00 GMT</pubDate></item>
+</channel></rss>

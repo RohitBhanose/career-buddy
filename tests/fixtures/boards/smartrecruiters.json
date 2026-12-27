@@ -1,0 +1,9 @@
+{"list": [
+   {"id": "901", "name": "Graduate Engineer", "releasedDate": "2026-12-10T09:00:00.000Z",
+    "location": {"city": "Bengaluru", "country": "in", "remote": false, "fullLocation": "Bengaluru, KA, India"}},
+   {"id": "902", "name": "Intern, Analytics", "releasedDate": "2026-12-11T09:00:00.000Z",
+    "location": {"city": "Pune", "country": "in", "remote": false, "fullLocation": "Pune, MH, India"}}
+ ],
+ "detail": {"postingUrl": "https://jobs.smartrecruiters.com/Acme/901",
+   "jobAd": {"sections": {"jobDescription": {"title": "Job Description", "text": "<p>Write code.</p>"},
+                          "qualifications": {"title": "Qualifications", "text": "<ul><li>SQL</li></ul>"}}}}}

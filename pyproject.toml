@@ -1,0 +1,59 @@
+[project]
+name = "career-buddy"
+version = "0.1.0"
+description = "A personal career tool: finds jobs a student qualifies for, tracks companies, watches skill trends and coaches weekly."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "httpx",
+    "pydantic",
+    "pyyaml",
+    "typer",
+    "duckdb",
+    "pyarrow",
+    "rapidfuzz",
+    "tenacity",
+    "feedparser",
+    "plotly",
+    "streamlit",
+    "tzdata",
+]
+
+[project.optional-dependencies]
+ai = ["anthropic"]   # only needed when settings.yaml says llm.provider: anthropic_api
+
+[project.scripts]
+buddy = "career_buddy.cli:app"
+
+[dependency-groups]
+dev = ["pytest", "ruff"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/career_buddy"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = ["data", "reports"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "S", "RUF"]
+ignore = [
+    "E501",    # long lines are allowed in regex tables and SQL
+    "S101",    # assert is fine in tests and for internal invariants
+    "S311",    # random sampling here is not cryptographic
+    "RUF001", "RUF002", "RUF003",
+    "B008",    # typer uses calls in defaults
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S"]
+"scripts/*" = ["S603", "S607"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

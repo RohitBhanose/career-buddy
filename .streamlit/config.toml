@@ -1,0 +1,60 @@
+# Chalkboard green with one highlighter yellow. The rest of the look is in dashboard/style.css.
+# Fonts are the ones already on the computer, so no page load asks another site for anything.
+
+[server]
+# Only this computer can open the dashboard: it shows my profile and applications.
+address = "localhost"
+
+[client]
+toolbarMode = "viewer"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+font = "'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif"
+# A DIN face, as on road signs and timetables: Bahnschrift on Windows, DIN Alternate on a Mac.
+headingFont = "Bahnschrift, 'DIN Alternate', 'Segoe UI Variable Display', system-ui, sans-serif"
+baseRadius = "0.3rem"
+baseFontSize = 15
+headingFontSizes = ["2.4rem", "1.5rem", "1.25rem"]
+headingFontWeights = [600, 600, 600]
+showWidgetBorder = true
+
+[theme.light]
+primaryColor = "#0e5f4b"
+backgroundColor = "#f6f9f7"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#15241e"
+linkColor = "#0e5f4b"
+borderColor = "#d5dfd9"
+dataframeHeaderBackgroundColor = "#ecf2ee"
+greenBackgroundColor = "#dcefe7"
+greenTextColor = "#0b5a46"
+orangeBackgroundColor = "#fbe6da"
+orangeTextColor = "#8f3509"
+yellowBackgroundColor = "#ffe066"
+yellowTextColor = "#2b2400"
+grayBackgroundColor = "#e7ede9"
+grayTextColor = "#51625b"
+blueBackgroundColor = "#e7ede9"
+blueTextColor = "#15241e"
+
+[theme.dark]
+primaryColor = "#2c8a70"
+backgroundColor = "#12211c"
+secondaryBackgroundColor = "#182a24"
+textColor = "#ebf2ed"
+linkColor = "#7fd6ba"
+borderColor = "#2f463d"
+dataframeHeaderBackgroundColor = "#1e332b"
+greenBackgroundColor = "#1f4539"
+greenTextColor = "#9fe3cc"
+orangeBackgroundColor = "#4a2a18"
+orangeTextColor = "#f7b691"
+yellowBackgroundColor = "#f4d35e"
+yellowTextColor = "#2b2400"
+grayBackgroundColor = "#263a32"
+grayTextColor = "#a3b8ae"
+blueBackgroundColor = "#263a32"
+blueTextColor = "#ebf2ed"

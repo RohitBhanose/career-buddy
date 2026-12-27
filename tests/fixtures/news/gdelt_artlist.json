@@ -1,0 +1,7 @@
+{"articles": [
+  {"url": "https://www.example.com/story?utm_source=x&id=1#top", "title": "Acme to lay off 1 , 200 employees",
+   "seendate": "20260312T101500Z", "domain": "example.com", "language": "English", "sourcecountry": "India"},
+  {"url": "https://example.org/other/", "title": "Acme opens office", "seendate": "bad date",
+   "domain": "example.org", "language": "English", "sourcecountry": "United States"},
+  {"url": "javascript:alert(1)", "title": "Not a link", "seendate": "20260312T101500Z"}
+]}

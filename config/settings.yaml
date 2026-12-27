@@ -1,0 +1,35 @@
+# Career Buddy settings. Times are stored in UTC and shown in this timezone.
+display_timezone: Asia/Kolkata
+
+http:
+  # Honest identification. No personal details are sent.
+  user_agent: "career-buddy/0.1 (personal student job tracker; low volume)"
+  timeout_seconds: 40
+  attempts: 3
+  default_interval_seconds: 0.3
+  # Minimum seconds between two requests to the same host.
+  host_intervals:
+    api.lever.co: 1.1
+    api.eu.lever.co: 1.1
+    api.gdeltproject.org: 6.5
+    api.smartrecruiters.com: 0.2
+    apply.workable.com: 1.0
+    www.workable.com: 6.0
+    hn.algolia.com: 0.5
+    api.adzuna.com: 2.5
+    himalayas.app: 2.0          # no key, so stay well below their limit
+
+adzuna:
+  daily_call_cap: 25
+
+jobs:
+  inactive_after_days_open: 60
+  inactive_after_reposts: 2
+  repost_window_days: 60
+  suspicious_zero_after_more_than: 10
+
+# Optional AI help. The whole pipeline works with `none`.
+llm:
+  provider: none        # none | claude_cli | anthropic_api
+  model: claude-opus-5-6   # claude-haiku-5-5 costs far less, if its answers are good enough for you
+  daily_call_cap: 50

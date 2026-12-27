@@ -1,0 +1,83 @@
+# Sources
+
+Times are UTC. Every request identifies itself as `career-buddy/0.1 (personal student job tracker; low volume)`.
+
+## First check, 2026-12-26 21:31 to 21:33 UTC
+
+| Source | Request | Status | Note |
+|---|---|---|---|
+| Greenhouse | `boards/stripe/jobs` | 200 | |
+| Lever | `postings/meesho` | 200 | `mistral` returned 404: wrong slug, not an outage |
+| Ashby | `job-board/notion` | 200 | |
+| SmartRecruiters | `companies/freshworks/postings` | 200 | |
+| Recruitee | `hostinger.recruitee.com/api/offers/` | 404 | that company has no board there |
+| Workable | `widget/accounts/huggingface` | 200 | |
+| Student list | `INTERN_INTL.md`, `NEW_GRAD_INTL.md` | 200 | no licence file, private use only |
+| Adzuna | `jobs/in/search/1` without a key | 400 | reachable, but no key was provided, so it is skipped |
+| GDELT DOC API | `artlist` query | 429 | rate limited from the very first call; see the failure log |
+| US WARN dataset | Hugging Face API | 200 | CC BY 4.0, last updated 2026-08-03 |
+| Hacker News (Algolia) | `author_whoishiring` | 200 | |
+| Indeed Hiring Lab | postings by sector, US | 200 | CC BY 4.0 |
+| Indeed Hiring Lab | AI tracker | 200 | CC BY 4.0 |
+| Free Press Journal | headcount article | 200 | |
+| Business Today | headcount article | 200 | |
+
+## Failure log
+
+| Time (UTC) | Source | Status | Note |
+|---|---|---|---|
+| 2026-12-26 21:31 | GDELT | 429 | first call |
+| 2026-12-26 21:32 | GDELT | 429 | after waiting 10 seconds |
+| 2026-12-26 21:37 | GDELT | 429 | after waiting four more minutes |
+| 2026-12-26 22:00 | www.workable.com (5 company names) | 429 | while searching for boards; stopped |
+| 2026-12-26 22:09 | www.workable.com | 429 | one retry, then left alone |
+| 2026-12-26 21:42 | insights.techmahindra.com fact sheet | 403 | guessed address; the press release was used instead |
+| 2026-12-26 21:46 | infosys.com transcripts (4 addresses) | 404 | guessed addresses; the correct ones returned 200 |
+| 2026-12-26 21:48 | tcs.com transcript | 404 | wrong file name; the correct one returned 200 |
+| 2026-12-26 21:49 | GDELT | 429 | backfill search, with waits of up to 10 minutes |
+| 2026-12-26 21:58 | GDELT | 429 | backfill search, with waits of up to 10 minutes |
+| 2026-12-26 21:59 | GDELT | 429 | backfill search, with waits of up to 10 minutes |
+| 2026-12-26 22:10 | GDELT | 429 | backfill search, with waits of up to 10 minutes |
+| 2026-12-26 22:11 | GDELT | 429 | backfill search, with waits of up to 10 minutes |
+| 2026-12-26 22:13 | GDELT | 429 | backfill search, with waits of up to 10 minutes |
+| 2026-12-26 22:25 | GDELT | 429 | backfill search, with waits of up to 10 minutes |
+| 2026-12-26 22:28 | GDELT | 429 | backfill search, with waits of up to 10 minutes |
+| 2026-12-26 22:32 | GDELT | 429 | backfill search, with waits of up to 10 minutes |
+| 2026-12-26 22:33 | GDELT | 429 | backfill search, with waits of up to 10 minutes |
+| 2026-12-26 22:35 | GDELT | 429 | backfill search, with waits of up to 10 minutes |
+| 2026-12-26 22:46 | GDELT | 429 | backfill search, with waits of up to 10 minutes |
+| 2026-12-26 22:49 | GDELT | 429 | backfill search, with waits of up to 10 minutes |
+| 2026-12-26 22:50 | GDELT | 429 | backfill search, with waits of up to 10 minutes |
+| 2026-12-26 22:56 | GDELT | 429 | backfill search |
+| 2026-12-26 22:58 | GDELT | 429 | backfill search, twice |
+| 2026-12-26 23:03 | GDELT | 429 | first `buddy daily`: 2 of 2 searches refused |
+| 2026-12-26 23:08 | GDELT | 429 | second `buddy daily`: 2 of 3 searches refused |
+| 2026-12-26 23:32 | GDELT | 429 | third `buddy daily`: 4 of 6 searches refused |
+| 2026-12-27 00:03 | GDELT | 429 | fourth `buddy daily`: 3 of 5 searches refused |
+| 2026-12-26 22:46 | himalayas.app job pages (10 links of the digest) | 403 | the website refuses automated visitors; not worked around. All 10 were confirmed open through the official API at 22:50 |
+| 2026-12-26 22:53 | pentictonherald.ca article | 429 | one of 175 event links; the other 174 answered 200 |
+| 2026-12-26, time not noted | tcs.com and infosys.com newsrooms, allwork.space | 403 | not used |
+| 2026-12-26, time not noted | guessed newsroom feeds of Accenture, Infosys, Wipro, TCS, Tech Mahindra | 404 | no public feed found; company statements were added by hand with links |
+
+**GDELT, in short:** 27 searches worked and at least 31 were refused with 429 between 21:31 on 26 December and
+00:07 UTC on 27 December. Full coverage is only 12 to
+26 December 2026, not the 12 months the plan asked for. News feeds and hand-checked company statements fill part of the gap.
+The daily run asks for the last three days only and gives up after two refusals.
+
+## Sources in use
+
+| Source | Address | Terms and limits |
+|---|---|---|
+| Greenhouse, Lever, Ashby, SmartRecruiters, Workable | see `config/companies.yaml` | Public posting APIs. Lever at most one request a second, Workable one every six seconds |
+| Himalayas | `https://himalayas.app/jobs/api/search` | Documented API without a key. Credit, unchanged link, no passing on. Private |
+| Student list | `speedyapply/2027-AI-College-Jobs`: `INTERN_INTL.md`, `NEW_GRAD_INTL.md` | No licence file. Private |
+| Adzuna | `https://api.adzuna.com/v1/api/jobs/in/search/{page}` | Skipped: no key was provided. At most 25 calls a day. Private |
+| GDELT DOC API | `https://api.gdeltproject.org/api/v2/doc/doc` | At least 6 seconds between calls |
+| News and company feeds | `config/news.yaml` | Public RSS or Atom; robots.txt is checked before each fetch; headline and link only |
+| US layoff notices | `CanaryWhistle/us-warn-layoffs` on Hugging Face | CC BY 4.0. US only, some states missing. The data ended on 3 July 2026 when read |
+| Hacker News | `https://hn.algolia.com/api/v1/` | Monthly counts only are stored |
+| Indeed Hiring Lab | `hiring-lab/job_postings_tracker`, `hiring-lab/ai-tracker` | CC BY 4.0. India is not included |
+| Headcount | `data/curated/headcount.yaml` | Company fact sheets first, named news reports second, one link per number |
+
+Not used: LinkedIn, Naukri, Internshala, Indeed and Glassdoor (their terms), Recruitee (needs a company token from February 2027),
+The Register (its robots.txt refuses unknown clients).

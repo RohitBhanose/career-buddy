@@ -1,0 +1,9 @@
+{"jobs": [
+  {"id": 11, "title": "Data Engineering Intern", "absolute_url": "https://job-boards.greenhouse.io/acme/jobs/11",
+   "location": {"name": "Bengaluru, India"}, "offices": [], "departments": [{"name": "Data"}],
+   "content": "&lt;h3&gt;Requirements&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;Python &amp;amp; SQL&lt;/li&gt;&lt;/ul&gt;",
+   "first_published": "2026-12-01T10:00:00+05:30", "application_deadline": "2027-01-15T00:00:00Z"},
+  {"id": 12, "title": "Backend Engineer", "absolute_url": "https://job-boards.greenhouse.io/acme/jobs/12",
+   "location": {"name": "Hybrid"}, "offices": [{"name": "Pune", "location": "Pune, India"}], "content": ""},
+  {"id": 13, "title": "", "absolute_url": "https://job-boards.greenhouse.io/acme/jobs/13", "location": {"name": "Remote"}}
+]}

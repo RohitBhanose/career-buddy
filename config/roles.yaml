@@ -1,0 +1,145 @@
+# Rules for classify/roles.py. Patterns ignore case. All are regular expressions.
+#
+# title: tried from top to bottom against the job title; the first match wins, so order matters.
+#   unless: the rule is skipped when this also matches the title.
+# mentions: used by find_roles() on free text such as Hacker News posts.
+
+title:
+  # --- not technical, whatever team it is for ---
+  - role: not_tech
+    why: a recruiting or people role
+    match: '\b(recruiter|recruiting|recruitment|talent (acquisition|partner|sourcer|community)|sourcer|people (partner|operations|ops)|human resources|hrbp|hr (manager|intern|executive|associate|generalist|business))\b'
+    unless: '\b(scientist|software|developer|sde|swe)\b'   # "Applied Scientist - University Talent Acquisition"
+  - role: not_tech
+    why: a physical security or clerical role, not a software one
+    match: '\b(security guard|security (officer|supervisor)\b(?!.*(information|cyber))|data entry|receptionist|housekeeping|driver|warehouse (associate|executive)|delivery (partner|executive|associate))\b'
+    unless: '\b(information|cyber|it) security\b|device driver'
+
+  # --- technical people who work with customers ---
+  - role: other_tech
+    why: a customer-facing technical role (sales, solutions, support or success engineering)
+    match: '\b(sales engineer(ing)?|pre-?sales|solutions? (engineer(ing)?|architect|consultant)|customer (success|support|experience|solutions|reliability)? ?engineer(ing)?|(technical|product|application) support( engineer| specialist| analyst| associate| intern)?|support engineer(ing)?|gtm engineer(ing)?|go[- ]to[- ]market engineer|developer (advocate|advocacy|relations|evangelist)|devrel|implementation (engineer|consultant|specialist)|field (cto|engineering)|deployment strategist|technical account (manager|management))\b'
+    unless: '\b(recruit)'
+  - role: other_tech
+    why: a technical writer
+    match: '\btechnical writer\b'
+  - role: not_tech
+    why: a product, programme or project management role
+    match: '\b(product (manager|management|owner|lead|director)|group product|program(me)? (manager|management|lead|coordinator)|project (manager|management|coordinator)|tpm|scrum master|chief of staff)\b'
+
+  # --- data titles named outright ---
+  - role: data_engineer
+    why: the title names data engineering
+    match: '\b(data (platform |infrastructure |warehouse |pipeline )?engineer(ing)?|analytics engineer(ing)?|etl (developer|engineer)|big data|data (platform|infrastructure|warehouse)\b|(bi|business intelligence) engineer|database engineer)\b|\b(engineer|developer)\b.*\b(etl|data (warehous\w+|pipelines?))\b'
+    unless: '\b(data scien|data analyst|machine learning engineer)'
+  - role: data_analyst
+    why: the title names data or business analysis
+    match: '\b(data analyst|data analytics|analytics (analyst|associate|intern|specialist|consultant|manager|lead)|(bi|business intelligence) (analyst|developer|specialist|intern)|(product|insights?|marketing|growth|reporting|risk|fraud) (data )?analytics?\b|(product|insights|reporting) analyst|analyst[ ,/-]+(data|analytics)|decision analyst|data (strategy|insights?|operations) (analyst|associate|intern|trainee))\b'
+    unless: '\b(data scien)'
+  - role: data_scientist
+    why: the title names data science
+    match: '\b(data scien(ce|tist|tists)|decision scien(ce|tist))\b'
+  - role: research_scientist
+    why: the title names research
+    match: '\b(research (scientist|engineer|fellow|associate(?=.*(machine|ml\b|ai\b|deep|vision|language)))|applied (research )?scientist|researcher|research intern|scientist[ ,/-]+(machine learning|ai\b|ml\b)|(ai|ml|machine learning) scientist)\b'
+    unless: '\b(ux|user|user experience|market|equity|clinical|design|policy|scraping( &| and)?) research'
+
+  # --- business roles, unless the title also has a building verb ---
+  - role: not_tech
+    why: a sales, marketing, finance, legal, design or operations role
+    match: '\b(sales|account (executive|manager|director|management)|business development|bdr|sdr|marketing|marketer|seo|content|copywriter|writer|editor|community|brand|communications?|public relations|partnerships?|counsel|legal|lawyer|paralegal|compliance|finance|financial|accountant|accounting|accounts|payroll|tax|audit(or)?|treasury|procurement|designer|design (lead|manager|director|intern)|ux|ui/ux|illustrator|video|animator|customer (success|support|service|care|experience)|operations|ops (manager|associate|executive|intern)|office|executive assistant|teacher|tutor|trainer|instructor|nurse|doctor|physician|pharmacist|strategy|consultant)\b'
+    unless: '\b(engineer|engineering|developer|programmer|scientist|architect|sde|swe|devops|sre|technical|software|cyber|infosec|information security|security (analyst|consultant|operations|compliance)|sap|salesforce (developer|admin))\b|\bdev ?ops\b|\b(it|machine learning|data) (operations|ops)\b'
+
+  # --- engineering that is not computer science ---
+  - role: other_tech
+    why: a data centre or hardware technician
+    match: '\b(data ?cent(er|re) (technician|engineer|operations)|datacenter|hardware (technician|engineer(ing)?)|(asic|rtl|vlsi|silicon|soc|analog|rf|chip|physical design|design verification)\b.*\b(engineer|design|verification)|network (technician|engineer(ing)?))\b'
+    unless: '\b(software|firmware|embedded)\b'
+  - role: not_tech
+    why: a mechanical, civil, electrical or manufacturing role
+    match: '\b(mechanical|civil|electrical|electronics technician|chemical|manufacturing|industrial|structural|production (engineer|supervisor|manager)\b(?!.*software)|process engineer|hvac|field (service )?(engineer|technician)|maintenance|construction|site engineer|quality (inspector|technician|control)|supplier quality|mechatronics|optical|thermal|packaging|supply chain|logistics|facilities)\b'
+    unless: '\b(software|firmware|embedded|developer|data|machine learning|devops)\b'
+
+  # --- technical roles, most specific first ---
+  - role: mlops
+    why: the title names machine learning operations or ML infrastructure
+    match: '\b(mlops|ml ?-?ops|llmops|(machine learning|ml|ai)(/ml)? (platform|infrastructure|infra|ops|systems|tooling|serving|(operations|deployment) engineer(ing)?)|model (serving|deployment)|inference (platform|infrastructure))\b'
+  - role: ai_llm_engineer
+    why: the title names generative AI, LLMs or applied AI
+    match: '\b(gen[- ]?ai|generative[- ]ai|llms?|large language model|applied ai|agentic|ai agents?|prompt engineer|ai (software )?(engineer|engineering|developer)|(software )?(engineer|developer)\b.*\b(ai\b(?!/ml)|artificial intelligence)|forward deployed ai|ai forward deployed|ai (full[- ]?stack|backend|product engineer|solutions developer|application)|ai\b(?!/ml)(?![^,|(]{0,30}\b(artist|creative|producer|people|livestream|video|talent|policy|ethics))[^,|(]{0,30}\b(intern(ship)?|trainee|apprentice)|intern(ship)?\b[ ,/:(-]+ai\b)'
+    unless: '\b(security|cyber)\b'
+  - role: ml_engineer
+    why: the title names machine learning
+    match: '\b(machine learning|ml|ai/ml|ml/ai|deep learning|computer vision|nlp|natural language|perception|recommendation systems?|speech (recognition|engineer))\b'
+  - role: security
+    why: the title names security
+    match: '\b(security|cyber ?security|cyber|infosec|appsec|penetration|pentest|soc analyst|threat (intelligence|detection|hunter|and abuse)|vulnerability|cryptograph\w+|iam engineer)\b'
+  - role: qa
+    why: the title names testing or quality assurance
+    match: '\b(qa|q\.a\.|quality assurance|sdet|software (development )?engineer in test|(software|automation|manual|embedded) test(er|ing)?|test (engineer(ing)?|automation|analyst|developer|lead)|tester|quality engineer(ing)?|quality analyst)\b'
+  - role: embedded
+    why: the title names embedded or firmware work
+    match: '\b(embedded|firmware|device drivers?|rtos|fpga|bsp|robotics software)\b'
+  - role: devops_sre_platform
+    why: the title names DevOps, reliability, platform or infrastructure work
+    match: '\b(dev ?ops|devsecops|sre|site reliability|reliability engineer(ing)?|(platform|cloud|infrastructure|infra|release|build|systems reliability|production) (engineer(ing)?|developer|architect)|(engineer|developer)\b.*\b(infrastructure|devops|reliability|cloud infrastructure)|(platform|cloud|infrastructure|compute|linux|aws|azure|gcp)( compute| computing)? (specialist|administrator|intern|trainee)|systems? administrator|sys ?admin|cloud operations)\b'
+  - role: mobile
+    why: the title names mobile development
+    match: '\b(android|ios|mobile|flutter|react native)\b'
+  - role: full_stack
+    why: the title says full stack
+    match: '\bfull[- ]?stack\b|\bfullstack\b|\bmern\b|\bmean stack\b'
+  - role: frontend
+    why: the title names frontend work
+    match: '\b(front[- ]?end|(fe|ui) (engineer|developer|trainee|intern)|react(\.?js)? (developer|engineer)|angular developer|web (developer|development|designer & developer)|javascript (developer|engineer|intern|trainee))\b'
+  - role: backend
+    why: the title names backend work
+    match: '\b(back[- ]?end|be (engineer|developer|trainee|intern)|server[- ]side|(engineer|developer)\b.*\b(java|golang|java/go|microservices|distributed systems|spring boot|django)|api (engineer|developer)|(java|python|golang|go|node(\.?js)?|ruby|php|scala|rust|\.net|django) (developer|engineer|development|intern|trainee))\b'
+    unless: '\bfront[- ]?end\b'
+  - role: software
+    why: a general software engineering title
+    match: '\b(software|sde|swe|developer|programmer|member of (the )?technical staff|mts\b|forward[- ]deployed|application engineer(ing)?|founding engineer|product engineer|engineering (intern|internship|manager|lead|director)|(vp|head|director)[ ,of]+engineering|game(play)? (engineer|programmer|development)|systems? (software )?engineer|computer scientist|sde[- ]?\d?|technology (analyst|intern|trainee)|intern(ship)?\b[ ,/:(-]+technology)\b'
+  - role: other_tech
+    why: a technical role outside the listed families
+    match: '\b(solutions|database administrator|dba|it (support|administrator|admin|engineer|specialist|analyst|technician|intern|manager|operations)|information technology|help ?desk|systems? (analyst|intern|trainee)|technical (lead|architect|consultant|specialist|analyst)|architect|technician|technologist|sap|salesforce|erp|simulation|quantitative (developer|researcher|analyst)|blockchain)\b'
+
+# Titles that say nothing on their own. The description decides.
+generic_engineer: '\b(engineer|engineering|graduate (engineer )?trainee|get\b)'
+business_analyst: '\bbusiness analyst\b|^\W*(senior |junior |associate )?analyst\b'
+# Words that show a generic title belongs to software or data work.
+software_department: '\b(engineering|technology|r&d|research and development|software|product development|platform|infrastructure)\b'
+software_words: '\b(software|programming|source code|codebase|coding|python|java\b|javascript|c\+\+|apis?\b|git\b|computer science)'
+data_analysis_words: '\b(sql|dashboards?|data analysis|analytics|power ?bi|tableau|data sets?|datasets?)\b'
+non_software_words: '\b(manufactur\w+|shop floor|assembly line|mechanical|civil|electrical|hvac|autocad|solidworks|construction site)\b'
+
+mentions:
+  software: '\b(software (engineer(s|ing)?|developers?|devs?)|swes?\b|sde[- ]?[1-4]?\b|founding (software |product )?engineers?|product (and [a-z]+ )?engineers?|members? of (the )?technical staff|forward[- ]deployed (software )?engineers?|engineering manager|open[- ]source (developer|engineer)s?|coders\b|(hiring|looking for|seeking) (senior |staff |experienced |exceptional |talented |more )?engineers\b|(principal|staff|senior|lead|junior) (engineer|developer)s?\b|(systems|java|javascript|python|ruby|rails|golang|rust|php) (engineer|developer)s?\b)'
+  backend: '\bback[- ]?end(?=[^.\n|]{0,40}?\b(engineer(s|ing)?|(developer|dev|programmer|swe|lead|role|position)s?)\b)|\b(engineer|developer)s?\s*[(\[:-][^)\]\n.]{0,60}?\bback[- ]?end'
+  frontend: '\bfront[- ]?end(?=[^.\n|]{0,40}?\b(engineer(s|ing)?|(developer|dev|programmer|swe|lead|role|position)s?)\b)|\b(engineer|developer)s?\s*[(\[:-][^)\]\n.]{0,60}?\bfront[- ]?end|\b(react|web) (engineer|developer)s?\b'
+  full_stack: '\bfull[- ]?stack\b'
+  mobile: '\b(mobile|ios|android|react native|flutter)\b(?=[^.\n|]{0,40}?\b(engineer|developer|dev|programmer|lead|role|position)s?\b)|\b(engineer|developer)s?\s*[(\[:-][^)\]\n.]{0,60}?\b(mobile|ios|android)\b'
+  data_engineer: '\b(data (platform |infrastructure )?engineer(s|ing)?\b|analytics engineers?|data (platform|infrastructure) (lead|role)|data (and|&) [a-z]+ engineers?\b)'
+  data_analyst: '\b(data analysts?|analytics analysts?|bi analysts?|business intelligence (analyst|developer)s?|product analysts?)\b|\bbusiness analysts?\b(?=[^\n]{0,60}?\b(sql|data)\b)'
+  data_scientist: '\b(data scientists?\b|data science\b(?=[^.\n|]{0,30}?\b(engineer|role|position|intern|internship|lead|manager)s?\b))'
+  ml_engineer: '\b((machine learning|ml|ai/ml|ml/ai|deep learning|computer vision|nlp|perception)([ /](research |software |systems )?)(engineer|scientist|developer)(s|ing)?\b|(machine learning|computer vision)\b(?=[^.\n|]{0,30}?\b(engineer|role|position)s?\b)|MLEs?\b)'
+  ai_llm_engineer: '\b((applied |generative |gen ?)?ai (software |product |systems |agent |research |infrastructure )?(engineer|developer)s?\b|applied ai\b|llms?\b(?=[^.\n|:]{0,35}?\bengineers?\b)|(gen ?ai|agent) (engineer|developer)s?|(swes?|software engineers?)\s*[,(/-]\s*ai\b)'
+  research_scientist: '\b((research|applied) (scientist|engineer)s?\b|(ai|ml|machine learning) (researcher|scientist)s?\b)'
+  mlops: '\b((mlops|ml ops|llmops)\b(?=[^.\n|]{0,30}?\b(engineer|role|position|lead)s?\b)|(ml|machine learning|ai) (platform|infrastructure|infra|ops) (engineer|lead)(s|ing)?\b)'
+  devops_sre_platform: '\b(dev ?ops|sre\b|sres\b|site reliability|(platform|infrastructure|infra|cloud|reliability) (engineer(s|ing)?|developer|lead)\b)'
+  security: '\b((security|appsec) (engineer|researcher|analyst|architect|lead)(s|ing)?\b|(swes?|software engineers?)\s*[,(/-]\s*(product |application )?security\b|penetration testers?|pentesters?|red team)'
+  qa: '\b(qa\b|sdet\b|quality assurance|quality engineers?|test (automation )?engineers?)'
+  embedded: '\b((embedded|firmware)( software| systems)? (engineer|developer)(s|ing)?\b|embedded (systems|software) (role|position|team))'
+  other_tech: '\b((solutions?|sales|support|customer success|hardware|network|gtm) (engineers?|architects?)\b|developer (advocate|relations)|devrel)'
+
+# Extra patterns for the first line of a post that uses "Company | Role | Place" headings,
+# where a bare "Backend" or "iOS" can only mean a role.
+headline_mentions:
+  backend: '\bback[- ]?end\b'
+  frontend: '\bfront[- ]?end\b'
+  mobile: '\b(mobile|ios|android)\b'
+  software: '\bsoftware engineering\b'
+  mlops: '\b(mlops|llmops)\b'
+  data_scientist: '\bdata science\b'
+  embedded: '\b(embedded|firmware)\b'
+  data_engineer: '\bdata engineering\b'
+  devops_sre_platform: '\b(infrastructure|platform engineering|infra)\b'

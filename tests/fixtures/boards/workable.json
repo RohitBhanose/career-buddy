@@ -1,0 +1,6 @@
+{"name": "Acme", "jobs": [
+  {"title": "Open-Source Engineer", "shortcode": "W1", "url": "https://apply.workable.com/j/W1", "telecommuting": true,
+   "published_on": "2026-12-05", "country": "France", "city": "Paris",
+   "locations": [{"country": "France", "city": "Paris", "hidden": false}],
+   "description": "<p>Ship libraries.</p>", "employment_type": "Full-time", "department": "Open Source"}
+]}

@@ -1,0 +1,380 @@
+# Skill dictionary used by classify/skills.py.
+#
+# id: lower-case key stored in data/.  aliases: other spellings, matched ignoring case.
+# The id itself is not matched unless it is also the name or an alias.
+# context (only for ambiguous names) applies to every alias listed in `words`
+# (default: the name). Other aliases are always accepted.
+#   cased:         only these exact spellings count
+#   reject_before: regex that must NOT match the text just before
+#   reject_after:  regex that must NOT match the text just after
+#   list_only:     the word must sit in a list or next to a programming word
+#   near:          regex that must appear within 200 characters
+#   reject_near:   regex that must not appear within 200 characters
+#   employer:      the name is also a company; see classify/skills.py
+# match_name: false means the display name itself is not matched, only the aliases.
+skills:
+  # --- languages ---
+  - {id: python, name: Python, category: language, aliases: [python3, python 3, py3]}
+  - {id: java, name: Java, category: language, aliases: [core java, java 8, java 11, java 17, j2ee]}
+  - {id: javascript, name: JavaScript, category: language, aliases: [java script, ecmascript, es6, js]}
+  - {id: typescript, name: TypeScript, category: language, aliases: [type script, ts], context: {words: [ts], cased: [TS], list_only: true, reject_after: '^\s?/\s?SCI', near: '(?i)react|\bnode|javascript|python|frontend|front-end'}}
+  - id: c
+    name: C
+    category: language
+    aliases: [c language, c programming, embedded c, ansi c]
+    context:
+      cased: [C]
+      list_only: true
+      reject_before: '(?i:series|class|tier|phase|plan|grade|vitamin|hepatitis|type|section|appendix|option|level|visa)[ -]+$|\b[AB]\)?\s*(?:,|/|&|and|or)\s*$|[°\d]\.?\s?$|\($'
+      reject_after: '^(?:[-&''’$]|\.\s?[A-Z]|\)\s*(?:copyright|\d{4}))'
+  - {id: cpp, name: C++, category: language, aliases: [cpp, c plus plus, modern c++, c++11, c++14, c++17, c++20, c++23]}
+  - {id: csharp, name: "C#", category: language, aliases: [c sharp, csharp]}
+  - id: go
+    name: Go
+    category: language
+    aliases: [golang, go lang, go-lang]
+    context:
+      cased: [Go]
+      list_only: true
+      reject_before: '(?i:ready,? set,?|on the|let''s)\s*$'
+      reject_after: '^(?:\s*-\s*\w|\s+(?i:to|above|beyond|ahead|live|through|further|get|for|on|far|back|out|into|after|global|big|fast|from|all|public)\b|\s+(?i:and)\s+(?i:see|get|make|do|be|find|help|take|explore)\b|[!?''’])'
+  - id: r
+    name: R
+    category: language
+    aliases: [rstudio, r programming, r language, tidyverse, r shiny, rshiny]
+    context:
+      cased: [R]
+      list_only: true
+      reject_before: '(?i:\bh\s*/\s*)$|\($|\d\.?\s?$|[A-Z]\.\s?$'
+      reject_after: '^(?:\s?&|[-''’$]|\.\s?[A-Za-z]|\s?/\s?(?i:GA)\b|\s+(?i:us)\b|\))'
+  - id: rust
+    name: Rust
+    category: language
+    aliases: [rustlang]
+    context:
+      words: [rust]
+      reject_before: '(?i:anti|stop|prevent)[ -]$'
+      reject_after: '^(?i:[ -]?(?:proof|resistan|removal|belt|prevention|inhibit|free))'
+  - id: swift
+    name: Swift
+    category: language
+    aliases: [swiftui, swift ui]
+    context:
+      cased: [Swift]
+      list_only: true
+      reject_after: '^\s+(?i:action|response|resolution|execution|delivery|decision|payments?|network|code\b(?! base)|messages?|and\s+(?:decisive|efficient|effective|accurate)|but)\b'
+  - {id: kotlin, name: Kotlin, category: language}
+  - {id: scala, name: Scala, category: language}
+  - id: ruby
+    name: Ruby
+    category: language
+    context:
+      words: [ruby]
+      reject_before: '(?i:\b(?:ms|mrs|dr)\.?\s)$'
+      reject_after: '^\s+(?i:tuesday)\b'
+  - {id: php, name: PHP, category: language, aliases: [php8]}
+  - {id: perl, name: Perl, category: language}
+  - id: dart
+    name: Dart
+    category: language
+    context: {cased: [Dart], near: '(?i)flutter|programming|\bjava\b|kotlin|swift|typescript'}
+  - {id: sql, name: SQL, category: language, aliases: [t-sql, tsql, ansi sql, sql queries, sql scripting]}
+  - {id: matlab, name: MATLAB, category: language}
+  - id: julia
+    name: Julia
+    category: language
+    context: {cased: [Julia], list_only: true, near: '(?i)\bpython\b|matlab|fortran|numerical|scientific computing|\bjulia programming'}
+  - {id: elixir, name: Elixir, category: language}
+  - {id: erlang, name: Erlang, category: language}
+  - {id: haskell, name: Haskell, category: language}
+  - {id: clojure, name: Clojure, category: language, aliases: [clojurescript]}
+  - {id: ocaml, name: OCaml, category: language}
+  - {id: fsharp, name: "F#", category: language, aliases: [fsharp]}
+  - {id: objective_c, name: Objective-C, category: language, aliases: [objective c, objc, obj-c]}
+  - {id: lua, name: Lua, category: language}
+  - {id: groovy, name: Groovy, category: language, context: {cased: [Groovy], list_only: true}}
+  - {id: solidity, name: Solidity, category: language}
+  - {id: zig, name: Zig, category: language, context: {cased: [Zig], list_only: true}}
+  - {id: bash, name: Bash, category: language, aliases: [shell scripting, shell scripts, shell script, unix shell, zsh]}
+  - {id: powershell, name: PowerShell, category: language}
+  - id: assembly
+    name: Assembly
+    category: language
+    aliases: [assembly language, assembler, arm assembly, x86 assembly]
+    context: {cased: [Assembly, assembly], list_only: true, near: '(?i)\bC\+\+|firmware|embedded|\bc/c\+\+|microcontroller|reverse engineer'}
+  - {id: fortran, name: Fortran, category: language}
+  - {id: cobol, name: COBOL, category: language}
+  - {id: vba, name: VBA, category: language, aliases: [excel vba, excel macros]}
+  - {id: abap, name: ABAP, category: language}
+  - {id: apex, name: Apex, category: language, context: {cased: [Apex], near: '(?i)salesforce|visualforce|soql|lightning'}}
+  - {id: verilog, name: Verilog, category: language, aliases: [systemverilog, system verilog]}
+  - {id: vhdl, name: VHDL, category: language}
+
+  # --- data ---
+  - {id: excel, name: Excel, category: tools, aliases: [ms excel, ms-excel, microsoft excel, advanced excel, excel spreadsheets, excel skills, pivot tables, vlookup], context: {cased: [Excel, EXCEL], reject_before: '(?i:\b(?:to|will|you|can|who|we|they|students|help)\s+)$', reject_after: '^\s+(?i:at|in|as|with|when|here|beyond|by)\b'}}
+  - {id: pandas, name: pandas, category: data}
+  - {id: numpy, name: NumPy, category: data}
+  - {id: polars, name: Polars, category: data}
+  - {id: scipy, name: SciPy, category: data}
+  - {id: matplotlib, name: Matplotlib, category: data, aliases: [seaborn]}
+  - {id: jupyter, name: Jupyter, category: data, aliases: [jupyter notebook, jupyter notebooks]}
+  - id: spark
+    name: Spark
+    category: data
+    aliases: [apache spark, pyspark, spark sql, spark streaming]
+    context:
+      cased: [Spark]
+      reject_before: '(?i:\b(?:a|the|to|that|will|can)\s+)$'
+      reject_after: '^\s+(?i:creativity|innovation|joy|change|curiosity|conversation|ideas?|your|a|an|the|new|meaningful|growth|interest|of|something|inspiration|action|excitement|delight)\b'
+  - {id: hadoop, name: Hadoop, category: data, aliases: [hdfs, mapreduce, map reduce]}
+  - id: hive
+    name: Hive
+    category: data
+    aliases: [apache hive, hiveql]
+    context: {cased: [Hive, HIVE], near: '(?i)hadoop|spark|presto|trino|hdfs|impala|kafka|airflow|\bsql\b'}
+  - {id: kafka, name: Kafka, category: data, aliases: [apache kafka, kafka streams]}
+  - {id: flink, name: Flink, category: data, aliases: [apache flink]}
+  - id: airflow
+    name: Airflow
+    category: data
+    aliases: [apache airflow]
+    context: {reject_near: '(?i)\bhvac\b|\bcooling\b|\bthermal\b|\bduct(?:s|work)?\b|\bcfm\b|ventilation|computational fluid'}
+  - {id: dagster, name: Dagster, category: data}
+  - {id: prefect, name: Prefect, category: data, context: {cased: [Prefect], near: '(?i)airflow|dagster|pipeline|orchestrat'}}
+  - id: dbt
+    name: dbt
+    category: data
+    aliases: [data build tool]
+    context: {reject_near: '(?i)therap|behaviou?ral|clinical|psych|biotechnology|direct benefit'}
+  - {id: snowflake, name: Snowflake, category: data, context: {cased: [Snowflake, snowflake], employer: true, reject_after: '^\s+(?i:schema)\b'}}
+  - {id: databricks, name: Databricks, category: data, aliases: [delta lake, unity catalog], context: {words: [databricks], employer: true}}
+  - {id: bigquery, name: BigQuery, category: data, aliases: [big query, google bigquery]}
+  - {id: redshift, name: Redshift, category: data, aliases: [amazon redshift, aws redshift]}
+  - {id: synapse, name: Azure Synapse, category: data, aliases: [synapse analytics]}
+  - {id: azure_data_factory, name: Azure Data Factory, category: data}
+  - {id: aws_glue, name: AWS Glue, category: data, aliases: [glue], context: {words: [glue], cased: [Glue], list_only: true, near: '\bAWS\b|Athena|Redshift|\bS3\b'}}
+  - {id: trino, name: Trino, category: data, aliases: [prestodb, prestosql]}
+  - {id: iceberg, name: Apache Iceberg, category: data, aliases: [iceberg tables, hudi]}
+  - {id: fivetran, name: Fivetran, category: data, aliases: [airbyte]}
+  - {id: informatica, name: Informatica, category: data, aliases: [talend, ssis]}
+  - {id: etl, name: ETL, category: data, aliases: [elt, etl pipelines, etl/elt]}
+  - {id: data_pipelines, name: Data pipelines, category: data, aliases: [data pipeline, data ingestion, data integration pipelines]}
+  - {id: data_warehousing, name: Data warehousing, category: data, aliases: [data warehouse, data warehouses, data lake, data lakes, lakehouse]}
+  - {id: data_modeling, name: Data modeling, category: data, aliases: [data modelling, dimensional modeling, dimensional modelling]}
+  - {id: tableau, name: Tableau, category: data}
+  - {id: power_bi, name: Power BI, category: data, aliases: [powerbi, power-bi, dax]}
+  - {id: looker, name: Looker, category: data, aliases: [lookml, looker studio, data studio]}
+  - {id: superset, name: Superset, category: data, aliases: [apache superset, metabase], context: {words: [superset], cased: [Superset]}}
+  - {id: business_intelligence, name: Business intelligence, category: data, aliases: [bi, bi tools, bi tool], context: {words: [bi], cased: [BI], reject_after: '^-'}}
+  - {id: data_visualization, name: Data visualization, category: data, aliases: [data visualisation, dashboarding, dashboards], context: {words: [dashboards], near: '(?i)\bsql\b|tableau|power ?bi|looker|analytics|\bmetrics\b|reporting|visuali[sz]'}}
+  - {id: data_analysis, name: Data analysis, category: data, aliases: [data analytics, analyze data, analyzing data, exploratory data analysis]}
+  - {id: data_science, name: Data science, category: data}
+  - {id: statistics, name: Statistics, category: data, aliases: [statistical analysis, statistical modeling, statistical modelling, statistical methods]}
+  - {id: ab_testing, name: A/B testing, category: data, aliases: [a/b tests, a/b test, ab testing, split testing]}
+  - {id: sas, name: SAS, category: data, context: {cased: [SAS], near: '(?i)\bsql\b|spss|stata|analytics|statistic|programming|python|\bexcel\b'}}
+  - {id: spss, name: SPSS, category: data, aliases: [stata]}
+
+  # --- machine learning ---
+  - {id: machine_learning, name: Machine learning, category: ml, aliases: [machine-learning, ml, ai/ml, ml/ai], context: {words: [ml], cased: [ML], reject_before: '\d\s?$'}}
+  - {id: deep_learning, name: Deep learning, category: ml, aliases: [deep-learning, neural networks, neural network]}
+  - {id: artificial_intelligence, name: Artificial intelligence, category: ml}
+  - {id: nlp, name: NLP, category: ml, aliases: [natural language processing]}
+  - {id: computer_vision, name: Computer vision, category: ml, aliases: [image processing, yolo]}
+  - {id: opencv, name: OpenCV, category: ml}
+  - {id: speech_recognition, name: Speech recognition, category: ml, aliases: [speech-to-text, text-to-speech, automatic speech recognition]}
+  - {id: reinforcement_learning, name: Reinforcement learning, category: ml, aliases: [rlhf]}
+  - {id: recommender_systems, name: Recommender systems, category: ml, aliases: [recommendation systems, recommendation engine, recommendation engines, recsys]}
+  - {id: time_series, name: Time series forecasting, category: ml, aliases: [time series, time-series forecasting, forecasting models], context: {words: [time series], reject_after: '^[ -](?i:databases?\b|db\b|data ?stores?\b)'}}
+  - {id: pytorch, name: PyTorch, category: ml, aliases: [py torch]}
+  - {id: tensorflow, name: TensorFlow, category: ml, aliases: [tensor flow]}
+  - {id: keras, name: Keras, category: ml}
+  - {id: jax, name: JAX, category: ml, context: {cased: [JAX, Jax], near: '(?i)pytorch|tensorflow|flax|\bmachine learning\b|\bML\b|numpy'}}
+  - {id: scikit_learn, name: scikit-learn, category: ml, aliases: [scikit learn, sklearn, sci-kit learn]}
+  - {id: xgboost, name: XGBoost, category: ml, aliases: [lightgbm, gradient boosting, catboost]}
+  - {id: hugging_face, name: Hugging Face, category: ml, aliases: [huggingface], context: {words: [hugging face], employer: true}}
+  - {id: transformers, name: Transformer models, category: ml, aliases: [transformer models, transformer architectures, transformer-based, diffusion transformer, diffusion transformers, vision transformers]}
+  - {id: feature_engineering, name: Feature engineering, category: ml, aliases: [feature store, feature stores]}
+  - {id: model_evaluation, name: Model evaluation, category: ml, aliases: [model evaluations, llm evals, llm evaluation, evals]}
+  - {id: model_serving, name: Model serving, category: ml, aliases: [model deployment, model inference, inference optimization, vllm, triton inference server, tensorrt]}
+  - {id: mlops, name: MLOps, category: ml, aliases: [ml ops, ml-ops, llmops]}
+  - {id: mlflow, name: MLflow, category: ml}
+  - {id: kubeflow, name: Kubeflow, category: ml}
+  - {id: sagemaker, name: SageMaker, category: ml, aliases: [aws sagemaker, amazon sagemaker]}
+  - {id: vertex_ai, name: Vertex AI, category: ml}
+  - {id: cuda, name: CUDA, category: ml, aliases: [gpu programming]}
+
+  # --- AI and LLMs ---
+  - {id: llm, name: LLMs, category: ai_llm, aliases: [llm, large language model, large language models, language models, foundation models]}
+  - {id: generative_ai, name: Generative AI, category: ai_llm, aliases: [genai, gen ai, gen-ai]}
+  - {id: rag, name: RAG, category: ai_llm, aliases: [retrieval augmented generation, retrieval-augmented generation], context: {cased: [RAG], reject_after: '^\s+(?i:status|rating|report)'}}
+  - {id: ai_agents, name: AI agents, category: ai_llm, aliases: [ai agent, agentic, llm agents, agentic workflows, multi-agent, llm-based agents, intelligent agents, autonomous agents, agent orchestration]}
+  - {id: prompt_engineering, name: Prompt engineering, category: ai_llm, aliases: [prompt design]}
+  - {id: fine_tuning, name: Fine-tuning, category: ai_llm, aliases: [fine tuning, finetuning, fine-tune llms, lora]}
+  - {id: embeddings, name: Embeddings, category: ai_llm, aliases: [vector embeddings], context: {words: [embeddings], cased: [embeddings, Embeddings]}}
+  - {id: vector_databases, name: Vector databases, category: ai_llm, aliases: [vector database, vector db, vector dbs, vector search, pinecone, weaviate, qdrant, milvus, chromadb, faiss, pgvector]}
+  - {id: langchain, name: LangChain, category: ai_llm, aliases: [langgraph, lang chain]}
+  - {id: llamaindex, name: LlamaIndex, category: ai_llm, aliases: [llama index]}
+  - {id: openai_api, name: OpenAI API, category: ai_llm, aliases: [openai apis, gpt-4, gpt-5, gpt4]}
+  - {id: claude_api, name: Claude API, category: ai_llm, aliases: [anthropic api, claude], context: {words: [claude], cased: [Claude, claude], near: '(?i)\bllms?\b|openai|gpt|python|\bstack\b|anthropic|agents?\b'}}
+  - {id: mcp, name: Model Context Protocol, category: ai_llm, aliases: [mcp servers, mcp server, mcp], context: {words: [mcp], cased: [MCP]}}
+  - {id: ai_coding_tools, name: AI coding tools, category: ai_llm, aliases: [github copilot, claude code, ai coding assistants, ai coding assistant]}
+
+  # --- cloud ---
+  - {id: aws, name: AWS, category: cloud, aliases: [amazon web services, ec2, aws lambda, amazon lambda, amazon lambdas, cloudformation, amazon s3]}
+  - {id: gcp, name: GCP, category: cloud, aliases: [google cloud, google cloud platform]}
+  - {id: azure, name: Azure, category: cloud, aliases: [microsoft azure]}
+  - {id: oracle_cloud, name: Oracle Cloud, category: cloud, aliases: [oracle cloud infrastructure, oci], context: {words: [oci], cased: [OCI], near: '(?i)oracle|\baws\b|azure|\bgcp\b'}}
+  - {id: cloudflare, name: Cloudflare, category: cloud, aliases: [cloudflare workers], context: {words: [cloudflare], employer: true}}
+  - {id: serverless, name: Serverless, category: cloud, aliases: [lambda functions, cloud functions, cloud run]}
+  - {id: firebase, name: Firebase, category: cloud, aliases: [firestore]}
+  - {id: supabase, name: Supabase, category: cloud}
+  - {id: vercel, name: Vercel, category: cloud}
+  - {id: heroku, name: Heroku, category: cloud}
+  - {id: cloud_computing, name: Cloud computing, category: cloud, aliases: [cloud platforms, cloud infrastructure, cloud services, cloud technologies, cloud-native, cloud native]}
+
+  # --- devops ---
+  - {id: docker, name: Docker, category: devops, aliases: [containerization, containerisation, containerized, dockerfile]}
+  - {id: kubernetes, name: Kubernetes, category: devops, aliases: [k8s, eks, gke, aks, helm charts]}
+  - {id: terraform, name: Terraform, category: devops, aliases: [infrastructure as code, infrastructure-as-code, pulumi]}
+  - {id: ansible, name: Ansible, category: devops}
+  - {id: chef, name: Chef, category: devops, context: {cased: [Chef], near: '(?i)puppet|ansible|terraform|devops|configuration management'}}
+  - {id: puppet, name: Puppet, category: devops, context: {cased: [Puppet], near: '(?i)\bchef\b|ansible|terraform|devops|configuration management|infrastructure'}}
+  - {id: linux, name: Linux, category: devops, aliases: [unix, ubuntu, linux kernel]}
+  - {id: ci_cd, name: CI/CD, category: devops, aliases: [ci / cd, continuous integration, continuous delivery, continuous deployment, ci pipelines, cicd, ci-cd]}
+  - {id: jenkins, name: Jenkins, category: devops}
+  - {id: github_actions, name: GitHub Actions, category: devops, aliases: [gitlab ci, circleci, circle ci]}
+  - {id: argocd, name: Argo CD, category: devops, aliases: [argocd, gitops]}
+  - {id: prometheus, name: Prometheus, category: devops}
+  - {id: grafana, name: Grafana, category: devops}
+  - {id: datadog, name: Datadog, category: devops, context: {words: [datadog], employer: true}}
+  - {id: splunk, name: Splunk, category: devops, context: {words: [splunk], employer: true}}
+  - {id: observability, name: Observability, category: devops, aliases: [opentelemetry, open telemetry, distributed tracing]}
+  - {id: nginx, name: Nginx, category: devops}
+  - {id: networking, name: Networking, category: devops, aliases: [tcp/ip, computer networks, network protocols, dns, load balancing, load balancers]}
+  - {id: nix, name: Nix, category: devops, aliases: [nixos], context: {words: [nix], cased: [Nix]}}
+
+  # --- backend ---
+  - {id: nodejs, name: Node.js, category: backend, aliases: [nodejs, node js, node], context: {words: [node], cased: [Node], near: '(?i)javascript|typescript|react|express|\bnpm\b|backend|full[- ]stack'}}
+  - {id: express, name: Express.js, category: backend, aliases: [expressjs, express js, express], context: {words: [express], cased: [Express], list_only: true, near: '(?i)\bnode|javascript|typescript|mongo'}}
+  - {id: nestjs, name: NestJS, category: backend, aliases: [nest.js]}
+  - {id: django, name: Django, category: backend}
+  - {id: flask, name: Flask, category: backend, context: {words: [flask], reject_before: '(?i:\b(?:vacuum|water|hip|volumetric|erlenmeyer)\s+)$', reject_near: '(?i)laborator|reagent|pipett'}}
+  - {id: fastapi, name: FastAPI, category: backend, aliases: [fast api]}
+  - {id: spring, name: Spring, category: backend, aliases: [spring boot, springboot, spring framework, spring mvc], context: {words: [spring], cased: [Spring], near: '(?i)\bjava\b|kotlin|hibernate|microservice', reject_after: '^\s+(?i:20\d\d|semester|term|intern|cohort|season)'}}
+  - {id: hibernate, name: Hibernate, category: backend, context: {cased: [Hibernate], near: '(?i)\bjava\b|spring|\borm\b'}}
+  - {id: rails, name: Ruby on Rails, category: backend, aliases: [rails, ror], context: {words: [rails, ror], cased: [Rails, RoR], reject_before: '(?i:\b(?:guard|hand|grab|off the)[ -]?)$'}}
+  - {id: laravel, name: Laravel, category: backend}
+  - {id: dotnet, name: .NET, category: backend, aliases: [dotnet, asp.net, .net core, vb.net, entity framework]}
+  - {id: phoenix, name: Phoenix, category: backend, aliases: [phoenix liveview], context: {words: [phoenix], cased: [Phoenix], near: '(?i)elixir|erlang'}}
+  - {id: rest_api, name: REST APIs, category: backend, aliases: [restful, rest api, rest apis, restful apis, restful services, api development, rest], context: {words: [rest], cased: [REST], reject_before: '(?i:\bthe\s+)$', reject_after: '^\s+(?i:of|assured)\b'}}
+  - {id: graphql, name: GraphQL, category: backend}
+  - {id: grpc, name: gRPC, category: backend, aliases: [protobuf, protocol buffers]}
+  - {id: microservices, name: Microservices, category: backend, aliases: [microservice, micro-services, service-oriented architecture]}
+  - {id: rabbitmq, name: RabbitMQ, category: backend, aliases: [message queues, message queue, message brokers, amazon sqs]}
+  - {id: celery, name: Celery, category: backend, context: {cased: [Celery], near: '(?i)python|django|flask|redis|rabbitmq'}}
+  - {id: websockets, name: WebSockets, category: backend, aliases: [websocket, socket.io, webrtc]}
+  - {id: oauth, name: OAuth, category: backend, aliases: [oauth2, openid connect, saml, single sign-on]}
+
+  # --- frontend ---
+  - {id: react, name: React, category: frontend, aliases: [react.js, reactjs], context: {words: [react], reject_before: '(?i:\b(?:we|you|quickly|will|how to|ability to|able to|to)\s+)$', reject_after: '^(?i:[ -]?native\b|\s+(?:to|quickly|fast|with urgency|with speed|and respond|appropriately|in real|when)\b)'}}
+  - {id: nextjs, name: Next.js, category: frontend, aliases: [nextjs, next js]}
+  - {id: angular, name: Angular, category: frontend, aliases: [angularjs, angular.js]}
+  - {id: vue, name: Vue.js, category: frontend, aliases: [vue, vuejs, vue.js, nuxt, nuxt.js]}
+  - {id: svelte, name: Svelte, category: frontend, aliases: [sveltekit]}
+  - {id: redux, name: Redux, category: frontend}
+  - {id: jquery, name: jQuery, category: frontend}
+  - {id: html, name: HTML, category: frontend, aliases: [html5]}
+  - {id: css, name: CSS, category: frontend, aliases: [css3]}
+  - {id: sass, name: Sass, category: frontend, aliases: [scss]}
+  - {id: less_css, name: Less, category: frontend, aliases: [less.js, less], context: {words: [less], cased: [LESS, Less], near: '(?i)\bsass\b|\bscss\b|\bcss\b'}}
+  - {id: tailwind, name: Tailwind CSS, category: frontend, aliases: [tailwind, tailwindcss]}
+  - {id: bootstrap, name: Bootstrap, category: frontend, context: {cased: [Bootstrap], near: '(?i)\bcss\b|\bhtml\b|jquery|frontend|front-end'}}
+  - {id: webpack, name: Webpack, category: frontend, aliases: [vite bundler]}
+  - {id: three_js, name: Three.js, category: frontend, aliases: [threejs, webgl, webgpu]}
+  - {id: d3, name: D3.js, category: frontend, aliases: [d3js]}
+  - {id: web_accessibility, name: Web accessibility, category: frontend, aliases: [wcag, a11y]}
+  - {id: webassembly, name: WebAssembly, category: frontend, aliases: [wasm]}
+
+  # --- mobile ---
+  - {id: android, name: Android, category: mobile, aliases: [android sdk, jetpack compose, android studio]}
+  - {id: ios, name: iOS, category: mobile, aliases: [uikit, xcode, cocoa touch]}
+  - {id: react_native, name: React Native, category: mobile, aliases: [react-native, reactnative]}
+  - {id: flutter, name: Flutter, category: mobile}
+  - {id: mobile_development, name: Mobile development, category: mobile, aliases: [mobile app development, mobile apps development, mobile engineering]}
+
+  # --- databases ---
+  - {id: postgresql, name: PostgreSQL, category: database, aliases: [postgres, postgre sql, psql, aurora postgres]}
+  - {id: mysql, name: MySQL, category: database, aliases: [mariadb]}
+  - {id: sqlite, name: SQLite, category: database}
+  - {id: sql_server, name: SQL Server, category: database, aliases: [ms sql, mssql, ms-sql]}
+  - id: oracle_db
+    name: Oracle Database
+    category: database
+    aliases: [oracle db, pl/sql, plsql, oracle sql, oracle]
+    context: {words: [oracle], cased: [Oracle, ORACLE], near: '(?i)\bsql\b|database|postgres|mysql|db2|\bdba\b|pl/sql', reject_after: '^\s+(?i:cloud|fusion|netsuite|hcm|financials|erp|corporation|is)\b|^[''’]s'}
+  - {id: mongodb, name: MongoDB, category: database, aliases: [mongo, mongo db], context: {words: [mongodb], employer: true}}
+  - {id: redis, name: Redis, category: database, aliases: [memcached]}
+  - {id: elasticsearch, name: Elasticsearch, category: database, aliases: [elastic search, opensearch, elk stack, elastic], context: {words: [elastic], cased: [Elastic], employer: true, list_only: true, reject_after: '^\s+(?i:compute|beanstalk|load|container|kubernetes|cloud|file|map)\b'}}
+  - {id: cassandra, name: Cassandra, category: database, aliases: [scylladb]}
+  - {id: dynamodb, name: DynamoDB, category: database, aliases: [dynamo db]}
+  - {id: clickhouse, name: ClickHouse, category: database, context: {words: [clickhouse], employer: true}}
+  - {id: graph_databases, name: Graph databases, category: database, aliases: [graph database, neo4j]}
+  - {id: nosql, name: NoSQL, category: database, aliases: [no-sql]}
+  - {id: relational_databases, name: Relational databases, category: database, aliases: [relational database, rdbms, database design, database systems, dbms]}
+
+  # --- security ---
+  - {id: application_security, name: Application security, category: security, aliases: [appsec, owasp, secure coding, product security]}
+  - {id: network_security, name: Network security, category: security, aliases: [firewalls, zero trust]}
+  - {id: cloud_security, name: Cloud security, category: security}
+  - {id: penetration_testing, name: Penetration testing, category: security, aliases: [pentesting, pen testing, ethical hacking, red teaming, burp suite]}
+  - {id: cryptography, name: Cryptography, category: security, aliases: [encryption, cryptographic]}
+  - {id: iam, name: Identity and access management, category: security, aliases: [iam, identity and access], context: {words: [iam], cased: [IAM]}}
+  - {id: siem, name: SIEM, category: security, aliases: [security operations center, security incident response], context: {words: [siem], cased: [SIEM]}}
+  - {id: vulnerability_management, name: Vulnerability management, category: security, aliases: [threat modeling, threat modelling, vulnerability assessment]}
+
+  # --- testing ---
+  - {id: unit_testing, name: Unit testing, category: testing, aliases: [unit tests, test-driven development, tdd, integration testing, integration tests]}
+  - {id: test_automation, name: Test automation, category: testing, aliases: [automated testing, automation testing, qa automation]}
+  - {id: manual_testing, name: Manual testing, category: testing, aliases: [test cases, test plans]}
+  - {id: selenium, name: Selenium, category: testing, aliases: [appium]}
+  - {id: cypress, name: Cypress, category: testing}
+  - {id: playwright, name: Playwright, category: testing, aliases: [puppeteer]}
+  - {id: pytest, name: pytest, category: testing}
+  - {id: junit, name: JUnit, category: testing, aliases: [testng, mockito]}
+  - {id: jest, name: Jest, category: testing, context: {cased: [Jest]}}
+
+  # --- embedded and hardware ---
+  - {id: embedded_systems, name: Embedded systems, category: embedded, aliases: [embedded software, embedded linux, embedded development]}
+  - {id: firmware, name: Firmware, category: embedded}
+  - {id: rtos, name: RTOS, category: embedded, aliases: [freertos, real-time operating system, real-time operating systems]}
+  - {id: microcontrollers, name: Microcontrollers, category: embedded, aliases: [microcontroller, stm32, arm cortex, esp32, arduino, raspberry pi]}
+  - {id: fpga, name: FPGA, category: embedded, aliases: [fpgas, asic, rtl design]}
+  - {id: ros, name: ROS, category: embedded, aliases: [ros2, robot operating system], context: {words: [ros], cased: [ROS]}}
+  - {id: device_drivers, name: Device drivers, category: embedded, aliases: [device driver, kernel drivers]}
+  - {id: can_bus, name: CAN bus, category: embedded, aliases: [can protocol, canbus]}
+  - {id: iot, name: IoT, category: embedded, aliases: [internet of things]}
+
+  # --- tools ---
+  - {id: git, name: Git, category: tools, aliases: [version control]}
+  - {id: jira, name: Jira, category: tools, aliases: [confluence], context: {words: [confluence], cased: [Confluence]}}
+  - {id: figma, name: Figma, category: tools, context: {words: [figma], employer: true, near: '(?i)design|\bux\b|\bui\b|prototyp|wireframe|sketch'}}
+  - {id: postman, name: Postman, category: tools, context: {cased: [Postman], employer: true, list_only: true}}
+  - {id: salesforce, name: Salesforce, category: tools, context: {words: [salesforce], employer: true, reject_after: '^(?:-(?i:style|like)|\s+(?:CEO|CTO|founder|co-founder))'}}
+  - {id: sap, name: SAP, category: tools, context: {cased: [SAP]}}
+  - {id: unity, name: Unity, category: tools, aliases: [unity3d], context: {words: [unity], cased: [Unity], near: '(?i)\bgam(?:e|es|ing)\b|unreal|\bC#|\b3D\b|\bAR/VR\b|\bVR\b'}}
+  - {id: unreal, name: Unreal Engine, category: tools, aliases: [unreal, ue5], context: {words: [unreal], cased: [Unreal]}}
+  - {id: blockchain, name: Blockchain, category: tools, aliases: [smart contracts, ethereum, web3]}
+
+  # --- concepts ---
+  - {id: data_structures, name: Data structures, category: concept, aliases: [data structure, dsa]}
+  - {id: algorithms, name: Algorithms, category: concept, aliases: [algorithm design, algorithmic]}
+  - {id: oop, name: Object-oriented programming, category: concept, aliases: [oop, oops concepts, object oriented programming, object-oriented design, object oriented design]}
+  - {id: functional_programming, name: Functional programming, category: concept}
+  - {id: system_design, name: System design, category: concept, aliases: [systems design, software architecture, software design]}
+  - {id: distributed_systems, name: Distributed systems, category: concept, aliases: [distributed system, distributed computing]}
+  - {id: operating_systems, name: Operating systems, category: concept, aliases: [operating system internals, os internals]}
+  - {id: concurrency, name: Concurrency, category: concept, aliases: [multithreading, multi-threading, parallel programming, parallel computing, asynchronous programming]}
+  - {id: compilers, name: Compilers, category: concept, aliases: [compiler design, llvm, compiler]}
+  - {id: performance_optimization, name: Performance optimization, category: concept, aliases: [performance optimisation, performance tuning, profiling and optimization, low-latency, low latency]}
+  - {id: linear_algebra, name: Linear algebra, category: concept, aliases: [probability theory, calculus, discrete math, discrete mathematics]}
+  - {id: agile, name: Agile, category: concept, aliases: [scrum, kanban, agile methodologies], context: {words: [agile], cased: [Agile], reject_after: '^\s+(?i:environment|team|company|culture|organi[sz]ation|way)'}}

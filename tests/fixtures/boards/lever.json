@@ -1,0 +1,7 @@
+[{"id": "a1", "text": "ML Intern", "hostedUrl": "https://jobs.lever.co/acme/a1", "createdAt": 1796121000000,
+  "country": "IN", "workplaceType": "onsite",
+  "categories": {"location": "Noida, Uttar Pradesh", "allLocations": ["Noida, Uttar Pradesh", "Mumbai, Maharashtra"],
+                 "commitment": "Internship", "team": "Research"},
+  "descriptionPlain": "About the team.",
+  "lists": [{"text": "What we need", "content": "<li>Python</li><li>2027 batch</li>"}],
+  "additionalPlain": "We are an equal opportunity employer."}]

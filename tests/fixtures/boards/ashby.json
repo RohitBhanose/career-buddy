@@ -1,0 +1,8 @@
+{"jobs": [
+  {"id": "b1", "title": "Software Engineer", "jobUrl": "https://jobs.ashbyhq.com/acme/b1", "location": "San Francisco",
+   "secondaryLocations": [{"location": "Bangalore", "address": {"postalAddress": {"addressCountry": "India"}}}],
+   "address": {"postalAddress": {"addressCountry": "United States"}}, "isListed": true, "isRemote": true,
+   "workplaceType": "Hybrid", "publishedAt": "2026-11-20T08:00:00.000+00:00", "employmentType": "FullTime",
+   "descriptionHtml": "<p>Build things.</p>", "compensation": {"compensationTierSummary": "INR 10L"}},
+  {"id": "b2", "title": "Secret role", "jobUrl": "https://jobs.ashbyhq.com/acme/b2", "isListed": false}
+]}

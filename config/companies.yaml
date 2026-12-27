@@ -1,0 +1,715 @@
+# Watchlist. A board id is kept only after a live call returned postings that clearly belong to the
+# company. All checks were made on 2026-12-26 UTC against the public Greenhouse, Lever, Ashby,
+# SmartRecruiters and Workable APIs. A second probe of about 500 more names added the last group
+# below; Workable refused further probes (429) after about 40 names.
+# The counts in comments are from that day (all postings / postings naming India).
+# "name" = the board's own company name matched; "text" = the company is named in the job text;
+# "domain" = job links point at the company's own website.
+#
+# aliases: extra names used in the news. filter: ask a large board for one country only.
+
+companies:
+  # --- Indian product companies -------------------------------------------------------------
+  - id: razorpay  # name "Razorpay Software Private Limited", text 20/20
+    name: Razorpay
+    aliases: [Razorpay Software]
+    type: product
+    board: {provider: greenhouse, id: razorpaysoftwareprivatelimited}
+    coverage: board
+    active: true
+  - id: groww  # name "Groww", text 8/8
+    name: Groww
+    aliases: [Nextbillion Technology]
+    type: product
+    board: {provider: greenhouse, id: groww}
+    coverage: board
+    active: true
+  - id: cred  # Lever jobs name CRED or its lending arm prefr; 15 / 14
+    name: CRED
+    aliases: [Dreamplug Technologies]
+    type: product
+    board: {provider: lever, id: cred}
+    coverage: board
+    active: true
+  - id: meesho  # text 63/63; 63 / 63
+    name: Meesho
+    aliases: [Fashnear Technologies]
+    type: product
+    board: {provider: lever, id: meesho}
+    coverage: board
+    active: true
+  - id: swiggy  # name "SWIGGY", text "About Swiggy"; 121 / 121
+    name: Swiggy
+    aliases: [Bundl Technologies, Swiggy Instamart]
+    type: product
+    board: {provider: smartrecruiters, id: SWIGGY}
+    coverage: board
+    active: true
+  - id: paytm  # text 188/188; 188 / 184
+    name: Paytm
+    aliases: [One97 Communications]
+    type: product
+    board: {provider: lever, id: paytm}
+    coverage: board
+    active: true
+  - id: freshworks  # name "Freshworks", text; 116 / 26
+    name: Freshworks
+    aliases: []
+    type: product
+    board: {provider: smartrecruiters, id: Freshworks}
+    coverage: board
+    active: true
+  - id: inmobi  # name "InMobi", text 55/55; 55 / 31
+    name: InMobi
+    aliases: [Glance InMobi]
+    type: product
+    board: {provider: greenhouse, id: inmobi}
+    coverage: board
+    active: true
+  - id: atlan  # text 6/6; 6 / 5
+    name: Atlan
+    aliases: []
+    type: product
+    board: {provider: ashby, id: atlan}
+    coverage: board
+    active: true
+  - id: sarvam  # text 46/47; 47 / 46
+    name: Sarvam AI
+    aliases: [Sarvam]
+    type: ai_startup
+    board: {provider: ashby, id: sarvam}
+    coverage: board
+    active: true
+  - id: druva  # name "Druva", domain druva.com; 17 / 6
+    name: Druva
+    aliases: []
+    type: product
+    board: {provider: greenhouse, id: druva}
+    coverage: board
+    active: true
+  - id: hackerrank  # name "HackerRank Careers", text 30/30; 30 / 17. SmartRecruiters copy is test data.
+    name: HackerRank
+    aliases: [InterviewStreet]
+    type: product
+    board: {provider: greenhouse, id: hackerrank}
+    coverage: board
+    active: true
+  - id: highradius  # name "HighRadius", domain highradius.com; 61 / 31
+    name: HighRadius
+    aliases: []
+    type: product
+    board: {provider: greenhouse, id: highradius}
+    coverage: board
+    active: true
+  - id: hevo  # Lever slug is hevodata ("hevo" is an EV-charging company); text 39/39; 39 / 39
+    name: Hevo Data
+    aliases: []
+    type: product
+    board: {provider: lever, id: hevodata}
+    coverage: board
+    active: true
+  - id: mindtickle  # text 17/17 on Lever (the SmartRecruiters account is older); 17 / 16
+    name: Mindtickle
+    aliases: []
+    type: product
+    board: {provider: lever, id: mindtickle}
+    coverage: board
+    active: true
+  - id: zeta  # banking technology company; text "Build the future of banking"; 31 / 25
+    name: Zeta
+    aliases: [Zeta Suite]
+    type: product
+    board: {provider: lever, id: zeta}
+    coverage: board
+    active: true
+  - id: tekion  # text 45/45; 45 / 20
+    name: Tekion
+    aliases: [Tekion Corp]
+    type: product
+    board: {provider: ashby, id: tekion}
+    coverage: board
+    active: true
+  - id: observeai  # name "Observe.AI", domain observe.ai; 6 / 3
+    name: Observe.AI
+    aliases: []
+    type: ai_startup
+    board: {provider: greenhouse, id: observeai}
+    coverage: board
+    active: true
+  - id: sigmoid  # name "Sigmoid", text 32/48, mostly Bengaluru data roles; 48 / 44
+    name: Sigmoid
+    aliases: [Sigmoid Analytics]
+    type: product
+    board: {provider: greenhouse, id: sigmoid}
+    coverage: board
+    active: true
+
+  # --- Global companies with India engineering offices --------------------------------------
+  - id: stripe  # name "Stripe", domain stripe.com; 721 / 42
+    name: Stripe
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: stripe}
+    coverage: board
+    active: true
+  - id: databricks  # name "Databricks", domain databricks.com; 719 / 50
+    name: Databricks
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: databricks}
+    coverage: board
+    active: true
+  - id: snowflake  # text 398/398; 398 / 10
+    name: Snowflake
+    aliases: [Snowflake Inc]
+    type: global_india_office
+    board: {provider: ashby, id: snowflake}
+    coverage: board
+    active: true
+  - id: mongodb  # name "MongoDB", domain mongodb.com; 441 / 86
+    name: MongoDB
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: mongodb}
+    coverage: board
+    active: true
+  - id: rubrik  # name "Rubrik Job Board", domain rubrik.com; 234 / 40
+    name: Rubrik
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: rubrik}
+    coverage: board
+    active: true
+  - id: cloudflare  # name "Cloudflare", text 542/542; 542
+    name: Cloudflare
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: cloudflare}
+    coverage: board
+    active: true
+  - id: gitlab  # name "GitLab", text 246/246; 246 / 18
+    name: GitLab
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: gitlab}
+    coverage: board
+    active: true
+  - id: elastic  # name "Elastic", domain elastic.co; 316 / 9
+    name: Elastic
+    aliases: [Elastic NV]
+    type: global_india_office
+    board: {provider: greenhouse, id: elastic}
+    coverage: board
+    active: true
+  - id: airbnb  # name "Airbnb", domain airbnb.com; 198 / 2
+    name: Airbnb
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: airbnb}
+    coverage: board
+    active: true
+  - id: coinbase  # name "Coinbase", domain coinbase.com; 214 / 5
+    name: Coinbase
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: coinbase}
+    coverage: board
+    active: true
+  - id: okta  # name "Okta", domain okta.com; 313 / 89
+    name: Okta
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: okta}
+    coverage: board
+    active: true
+  - id: twilio  # name "Twilio", text 111/111; 111 / 10
+    name: Twilio
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: twilio}
+    coverage: board
+    active: true
+  - id: arcesium  # name "Arcesium LLC", text 42/42; 42 / 18
+    name: Arcesium
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: arcesiumllc}
+    coverage: board
+    active: true
+  - id: samsara  # name "Samsara", domain samsara.com; 313 / 6
+    name: Samsara
+    aliases: [Samsara Inc]
+    type: global_india_office
+    board: {provider: greenhouse, id: samsara}
+    coverage: board
+    active: true
+  - id: zscaler  # name "Zscaler", text 320/320; 320 / 74
+    name: Zscaler
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: zscaler}
+    coverage: board
+    active: true
+  - id: commvault  # name "Commvault", text 52/52; 52 / 9
+    name: Commvault
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: commvault}
+    coverage: board
+    active: true
+  - id: harness  # name "Harness", domain harness.io; 60 / 8
+    name: Harness
+    aliases: [Harness.io]
+    type: global_india_office
+    board: {provider: greenhouse, id: harnessinc}
+    coverage: board
+    active: true
+  - id: datadog  # name "Datadog", domain datadoghq.com; 375 / 7
+    name: Datadog
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: datadog}
+    coverage: board
+    active: true
+  - id: purestorage  # name "Everpure" (Pure Storage's board and new name), text 455/455; 455 / 65
+    name: Everpure
+    aliases: [Pure Storage]
+    type: global_india_office
+    board: {provider: greenhouse, id: purestorage}
+    coverage: board
+    active: true
+  - id: netskope  # name "Netskope", domain netskope.com; 131 / 14
+    name: Netskope
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: netskope}
+    coverage: board
+    active: true
+  - id: sumologic  # name "Sumo Logic", text 26/26; 26 / 10
+    name: Sumo Logic
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: sumologic}
+    coverage: board
+    active: true
+  - id: couchbase  # name "Couchbase, Inc.", text 22/22; 22 / 11
+    name: Couchbase
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: couchbaseinc}
+    coverage: board
+    active: true
+  - id: yugabyte  # name "YugabyteDB", text 21/21; 21 / 5
+    name: Yugabyte
+    aliases: [YugabyteDB]
+    type: global_india_office
+    board: {provider: greenhouse, id: yugabyte}
+    coverage: board
+    active: true
+  - id: singlestore  # name "SingleStore", text 35/35; 35 / 5
+    name: SingleStore
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: singlestore}
+    coverage: board
+    active: true
+  - id: fivetran  # name "Fivetran", domain fivetran.com; 170 / 15
+    name: Fivetran
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: fivetran}
+    coverage: board
+    active: true
+  - id: newrelic  # name "New Relic", text 34/34; 34 / 4
+    name: New Relic
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: newrelic}
+    coverage: board
+    active: true
+  - id: bosch  # name "Bosch Group", text "Bosch Global Software Technologies"; 4001+ / 564
+    name: Bosch
+    aliases: [Robert Bosch, Bosch Global Software Technologies]
+    type: global_india_office
+    board: {provider: smartrecruiters, id: BoschGroup, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: nagarro  # name "Nagarro", text "We're Nagarro"; 618 / 184
+    name: Nagarro
+    aliases: []
+    type: global_india_office
+    board: {provider: smartrecruiters, id: Nagarro1, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: nielseniq  # name "NielsenIQ", text; 423 / 69
+    name: NielsenIQ
+    aliases: [NIQ]
+    type: global_india_office
+    board: {provider: smartrecruiters, id: NielsenIQ, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: experian  # name "Experian", text; 367 / 34
+    name: Experian
+    aliases: []
+    type: global_india_office
+    board: {provider: smartrecruiters, id: Experian, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: westerndigital  # name "Western Digital", text; 355 / 7
+    name: Western Digital
+    aliases: []
+    type: global_india_office
+    board: {provider: smartrecruiters, id: WesternDigital, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: arista  # name "Arista Networks", text; 189 / 27
+    name: Arista Networks
+    aliases: []
+    type: global_india_office
+    board: {provider: smartrecruiters, id: AristaNetworks, filter: {country: in}}
+    coverage: board
+    active: true
+
+  # --- Global product companies, mainly for remote roles and market signal -------------------
+  - id: notion  # text 174/174; 174 / 1
+    name: Notion
+    aliases: [Notion Labs]
+    type: product
+    board: {provider: ashby, id: notion}
+    coverage: board
+    active: true
+  - id: ramp  # Ashby text 178/178. The Greenhouse "ramp" board is a different organisation (RAMP).
+    name: Ramp
+    aliases: []
+    type: product
+    board: {provider: ashby, id: ramp}
+    coverage: board
+    active: true
+  - id: palantir  # text 315/315 on Lever; SmartRecruiters "Palantir" is unrelated
+    name: Palantir
+    aliases: [Palantir Technologies]
+    type: product
+    board: {provider: lever, id: palantir}
+    coverage: board
+    active: true
+  - id: canonical  # name "Canonical", text 319/319; remote-first
+    name: Canonical
+    aliases: [Canonical Ltd]
+    type: product
+    board: {provider: greenhouse, id: canonical}
+    coverage: board
+    active: true
+  - id: supabase  # text 77/77; remote-first
+    name: Supabase
+    aliases: []
+    type: product
+    board: {provider: ashby, id: supabase}
+    coverage: board
+    active: true
+
+  # --- AI companies ---------------------------------------------------------------------------
+  - id: openai  # text 878/878; 878 / 11
+    name: OpenAI
+    aliases: []
+    type: ai_startup
+    board: {provider: ashby, id: openai}
+    coverage: board
+    active: true
+  - id: anthropic  # name "Anthropic", text 738/738; 738 / 8
+    name: Anthropic
+    aliases: []
+    type: ai_startup
+    board: {provider: greenhouse, id: anthropic}
+    coverage: board
+    active: true
+  - id: cohere  # text 141/141
+    name: Cohere
+    aliases: []
+    type: ai_startup
+    board: {provider: ashby, id: cohere}
+    coverage: board
+    active: true
+  - id: mistral  # Ashby board is "mistral.ai"; text 289/289; 289 / 1
+    name: Mistral AI
+    aliases: []
+    type: ai_startup
+    board: {provider: ashby, id: mistral.ai}
+    coverage: board
+    active: true
+  - id: scaleai  # name "Scale AI", text 145/145
+    name: Scale AI
+    aliases: []
+    type: ai_startup
+    board: {provider: greenhouse, id: scaleai}
+    coverage: board
+    active: true
+  - id: huggingface  # Workable account name "Hugging Face", text; 7
+    name: Hugging Face
+    aliases: [HuggingFace]
+    type: ai_startup
+    board: {provider: workable, id: huggingface}
+    coverage: board
+    active: true
+  - id: perplexity  # text 146/152
+    name: Perplexity
+    aliases: [Perplexity AI]
+    type: ai_startup
+    board: {provider: ashby, id: perplexity}
+    coverage: board
+    active: true
+  - id: elevenlabs  # text 66/66; 66 / 6
+    name: ElevenLabs
+    aliases: [Eleven Labs]
+    type: ai_startup
+    board: {provider: ashby, id: elevenlabs}
+    coverage: board
+    active: true
+  - id: glean  # name "Glean", text 111/111; 111 / 13 ("glean" on SmartRecruiters is someone else)
+    name: Glean
+    aliases: [Glean Technologies]
+    type: ai_startup
+    board: {provider: greenhouse, id: gleanwork}
+    coverage: board
+    active: true
+
+  # --- Second wave: boards hiring in India, or remote worldwide -----------------------------
+  - id: seekho  # name "Seekho"; 2 / 2, with an AI intern and a fresher role
+    name: Seekho
+    aliases: []
+    type: product
+    board: {provider: workable, id: seekho}
+    coverage: board
+    active: true
+  - id: towerresearch  # name matched, domain tower-research.com; 89 / 14, has interns
+    name: Tower Research Capital
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: towerresearchcapital}
+    coverage: board
+    active: true
+  - id: imc  # name "IMC", text 141/141; 141 / 14
+    name: IMC Trading
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: imc}
+    coverage: board
+    active: true
+  - id: squarepoint  # name matched, domain squarepoint-capital.com; 84 / 22
+    name: Squarepoint Capital
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: squarepointcapital}
+    coverage: board
+    active: true
+  - id: netradyne  # name matched, domain netradyne.com; 25 / 18
+    name: Netradyne
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: netradyne}
+    coverage: board
+    active: true
+  - id: zenoti  # name "Zenoti", text 56/56; 56 / 29
+    name: Zenoti
+    aliases: []
+    type: product
+    board: {provider: greenhouse, id: zenoti}
+    coverage: board
+    active: true
+  - id: gohighlevel  # text names HighLevel; 79 / 55
+    name: HighLevel
+    aliases: [GoHighLevel]
+    type: global_india_office
+    board: {provider: lever, id: gohighlevel}
+    coverage: board
+    active: true
+  - id: signoz  # text 9/10; 10 / 9, remote within India
+    name: SigNoz
+    aliases: []
+    type: product
+    board: {provider: ashby, id: signoz}
+    coverage: board
+    active: true
+  - id: bureau  # text 18/18; 18 / 16
+    name: Bureau.id
+    aliases: []
+    type: product
+    board: {provider: ashby, id: bureau}
+    coverage: board
+    active: true
+  - id: spotdraft  # text "About SpotDraft"; 7 / 6
+    name: SpotDraft
+    aliases: []
+    type: product
+    board: {provider: ashby, id: spotdraft}
+    coverage: board
+    active: true
+  - id: ema  # text "ABOUT EMA"; 37 / 13
+    name: Ema Unlimited
+    aliases: []
+    type: ai_startup
+    board: {provider: ashby, id: ema}
+    coverage: board
+    active: true
+  - id: bolna  # text "About Bolna"; 11 / 11
+    name: Bolna
+    aliases: [Bolna AI]
+    type: ai_startup
+    board: {provider: ashby, id: bolna}
+    coverage: board
+    active: true
+  - id: wikimedia  # name matched; 17, worldwide remote
+    name: Wikimedia Foundation
+    aliases: []
+    type: product
+    board: {provider: greenhouse, id: wikimedia}
+    coverage: board
+    active: true
+  - id: mozilla  # name matched, text 117/129; 129, some worldwide remote
+    name: Mozilla
+    aliases: []
+    type: product
+    board: {provider: greenhouse, id: mozilla}
+    coverage: board
+    active: true
+
+  # --- Always watched: no public board on a supported provider -------------------------------
+  - id: tcs  # own portal. The Greenhouse "tcs" board is Thornbury Community Services, not TCS.
+    name: TCS
+    aliases: [Tata Consultancy Services]
+    type: indian_it
+    coverage: news_only
+    active: true
+  - id: infosys  # own portal
+    name: Infosys
+    aliases: []
+    type: indian_it
+    coverage: news_only
+    active: true
+  - id: hcltech  # own portal
+    name: HCLTech
+    aliases: [HCL Technologies, HCL Tech]
+    type: indian_it
+    coverage: news_only
+    active: true
+  - id: wipro  # own portal
+    name: Wipro
+    aliases: []
+    type: indian_it
+    coverage: news_only
+    active: true
+  - id: techmahindra  # own portal
+    name: Tech Mahindra
+    aliases: [TechM]
+    type: indian_it
+    coverage: news_only
+    active: true
+  - id: accenture  # own portal
+    name: Accenture
+    aliases: []
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: cognizant  # own portal
+    name: Cognizant
+    aliases: [Cognizant Technology Solutions]
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: google  # own careers site
+    name: Google
+    aliases: [Alphabet Inc, Google India]
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: microsoft  # own careers site
+    name: Microsoft
+    aliases: [Microsoft India]
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: amazon  # own careers site
+    name: Amazon
+    aliases: [Amazon Web Services, AWS, Amazon India]
+    type: global_india_office
+    coverage: news_only
+    active: true
+
+  # --- Candidates with no board found (slug variants tried; none returned postings) ----------
+  - id: phonepe  # Workable account exists but lists no jobs
+    name: PhonePe
+    aliases: []
+    type: product
+    coverage: news_only
+    active: true
+  - id: zepto  # Workable account exists but lists no jobs
+    name: Zepto
+    aliases: [Kiranakart]
+    type: product
+    coverage: news_only
+    active: true
+  - id: flipkart  # Workable account exists but lists no jobs
+    name: Flipkart
+    aliases: []
+    type: product
+    coverage: news_only
+    active: true
+  - id: postman  # Workable account exists but lists no jobs
+    name: Postman
+    aliases: []
+    type: product
+    coverage: news_only
+    active: true
+  - id: browserstack  # Workable account exists but lists no jobs
+    name: BrowserStack
+    aliases: []
+    type: product
+    coverage: news_only
+    active: true
+  - id: zoho  # Workable account exists but lists no jobs
+    name: Zoho
+    aliases: [Zoho Corporation]
+    type: product
+    coverage: news_only
+    active: true
+  - id: sharechat  # Workable account exists but lists no jobs
+    name: ShareChat
+    aliases: [Mohalla Tech]
+    type: product
+    coverage: news_only
+    active: true
+  - id: innovaccer  # Workable account exists but lists no jobs
+    name: Innovaccer
+    aliases: []
+    type: product
+    coverage: news_only
+    active: true
+  - id: hasura  # no board found
+    name: Hasura
+    aliases: [PromptQL]
+    type: product
+    coverage: news_only
+    active: true
+  - id: fractal  # Workable account exists but lists no jobs
+    name: Fractal Analytics
+    aliases: [Fractal.ai]
+    type: product
+    coverage: news_only
+    active: true
+  - id: confluent  # no board found
+    name: Confluent
+    aliases: []
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: cohesity  # no board found
+    name: Cohesity
+    aliases: []
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: nutanix  # no board found (the Workable "nutanix" account is a Sri Lankan reseller)
+    name: Nutanix
+    aliases: []
+    type: global_india_office
+    coverage: news_only
+    active: true

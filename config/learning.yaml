@@ -1,0 +1,648 @@
+# One study plan per skill, sized for about 8 hours.
+# docs_url is official documentation only (MDN for web basics). Each link was requested once through
+# PoliteClient; `status` and `checked_at` record what came back. Only status 200 is ever recommended.
+skills:
+  python:
+    docs_url: https://docs.python.org/3/tutorial/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Functions, modules, files, exceptions and virtual environments.
+    build: A command-line tool that reads a CSV of your expenses and prints totals by month.
+    done: It handles a missing file and a bad row without crashing, and three tests pass.
+  sql:
+    docs_url: https://www.postgresql.org/docs/current/tutorial-sql.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: SELECT, joins, GROUP BY, subqueries and window functions.
+    build: Load a public CSV dataset into a database and answer ten questions about it in one .sql file.
+    done: At least three answers use a join or a window function and you can explain each line.
+  pandas:
+    docs_url: https://pandas.pydata.org/docs/user_guide/index.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Loading, filtering, groupby, merge and missing values.
+    build: A notebook that cleans one messy public dataset and answers five questions.
+    done: It runs top to bottom from a fresh kernel and every cleaning step has a one-line reason.
+  numpy:
+    docs_url: https://numpy.org/doc/stable/user/absolute_beginners.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Arrays, indexing, broadcasting and vectorised operations.
+    build: Rewrite three loop-based calculations with NumPy and time both versions.
+    done: Both versions give the same numbers and you can say why the NumPy one is faster.
+  scikit_learn:
+    docs_url: https://scikit-learn.org/stable/getting_started.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Pipelines, train/test split, cross-validation and metrics.
+    build: A classifier on a public dataset with a preprocessing pipeline and a simple baseline.
+    done: It reports a cross-validated score next to the baseline, with no test data used in training.
+  pytorch:
+    docs_url: https://docs.pytorch.org/tutorials/beginner/basics/intro.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Tensors, datasets, a model class, the training loop and saving a model.
+    build: Train a small image or text classifier and plot training and validation loss.
+    done: A saved model reloads and gives the same validation accuracy.
+  tensorflow:
+    docs_url: https://www.tensorflow.org/guide
+    status: 200
+    checked_at: 2026-12-26
+    learn: Tensors, Keras layers, fitting and evaluation.
+    build: Train a small classifier and plot training and validation loss.
+    done: A saved model reloads and gives the same validation accuracy.
+  keras:
+    docs_url: https://keras.io/getting_started/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Sequential and functional models, fit, evaluate and callbacks.
+    build: A small classifier with early stopping on a public dataset.
+    done: You can show the epoch where validation loss stopped improving.
+  xgboost:
+    docs_url: https://xgboost.readthedocs.io/en/stable/get_started.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Gradient boosting, main parameters and early stopping.
+    build: Compare XGBoost with logistic regression on one tabular dataset.
+    done: Both scores come from the same held-out split and you can explain the difference.
+  transformers:
+    docs_url: https://huggingface.co/docs/transformers/index
+    status: 200
+    checked_at: 2026-12-26
+    learn: Pipelines, tokenizers and loading a pretrained model.
+    build: A script that classifies 100 short texts with a pretrained model.
+    done: You measured accuracy on texts you labelled yourself and listed five mistakes.
+  hugging_face:
+    docs_url: https://huggingface.co/docs
+    status: 200
+    checked_at: 2026-12-26
+    learn: The model hub, datasets and model cards.
+    build: Load one dataset and one small model and evaluate it.
+    done: A README states the model, the data, the metric and one limitation.
+  machine_learning:
+    docs_url: https://scikit-learn.org/stable/user_guide.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Supervised learning, overfitting, cross-validation and choosing a metric.
+    build: Predict one value from a public dataset with two models and a dumb baseline.
+    done: You can say which model wins, by how much, and why the metric fits the problem.
+  deep_learning:
+    docs_url: https://docs.pytorch.org/tutorials/beginner/deep_learning_60min_blitz.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Neural networks, gradients, loss functions and optimisers.
+    build: Train a small network and compare two learning rates.
+    done: A plot shows both runs and you can explain what the learning rate changed.
+  nlp:
+    docs_url: https://huggingface.co/docs/transformers/tasks/sequence_classification
+    status: 200
+    checked_at: 2026-12-26
+    learn: Tokenising, fine-tuning a text classifier and measuring it.
+    build: A classifier for a small public text dataset.
+    done: It beats a majority-class baseline on held-out data and you listed five errors.
+  computer_vision:
+    docs_url: https://docs.pytorch.org/tutorials/beginner/transfer_learning_tutorial.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Image datasets, augmentation and transfer learning.
+    build: Classify two or three kinds of your own photos with a pretrained network.
+    done: Accuracy is reported on photos the model never saw.
+  llm:
+    docs_url: https://huggingface.co/docs/transformers/llm_tutorial
+    status: 200
+    checked_at: 2026-12-26
+    learn: Tokens, generation settings, prompting and common failure modes.
+    build: Run a small open model locally and compare three generation settings on ten prompts.
+    done: A table shows the outputs and you can explain how each setting changed them.
+  rag:
+    docs_url: https://developers.llamaindex.ai/python/framework/understanding/rag/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Splitting documents, embeddings, retrieval and grounding answers.
+    build: Question answering over your own course notes that shows the passage it used.
+    done: You wrote ten test questions and recorded how often the right passage was retrieved.
+  langchain:
+    docs_url: https://docs.langchain.com/oss/python/langchain/overview
+    status: 200
+    checked_at: 2026-12-26
+    learn: Models, prompts, tools and chains.
+    build: A small assistant that calls one tool you wrote.
+    done: It calls the tool only when needed, shown with five test questions.
+  llamaindex:
+    docs_url: https://developers.llamaindex.ai/python/framework/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Loading documents, indexing and querying.
+    build: Question answering over a folder of your notes with sources shown.
+    done: Ten test questions are recorded with right or wrong answers.
+  ai_agents:
+    docs_url: https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview
+    status: 200
+    checked_at: 2026-12-26
+    learn: Tool definitions, the agent loop and what a model must never be trusted with.
+    build: A program where a model picks between two tools you wrote.
+    done: It stops after a fixed number of steps and every tool input is validated.
+  prompt_engineering:
+    docs_url: https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/overview
+    status: 200
+    checked_at: 2026-12-26
+    learn: Clear instructions, examples, structured output and testing prompts.
+    build: A prompt that extracts fields from 20 job-like texts you wrote, with a scoring script.
+    done: You improved the measured score at least once and kept both versions.
+  fine_tuning:
+    docs_url: https://huggingface.co/docs/transformers/training
+    status: 200
+    checked_at: 2026-12-26
+    learn: The Trainer, a small dataset, evaluation and overfitting.
+    build: Fine-tune a small model on a public classification dataset.
+    done: The fine-tuned score is compared with the untouched model on the same test set.
+  embeddings:
+    docs_url: https://sbert.net/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Sentence embeddings, cosine similarity and semantic search.
+    build: A search over 200 of your own notes or headlines by meaning.
+    done: Ten queries are recorded with whether the top result was right.
+  vector_databases:
+    docs_url: https://qdrant.tech/documentation/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Collections, adding vectors, filtering and searching.
+    build: Store embeddings of a small text set and search them with a filter.
+    done: A script rebuilds the collection from scratch and returns the same top results.
+  mcp:
+    docs_url: https://modelcontextprotocol.io/docs/getting-started/intro
+    status: 200
+    checked_at: 2026-12-26
+    learn: Servers, tools and how a client calls them.
+    build: A small server with one read-only tool.
+    done: A client lists the tool and gets a correct result from it.
+  mlflow:
+    docs_url: https://mlflow.org/docs/latest/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Tracking parameters, metrics and models.
+    build: Log three training runs of one model and compare them.
+    done: You can reload the best run's model from the tracking store.
+  mlops:
+    docs_url: https://mlflow.org/docs/latest/ml/tracking/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Reproducible training, tracking and versioning models.
+    build: A train script that logs its data version, settings and score.
+    done: Running it twice with the same settings gives the same score.
+  model_serving:
+    docs_url: https://fastapi.tiangolo.com/tutorial/
+    status: 200
+    checked_at: &id002 2026-12-26
+    learn: Loading a model once and serving predictions over HTTP.
+    build: An API with one predict endpoint for a model you trained.
+    done: A test sends a request and checks the reply, and bad input gets a clear error.
+  feature_engineering:
+    docs_url: https://scikit-learn.org/stable/modules/preprocessing.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Scaling, encoding categories and avoiding leakage.
+    build: Add three features to a model and measure each one.
+    done: A table shows the cross-validated score with and without each feature.
+  model_evaluation:
+    docs_url: https://scikit-learn.org/stable/modules/model_evaluation.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Precision, recall, ROC, calibration and cross-validation.
+    build: Evaluate one classifier with four metrics on imbalanced data.
+    done: You can say which metric you would report and why accuracy misleads there.
+  statistics:
+    docs_url: https://docs.scipy.org/doc/scipy/tutorial/stats.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Distributions, confidence intervals and hypothesis tests.
+    build: Test one claim about a public dataset and write up the result.
+    done: You state the null hypothesis, the p-value and what it does not prove.
+  linear_algebra:
+    docs_url: https://numpy.org/doc/stable/reference/routines.linalg.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Vectors, matrix multiplication, solving systems and eigenvalues.
+    build: Implement linear regression with matrix operations only.
+    done: Your coefficients match a library fit to four decimals.
+  spark:
+    docs_url: https://spark.apache.org/docs/latest/quick-start.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: DataFrames, transformations, actions and partitions.
+    build: A PySpark job that aggregates a multi-file dataset and writes Parquet.
+    done: The output matches a pandas check on a sample and you can point to the shuffle step.
+  airflow:
+    docs_url: https://airflow.apache.org/docs/apache-airflow/stable/tutorial/index.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: DAGs, tasks, schedules, retries and dependencies.
+    build: A three-task DAG that downloads, cleans and loads a public file daily.
+    done: A failed task retries, and rerunning a day creates no duplicate rows.
+  etl:
+    docs_url: https://airflow.apache.org/docs/apache-airflow/stable/tutorial/pipeline.html
+    status: 200
+    checked_at: &id001 2026-12-26
+    learn: Extract, transform, load, and making a rerun safe.
+    build: A pipeline from a public API into a database table.
+    done: Running it twice gives the same row count, and a bad response fails loudly.
+  data_pipelines:
+    docs_url: https://airflow.apache.org/docs/apache-airflow/stable/tutorial/pipeline.html
+    status: 200
+    checked_at: *id001
+    learn: Steps, dependencies, retries and idempotency.
+    build: A daily pipeline from a public API to Parquet files.
+    done: Running it twice for one day changes nothing.
+  dbt:
+    docs_url: https://docs.getdbt.com/docs/introduction
+    status: 200
+    checked_at: 2026-12-26
+    learn: Models, ref, tests and documentation.
+    build: Three models on a local database with not-null and unique tests.
+    done: The build passes from a clean database and one test caught a problem you planted.
+  data_modeling:
+    docs_url: https://docs.getdbt.com/docs/build/models
+    status: 200
+    checked_at: 2026-12-26
+    learn: Fact and dimension tables and layering transformations.
+    build: A star schema for one dataset, built as SQL models.
+    done: Each table has a stated grain and a unique key that a test checks.
+  data_warehousing:
+    docs_url: https://docs.getdbt.com/best-practices/how-we-structure/1-guide-overview
+    status: 200
+    checked_at: 2026-12-26
+    learn: Staging, intermediate and mart layers.
+    build: A small warehouse with staging and mart models.
+    done: A question that needed a long query now needs a short one, and you can show both.
+  kafka:
+    docs_url: https://kafka.apache.org/documentation/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Topics, partitions, producers, consumers and offsets.
+    build: A producer and a consumer running locally with a consumer group.
+    done: Restarting the consumer neither loses nor repeats messages, shown in logs.
+  flink:
+    docs_url: https://nightlies.apache.org/flink/flink-docs-stable/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Streams, windows and state.
+    build: Count events per minute from a generated stream.
+    done: The counts match a batch calculation on the same events.
+  hadoop:
+    docs_url: https://hadoop.apache.org/docs/stable/
+    status: 200
+    checked_at: 2026-12-26
+    learn: HDFS, MapReduce and why data is split across machines.
+    build: A word count run in single-node mode.
+    done: You can explain what the map and reduce steps each received.
+  snowflake:
+    docs_url: https://docs.snowflake.com/en/user-guide-getting-started
+    status: 200
+    checked_at: 2026-12-26
+    learn: Warehouses, stages, loading files and querying.
+    build: Load a CSV through a stage and run five analytical queries (check trial terms first).
+    done: The load script runs from scratch and the warehouse is suspended afterwards.
+  databricks:
+    docs_url: https://docs.databricks.com/aws/en/getting-started/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Notebooks, Delta tables and Spark jobs.
+    build: A notebook that loads raw files into a clean Delta table (check free tier terms first).
+    done: Rerunning it does not duplicate rows.
+  bigquery:
+    docs_url: https://cloud.google.com/bigquery/docs/quickstarts
+    status: 200
+    checked_at: 2026-12-26
+    learn: Datasets, partitioned tables and query cost.
+    build: Answer five questions on a public dataset and note bytes scanned.
+    done: You reduced bytes scanned for one query and can explain how.
+  redshift:
+    docs_url: https://docs.aws.amazon.com/redshift/latest/gsg/new-user-serverless.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Loading data and distribution and sort keys.
+    build: Write the table design and load script for one dataset (check costs before creating anything).
+    done: You can justify each key choice in one sentence.
+  tableau:
+    docs_url: https://help.tableau.com/current/guides/get-started-tutorial/en-us/get-started-tutorial-home.htm
+    status: 200
+    checked_at: 2026-12-26
+    learn: Connecting data, calculated fields, filters and dashboards.
+    build: A one-page dashboard on a public dataset answering three questions.
+    done: A friend can read the answers without your help.
+  power_bi:
+    docs_url: https://learn.microsoft.com/en-us/power-bi/fundamentals/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Importing data, relationships, DAX measures and report pages.
+    build: A one-page report with three measures on a public dataset.
+    done: The numbers match the same totals computed in SQL or Excel.
+  excel:
+    docs_url: https://support.microsoft.com/en-us/excel
+    status: 200
+    checked_at: 2026-12-26
+    learn: Lookups, pivot tables, conditional formulas and charts.
+    build: A workbook that summarises a public dataset with a pivot table and a lookup.
+    done: Changing the input data updates every number without editing formulas.
+  looker:
+    docs_url: https://cloud.google.com/looker/docs
+    status: 200
+    checked_at: 2026-12-26
+    learn: Views, explores and measures.
+    build: Write the view and measure definitions for one small dataset.
+    done: Each measure has a written definition that matches a SQL check.
+  matplotlib:
+    docs_url: https://matplotlib.org/stable/users/explain/quick_start.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Figures, axes, labels and common chart types.
+    build: Four charts from one dataset, each answering one question.
+    done: Every chart has a title, units and a data source.
+  data_visualization:
+    docs_url: https://matplotlib.org/stable/tutorials/index.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Choosing a chart and labelling it honestly.
+    build: A one-page set of charts on a public dataset.
+    done: Each chart has a title, units, source and a one-line takeaway.
+  jupyter:
+    docs_url: https://docs.jupyter.org/en/latest/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Cells, kernels and keeping notebooks reproducible.
+    build: A short analysis notebook with explanations.
+    done: Restart and run all finishes without errors.
+  java:
+    docs_url: https://dev.java/learn/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Classes, collections, generics and exceptions.
+    build: A small library management program using collections.
+    done: Unit tests cover adding, finding and removing items.
+  javascript:
+    docs_url: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide
+    status: 200
+    checked_at: 2026-12-26
+    learn: Functions, objects, arrays, promises and fetch.
+    build: A web page that loads data from a public API and filters it.
+    done: It shows a clear message when the request fails.
+  typescript:
+    docs_url: https://www.typescriptlang.org/docs/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Types, interfaces, unions and strict mode.
+    build: Convert a small JavaScript project to strict TypeScript.
+    done: It compiles with no errors and no use of any.
+  cpp:
+    docs_url: https://isocpp.org/get-started
+    status: 200
+    checked_at: 2026-12-26
+    learn: Classes, references, the standard containers and memory ownership.
+    build: A small program that stores and searches records with standard containers.
+    done: It compiles with warnings enabled and shows none.
+  go:
+    docs_url: https://go.dev/doc/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Packages, interfaces, errors, goroutines and testing.
+    build: A small HTTP service with one endpoint and a test.
+    done: The tests pass with the race detector switched on.
+  rust:
+    docs_url: https://doc.rust-lang.org/book/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Ownership, borrowing, enums and error handling.
+    build: A command-line tool that searches text in files.
+    done: It returns useful errors and never panics on a missing file.
+  scala:
+    docs_url: https://docs.scala-lang.org/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Case classes, collections and pattern matching.
+    build: Summarise a CSV file with collection operations.
+    done: The totals match a check done another way.
+  r:
+    docs_url: https://cran.r-project.org/manuals.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Vectors, data frames, functions and plots.
+    build: A short report analysing one public dataset.
+    done: The script runs from a fresh session.
+  bash:
+    docs_url: https://man7.org/linux/man-pages/man1/bash.1.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Variables, pipes, redirection, loops and exit codes.
+    build: A script that backs up a folder and logs what it did.
+    done: It stops on the first error and works with spaces in file names.
+  git:
+    docs_url: https://git-scm.com/docs/gittutorial
+    status: 200
+    checked_at: 2026-12-26
+    learn: Commits, branches, merging, conflicts and undoing safely.
+    build: Put one of your projects in a repository with a feature branch and a merge.
+    done: You resolved one deliberate conflict and can explain each command.
+  linux:
+    docs_url: https://man7.org/linux/man-pages/index.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Files, permissions, processes and text tools.
+    build: Answer five questions about a log file using only the command line.
+    done: Each answer is a single pipeline you can explain.
+  docker:
+    docs_url: https://docs.docker.com/get-started/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Images, containers, Dockerfiles, volumes and compose.
+    build: Containerise one of your Python programs.
+    done: A clean machine can build and run it with the two commands in your README.
+  kubernetes:
+    docs_url: https://kubernetes.io/docs/tutorials/kubernetes-basics/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Pods, deployments, services and scaling on a local cluster.
+    build: Deploy your container to a local cluster with two replicas.
+    done: Deleting a pod brings up a new one and the service keeps answering.
+  ci_cd:
+    docs_url: https://docs.github.com/en/actions/get-started/continuous-integration
+    status: 200
+    checked_at: 2026-12-26
+    learn: Workflows that run tests on every change.
+    build: A workflow that lints and tests one of your projects.
+    done: A deliberately broken test turns the run red.
+  github_actions:
+    docs_url: https://docs.github.com/en/actions
+    status: 200
+    checked_at: 2026-12-26
+    learn: Triggers, jobs, steps and secrets.
+    build: A scheduled workflow that runs a small script.
+    done: It runs on a manual trigger and fails visibly when the script fails.
+  terraform:
+    docs_url: https://developer.hashicorp.com/terraform/tutorials
+    status: 200
+    checked_at: 2026-12-26
+    learn: Providers, resources, state, plan and apply.
+    build: Manage local or free-tier resources from code (check costs first).
+    done: A second plan shows no changes, and destroy removes everything.
+  aws:
+    docs_url: https://docs.aws.amazon.com/getting-started/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Identity and access, object storage, functions and billing alarms.
+    build: A function that processes a file uploaded to storage (set a billing alarm first).
+    done: It works end to end and you deleted the resources afterwards.
+  gcp:
+    docs_url: https://cloud.google.com/docs/get-started
+    status: 200
+    checked_at: 2026-12-26
+    learn: Projects, access control, storage and a serverless service.
+    build: Deploy a small service (set a budget alert first).
+    done: It answers a request and you removed it afterwards.
+  azure:
+    docs_url: https://learn.microsoft.com/en-us/azure/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Resource groups, access control, storage and functions.
+    build: A small function writing to storage (check free limits first).
+    done: It works end to end and you deleted the resource group afterwards.
+  postgresql:
+    docs_url: https://www.postgresql.org/docs/current/tutorial.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Tables, keys, constraints, indexes, transactions and EXPLAIN.
+    build: A schema for a small app with foreign keys and sample queries.
+    done: An index measurably changes one query plan and you can read it.
+  mysql:
+    docs_url: https://dev.mysql.com/doc/refman/8.4/en/tutorial.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Tables, keys, joins and indexes.
+    build: A small database for a library with five useful queries.
+    done: Constraints reject bad rows that you tried to insert.
+  mongodb:
+    docs_url: https://www.mongodb.com/docs/manual/tutorial/getting-started/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Documents, queries, indexes and aggregation.
+    build: Store and aggregate a public JSON dataset.
+    done: You can say why you embedded or referenced each nested item.
+  redis:
+    docs_url: https://redis.io/docs/latest/develop/get-started/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Keys, expiry, data types and caching.
+    build: Add a cache to one slow function.
+    done: Measured time drops on a repeat call and the entry expires.
+  elasticsearch:
+    docs_url: https://www.elastic.co/docs/get-started
+    status: 200
+    checked_at: 2026-12-26
+    learn: Indexes, mappings and full-text queries.
+    build: Index a few thousand text records and search them.
+    done: Five searches return sensible top results, noted in a README.
+  fastapi:
+    docs_url: https://fastapi.tiangolo.com/tutorial/
+    status: 200
+    checked_at: *id002
+    learn: Routes, request models, validation, errors and testing.
+    build: A small API with create, list and delete backed by a database.
+    done: Tests cover each route including one bad request.
+  django:
+    docs_url: https://docs.djangoproject.com/en/stable/intro/tutorial01/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Models, views, templates and the admin.
+    build: A small notes app with login.
+    done: Tests pass and one user cannot see another's notes.
+  flask:
+    docs_url: https://flask.palletsprojects.com/en/stable/quickstart/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Routes, templates, forms and configuration.
+    build: A small web app that stores and lists items.
+    done: Tests cover the two main pages.
+  nodejs:
+    docs_url: https://nodejs.org/en/learn
+    status: 200
+    checked_at: 2026-12-26
+    learn: Modules, async code, files and HTTP.
+    build: A small HTTP API with two routes.
+    done: Errors return a clear status code, shown by tests.
+  spring:
+    docs_url: https://spring.io/guides
+    status: 200
+    checked_at: 2026-12-26
+    learn: Controllers, dependency injection and data access.
+    build: A REST service with two endpoints and a database.
+    done: Tests pass for success and not-found cases.
+  rest_api:
+    docs_url: https://developer.mozilla.org/en-US/docs/Web/HTTP
+    status: 200
+    checked_at: 2026-12-26
+    learn: Methods, status codes, headers and resource design.
+    build: An API for one resource with full create, read, update and delete.
+    done: Each route returns the right status code, checked by tests.
+  graphql:
+    docs_url: https://graphql.org/learn/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Schemas, queries, mutations and resolvers.
+    build: A schema with two linked types over sample data.
+    done: One query fetches both types in a single request.
+  grpc:
+    docs_url: https://grpc.io/docs/
+    status: 200
+    checked_at: 2026-12-26
+    learn: Protocol buffers, services and streaming.
+    build: A client and server with one unary and one streaming call.
+    done: The client handles a server that is down.
+  react:
+    docs_url: https://react.dev/learn
+    status: 200
+    checked_at: 2026-12-26
+    learn: Components, props, state, effects and lists.
+    build: A searchable list fed by a public API.
+    done: Loading, empty and error states all show correctly.
+  nextjs:
+    docs_url: https://nextjs.org/docs
+    status: 200
+    checked_at: 2026-12-26
+    learn: Routing, server components and data fetching.
+    build: A two-page site that shows data from a public API.
+    done: A production build succeeds with no errors.
+  html:
+    docs_url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content
+    status: 200
+    checked_at: 2026-12-26
+    learn: Semantic elements, forms and accessibility basics.
+    build: A portfolio page with a contact form.
+    done: Every input has a label and the page reads well with styles off.
+  css:
+    docs_url: https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Styling_basics
+    status: 200
+    checked_at: 2026-12-26
+    learn: The box model, flexbox, grid and responsive layout.
+    build: Style your portfolio page for phone and desktop.
+    done: Nothing overflows at 360 pixels wide.
+  data_structures:
+    docs_url: https://docs.python.org/3/tutorial/datastructures.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Lists, stacks, queues, sets, dictionaries and their costs.
+    build: Solve ten small problems, choosing the structure for each.
+    done: You can give the time cost of each solution.
+  pytest:
+    docs_url: https://docs.pytest.org/en/stable/getting-started.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Assertions, fixtures and parametrised tests.
+    build: Add tests to one of your older projects.
+    done: At least one test failed first and showed you a real bug or unclear behaviour.
+  unit_testing:
+    docs_url: https://docs.python.org/3/library/unittest.html
+    status: 200
+    checked_at: 2026-12-26
+    learn: Arrange, act, assert, edge cases and test doubles.
+    build: Write tests for a module you already have.
+    done: Normal, empty and bad inputs are covered and all pass.
