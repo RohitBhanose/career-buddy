@@ -1,0 +1,24 @@
+# A made-up student. Copy this file to config/profile.yaml and put in your own details.
+# The tests were written for a profile like this one, so some of them fail once you change it.
+name: Example Student
+degree: B.E. Information Technology
+degree_level: bachelors
+current_year: 2
+graduation_year: 2029
+expected_graduation: June 2029
+city: null            # or the city you live in
+country: IN
+open_to_remote: true
+onsite_cities: [Bengaluru, Hyderabad, Pune, Chennai, Mumbai, Delhi NCR]
+work_authorisation: [IN]
+needs_visa_sponsorship_abroad: true
+skills_known: [python, git]        # ids from config/skills.yaml
+skills_learning: [sql, docker]
+preferred_roles:      # most liked first, ids from config/roles.yaml
+  - data_engineer
+  - backend
+  - ml_engineer
+study_hours_per_week: 6
+internship_months: [6, 7]
+must_watch_companies: []
+defaults_to_confirm: []

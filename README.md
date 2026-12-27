@@ -11,8 +11,9 @@ A personal career tool for a computer science student in India. It runs once a d
 It uses official APIs, open datasets and public feeds only, works without any AI calls, and prints "Not enough data yet"
 instead of guessing.
 
-> **Keep this repository private.** The stored data includes sources that may not be republished (the student list,
-> Himalayas, Adzuna) and my own profile and applications.
+> **This public copy has the code only.** Some sources may not be republished (the student list, Himalayas, Adzuna), so the
+> collected data, the reports, the labelled job postings, my profile, some working notes and the daily GitHub workflow are left
+> out. The documents still mention them. If you store your own data in a copy of this project, keep that copy private.
 
 ## Set up
 
@@ -21,12 +22,16 @@ and Linux.
 
 ```
 uv sync
+cp config/profile.example.yaml config/profile.yaml
 uv run buddy db rebuild
 uv run streamlit run dashboard/app.py
 ```
 
-Then check `config/profile.yaml`: name, graduation year, cities, skills and preferred roles decide everything else.
-Values that were filled in for me are listed there under `defaults_to_confirm`.
+The example profile is a made-up student. Put your own details in `config/profile.yaml`: graduation year, cities, skills and
+preferred roles decide everything else. The dashboard starts empty; `uv run buddy daily` collects the first data.
+
+With the example profile, every test passes except one, which checks headcount figures that are left out of this copy. Some
+tests depend on the profile, so expect more failures after you change it.
 
 **Keys are optional.** Copy `.env.example` to `.env` and fill in what you have. `.env` is ignored by git.
 Free Adzuna keys come from [developer.adzuna.com](https://developer.adzuna.com/).
