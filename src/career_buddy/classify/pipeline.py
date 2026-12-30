@@ -2,28 +2,37 @@
 
 from __future__ import annotations
 
+import os
 from collections import Counter
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
+from concurrent.futures import ProcessPoolExecutor
+from concurrent.futures.process import BrokenProcessPool
 from datetime import date
+from functools import partial
 from typing import Any
 
-from career_buddy import clock, config, runlog
+from career_buddy import clock, config, runlog, student
 from career_buddy.classify import requirements as reading
 from career_buddy.classify import roles, skills
 from career_buddy.classify.eligibility import decide
+from career_buddy.speed import normal_speed
 from career_buddy.storage.store import Store
 from career_buddy.text import short_hash
 
 # Change this whenever the rules in code change: every stored label is then worked out again.
-RULES_VERSION = "rules-v3"
+RULES_VERSION = "rules-v4"
+# Starting processes costs a few seconds, so only a first run or a change of rules uses them. Four leave
+# the computer free for other things.
+MANY, WORKERS = 1500, 4
 # What eligibility reads from my profile. Editing one of these must change the stored labels too.
 PROFILE_FIELDS = ("graduation_year", "onsite_cities", "open_to_remote", "work_authorisation")
 
 
-def method_version(profile: Mapping[str, Any] | None = None) -> str:
-    """What is stored in `method`. It also changes with `skills.yaml`, `roles.yaml` and my profile."""
+def method_version(profile: Mapping[str, Any] | None = None, today: date | None = None) -> str:
+    """What is stored in `method`. It also changes with `skills.yaml`, `roles.yaml`, my profile and my year of study."""
     profile = config.profile() if profile is None else profile
-    mine = short_hash(*(repr(profile.get(name)) for name in PROFILE_FIELDS))[:6]
+    me = student.stage(profile, today or clock.today_local())
+    mine = short_hash(*(repr(profile.get(name)) for name in PROFILE_FIELDS), repr(me))[:6]
     return f"{RULES_VERSION}:{skills.dictionary_version()[:6]}:{roles.rules_version()[:6]}:{mine}"
 
 
@@ -63,7 +72,7 @@ def label_job(
         "eligibility": decision.eligibility,
         "missing_one": decision.missing_one,
         "reasons": [*decision.reasons, f"Role {role}: {role_reason}"],
-        "method": method or method_version(profile),
+        "method": method or method_version(profile, today),
     }
 
 
@@ -102,6 +111,25 @@ def _drop_labels(store: Store, moved: dict[str, set[tuple[str, str]]]) -> None:
         store.write("job_labels", partition, kept)
 
 
+def _label_each(
+    jobs: list[dict[str, Any]], profile: Mapping[str, Any], today: date, version: str
+) -> Iterable[dict[str, Any]]:
+    """One label per job, in the same order. Thousands of them are shared out over a few processes."""
+    label = partial(label_job, profile=profile, today=today, method=version)
+    if len(jobs) < MANY:
+        yield from map(label, jobs)
+        return
+    workers = max(1, min(WORKERS, (os.cpu_count() or 2) - 1))
+    done = 0
+    try:
+        with ProcessPoolExecutor(workers, initializer=normal_speed) as pool:
+            for found in pool.map(label, jobs, chunksize=100):
+                yield found
+                done += 1
+    except BrokenProcessPool:  # a helper was ended from outside, for example when memory ran out
+        yield from map(label, jobs[done:])
+
+
 def classify_all(
     store: Store | None = None, today: date | None = None, only_new: bool = True
 ) -> dict[str, int]:
@@ -115,9 +143,10 @@ def classify_all(
     with runlog.record("classify", store) as run:
         profile = config.profile()
         stored = _stored_labels(store, today)
-        version = method_version(profile)
+        version = method_version(profile, today)
         rows: dict[str, list[dict[str, Any]]] = {}
         moved: dict[str, set[tuple[str, str]]] = {}
+        waiting: list[tuple[str, dict[str, Any]]] = []
         for partition, job in _latest_versions(store).values():
             key = (job["job_id"], job["content_hash"])
             old_partition, method = stored.get(key, (None, ""))
@@ -127,12 +156,14 @@ def classify_all(
                 continue
             if old_partition and old_partition != partition:
                 moved.setdefault(old_partition, set()).add(key)
-            label = label_job(job, profile, today, version)
+            waiting.append((partition, job))
+        labels = _label_each([job for _, job in waiting], profile, today, version)
+        for (partition, _), label in zip(waiting, labels, strict=True):
             rows.setdefault(partition, []).append(label)
             counts["labelled"] += 1
             counts[label["eligibility"]] += 1
         _drop_labels(store, moved)
-        for partition, labels in rows.items():
-            store.upsert("job_labels", partition, labels)
+        for partition, found in rows.items():
+            store.upsert("job_labels", partition, found)
         run.rows = counts["labelled"]
     return dict(counts)

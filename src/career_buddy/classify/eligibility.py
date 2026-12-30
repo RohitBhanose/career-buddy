@@ -11,7 +11,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from career_buddy import geo
+from career_buddy import geo, student
 from career_buddy.classify.requirements import Found, Requirements
 
 
@@ -116,7 +116,8 @@ def locate(job: Mapping[str, Any], requirements: Requirements, profile: Mapping[
     hybrid = bool(_HYBRID.search(text)) and not _REMOTE_WORD.search(text)
     if hybrid:
         remote = False
-    says_remote = not (remote or cities or hybrid) and _SAYS_REMOTE.search(description)
+    may_say = not (remote or cities or hybrid) and "remote" in description.lower()
+    says_remote = may_say and _SAYS_REMOTE.search(description)
     if _HOME_BASED.search(text) or says_remote:
         remote = True
     if remote and profile.get("open_to_remote", True):
@@ -178,7 +179,9 @@ def _experience_block(requirements: Requirements) -> Block | None:
     return None
 
 
-def hard_blocks(place: Place, requirements: Requirements, profile: Mapping[str, Any]) -> list[Block]:
+def hard_blocks(
+    place: Place, requirements: Requirements, profile: Mapping[str, Any], me: student.Stage
+) -> list[Block]:
     blocks = []
     if place.ok is False:
         blocks.append(Block(place.missing or "a workable location", place.reason))
@@ -187,7 +190,7 @@ def hard_blocks(place: Place, requirements: Requirements, profile: Mapping[str, 
         if permit:
             blocks.append(permit)
     degree = requirements.degree.value
-    if degree in ("masters", "phd"):
+    if degree in student.LEVELS and student.LEVELS.index(degree) > student.LEVELS.index(me.level):
         name = "a PhD" if degree == "phd" else "a Master's degree"
         blocks.append(Block(name, cite(f"Needs {name} (completed or in progress)", requirements.degree)))
     college = requirements.college
@@ -214,17 +217,70 @@ def _is_full_time_trainee(job: Mapping[str, Any], requirements: Requirements) ->
     """A "Trainee" the board lists as full time, with no word about students, is an entry-level job."""
     title, kind = job["title"].lower(), (job.get("employment_type") or "").lower()
     about_students = (
-        requirements.students.value or requirements.study_year.value or requirements.batch_years.value
+        requirements.students.value or requirements.study_years.value or requirements.batch_years.value
     )
     return "trainee" in title and "intern" not in title and "full" in kind and not about_students
 
 
-def _internship_stage(requirements: Requirements, profile: Mapping[str, Any], has_text: bool) -> Stage:
+def _year_of_study_stage(requirements: Requirements, me: student.Stage) -> Stage | None:
+    """What the named years of study say about me, or None when they say nothing."""
+    named, found = requirements.study_years.value, requirements.study_years
+    fit = student.compare(named, me) if named else None
+    if fit is None:
+        return None
+    if fit == "open":
+        who = "of any year" if "any" in named.open else None
+        text = f"Internship open to students {who}" if who else f"Internship open to {me.name} students"
+        return Stage("eligible_now", cite(text, found))
+    if me.level != "bachelors":  # "2nd year students" means undergraduates
+        return Stage("unclear", cite("Names years of study that may only mean undergraduates", found))
+    if fit == "later":
+        return Stage("eligible_later", cite("Internship for later-year students", found),
+                     "being in a later year of study")  # fmt: skip
+    return Stage("not_eligible", cite("Internship for students in earlier years", found),
+                 "being in an earlier year of study")  # fmt: skip
+
+
+_ALSO_GRADUATES = re.compile(r"(?i)\b(recent(ly)?|freshers?|pass(ed)?[- ]?outs?|graduates?)\b")
+
+
+def _graduate_internship_stage(requirements: Requirements, mine: int, has_text: bool) -> Stage:
+    """An internship, for someone who has finished the degree."""
+    batches = requirements.batch_years.value
+    if batches:
+        if mine in batches:
+            return Stage("eligible_now", cite(f"Open to your batch ({mine})", requirements.batch_years))
+        listed = ", ".join(str(year) for year in batches)
+        return Stage("not_eligible", cite(f"Internship for the {listed} batch, not {mine}", requirements.batch_years),
+                     f"graduating in {listed}")  # fmt: skip
+    if requirements.graduates.value or requirements.students_excluded.value:
+        found = requirements.graduates if requirements.graduates.value else requirements.students_excluded
+        return Stage("eligible_now", cite("Internship open to graduates", found))
+    for found in (requirements.study_years, requirements.students):
+        if found.value and _ALSO_GRADUATES.search(found.snippet):
+            return Stage(
+                "unclear", cite("Internship for students that may also take recent graduates", found)
+            )
+    studying = next((f for f in (requirements.study_years, requirements.students) if f.value), None)
+    if studying or requirements.degree_status == "pursuing":
+        return Stage("not_eligible", cite("Internship for people who are still studying", studying or requirements.degree),
+                     "being a current student")  # fmt: skip
+    if requirements.degree_status == "completed":
+        return Stage("eligible_now", cite("Internship that asks for a completed degree", requirements.degree))
+    if not has_text:
+        return Stage("unclear", "Internship, but there is no description, so who can apply is unknown")
+    return Stage("unclear", "Internship, but the post does not say whether graduates can apply")
+
+
+def _internship_stage(
+    requirements: Requirements, profile: Mapping[str, Any], has_text: bool, me: student.Stage
+) -> Stage:
+    if me.graduated:
+        return _graduate_internship_stage(requirements, profile["graduation_year"], has_text)
     if requirements.students_excluded.value:
         text = cite("People still studying may not apply", requirements.students_excluded)
         return Stage("eligible_later", text, "a completed degree")
     batches, mine = requirements.batch_years.value, profile["graduation_year"]
-    study = requirements.study_year.value
     if requirements.graduates.value and not requirements.students.value and not batches:
         return Stage("eligible_later", cite("For people who have already graduated", requirements.graduates),
                      "a completed degree")  # fmt: skip
@@ -236,17 +292,15 @@ def _internship_stage(requirements: Requirements, profile: Mapping[str, Any], ha
             text = f"Internship for the {listed} batch; a later round may open for {mine}"
             return Stage("eligible_later", cite(text, requirements.batch_years), f"graduating in {listed}")
         return Stage("unclear", cite(f"Names batches {listed}, not {mine}", requirements.batch_years))
-    if study == "second":
-        return Stage("eligible_now", cite("Internship open to second-year students", requirements.study_year))
-    if study == "any":
-        return Stage("eligible_now", cite("Internship open to students of any year", requirements.study_year))
-    if study == "late":
-        return Stage("eligible_later", cite("Internship for later-year students", requirements.study_year),
-                     "being in a later year of study")  # fmt: skip
+    if stage := _year_of_study_stage(requirements, me):
+        return stage
     if requirements.degree_status == "completed" and not requirements.students.value:
         return Stage(
             "eligible_later", cite("Asks for a completed degree", requirements.degree), "a completed degree"
         )
+    if me.level != "bachelors" and requirements.degree.value == "bachelors":
+        text = "Internship for Bachelor's students; it does not say whether yours counts"
+        return Stage("unclear", cite(text, requirements.degree))
     if requirements.students.value:
         return Stage(
             "eligible_now",
@@ -262,7 +316,14 @@ def _internship_stage(requirements: Requirements, profile: Mapping[str, Any], ha
     return Stage("unclear", "Internship, but the post does not say which students or year of study can apply")
 
 
-def _full_time_stage(requirements: Requirements, has_text: bool) -> Stage:
+def _full_time_stage(requirements: Requirements, has_text: bool, me: student.Stage, mine: int) -> Stage:
+    batches = requirements.batch_years.value
+    if batches and mine in batches and (me.graduated or me.is_final):
+        return Stage("eligible_now", cite(f"Job open to your batch ({mine})", requirements.batch_years))
+    if batches and me.graduated:
+        listed = ", ".join(str(year) for year in batches)
+        return Stage("not_eligible", cite(f"Job for the {listed} batch, not {mine}", requirements.batch_years),
+                     f"graduating in {listed}")  # fmt: skip
     evidence = None
     if requirements.min_years.value is not None:
         evidence = cite("Full-time role open with a year of experience or less", requirements.min_years)
@@ -272,6 +333,8 @@ def _full_time_stage(requirements: Requirements, has_text: bool) -> Stage:
         evidence = cite("Full-time role for recent graduates", requirements.graduates)
     elif requirements.batch_years.value:
         evidence = cite("Full-time role for a graduating batch", requirements.batch_years)
+    if evidence and me.graduated:
+        return Stage("eligible_now", evidence)
     if evidence:
         return Stage("eligible_later", f"{evidence}. It needs a completed degree", "a completed degree")
     if not has_text:
@@ -284,7 +347,8 @@ def decide(
 ) -> Decision:
     """Label one posting for one student. `job` needs title, location, country, remote, description."""
     place = locate(job, requirements, profile)
-    blocks = hard_blocks(place, requirements, profile)
+    me = student.stage(profile, today)
+    blocks = hard_blocks(place, requirements, profile, me)
     if blocks:
         reasons = [block.reason for block in blocks]
         if place.ok is not False:
@@ -295,11 +359,15 @@ def decide(
     has_text = bool((job.get("description") or "").strip())
     if requirements.internship.value and _is_full_time_trainee(job, requirements):
         text = "Full-time trainee job with no opening to students stated. It needs a completed degree"
-        stage = Stage("eligible_later", text, "a completed degree")
+        stage = (
+            Stage("eligible_now", text)
+            if me.graduated
+            else Stage("eligible_later", text, "a completed degree")
+        )
     elif requirements.internship.value:
-        stage = _internship_stage(requirements, profile, has_text)
+        stage = _internship_stage(requirements, profile, has_text, me)
     else:
-        stage = _full_time_stage(requirements, has_text)
+        stage = _full_time_stage(requirements, has_text, me, profile["graduation_year"])
     closes = job.get("deadline") or requirements.deadline.value
     if closes and closes < today and stage.eligibility != "unclear":
         stage = Stage("unclear", f"The stated deadline, {closes.isoformat()}, has passed")

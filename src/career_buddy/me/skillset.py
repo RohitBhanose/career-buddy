@@ -7,18 +7,15 @@ overrule any answer, and my answer is then kept.
 
 from __future__ import annotations
 
-import re
 from collections import Counter, defaultdict
 from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any
 
-from career_buddy import config
 from career_buddy.classify import skills as skill_dictionary
 from career_buddy.coach import match
-from career_buddy.me import vault
+from career_buddy.me import profile, vault
 from career_buddy.me.resume import Resume
-from career_buddy.storage.store import replace_file
 
 HAVE, LEARNING, NOT_MINE = "have", "learning", "not mine"
 LEVELS = (HAVE, LEARNING, NOT_MINE)
@@ -150,26 +147,11 @@ def choose(skill: str, level: str | None) -> None:
 
 
 def save_to_profile(skills: Iterable[Skill]) -> bool:
-    """Write the levels into `config/profile.yaml`, which scoring, the coach and the digest read.
-
-    Only the two skill lines change, so comments and every other setting stay as I wrote them.
-    Returns whether anything changed.
-    """
-    known = sorted(s.id for s in skills if s.level == HAVE)
-    learning = sorted(s.id for s in skills if s.level == LEARNING)
-    path = config.home() / "config" / "profile.yaml"
-    before = path.read_text(encoding="utf-8")
-    text = before
-    for key, values in (("skills_known", known), ("skills_learning", learning)):
-        text, count = re.subn(
-            rf"(?m)^{key}:[^\n]*(?:\n[ \t]*-[^\n]*)*$", f"{key}: [{', '.join(values)}]", text, count=1
-        )
-        if not count:
-            text += f"\n{key}: [{', '.join(values)}]\n"
-        text = re.sub(rf"(?m)^[ \t]+-[ \t]+{key}[ \t]*\n", "", text)  # no longer a default to confirm
-    if text == before:
-        return False
-    temporary = path.with_suffix(".tmp")
-    temporary.write_text(text, encoding="utf-8", newline="\n")
-    replace_file(temporary, path)
-    return True
+    """Write the levels into my profile, which scoring, the coach and the digest read."""
+    skills = list(skills)
+    return profile.change(
+        {
+            "skills_known": sorted(s.id for s in skills if s.level == HAVE),
+            "skills_learning": sorted(s.id for s in skills if s.level == LEARNING),
+        }
+    )

@@ -10,9 +10,9 @@ import streamlit as st
 from career_buddy import clock
 from career_buddy.apply import forms
 from career_buddy.coach import match
-from career_buddy.me import github, resume, skillset
+from career_buddy.me import resume, skillset
 from career_buddy.me.pdf import PrintingFailed
-from dashboard import data, ui
+from dashboard import data, evidence, ui
 
 PROOF_WORDS = {
     "job": "job",
@@ -27,35 +27,6 @@ PROOF_WORDS = {
 # --- Adding the two sources ----------------------------------------------------------------------
 
 
-def upload_box(label: str) -> None:
-    file = st.file_uploader(label, type=list(resume.FILE_TYPES), key="resume_upload", max_upload_size=10)
-    if file and st.session_state.get("resume_read") != file.file_id:
-        with st.spinner("Reading your resume"):
-            try:
-                data.upload_resume(file.name, file.getvalue())
-            except ValueError as exc:
-                st.error(ui.esc(str(exc)))
-                return
-        st.session_state["resume_read"] = file.file_id
-        st.session_state.pop("resume_text", None)
-        st.rerun()
-
-
-def github_box(current: str) -> None:
-    with st.form("github", border=False):
-        user = st.text_input("GitHub user name or link", value=current, placeholder="github.com/your-name")
-        pressed = st.form_submit_button("Read my GitHub", type="primary", icon=":material/code:")
-    if pressed:
-        bar = st.progress(0.0, "Asking GitHub for your repositories")
-        try:
-            data.read_github(user, lambda part, name: bar.progress(part, f"Reading {ui.esc(name)}"))
-        except github.GitHubProblem as exc:
-            bar.empty()
-            st.error(ui.esc(str(exc)))
-            return
-        st.rerun()
-
-
 def first_visit(mine: data.Me) -> None:
     ui.header(
         "My resume",
@@ -65,10 +36,10 @@ def first_visit(mine: data.Me) -> None:
     left, right = st.columns(2, gap="large")
     with left, st.container(key="card_resume"):
         st.subheader("Your resume")
-        upload_box("PDF, Word or text file")
+        evidence.upload_box("PDF, Word or text file")
     with right, st.container(key="card_github"):
         st.subheader("Your GitHub")
-        github_box((mine.github or {}).get("user", ""))
+        evidence.github_box((mine.github or {}).get("user", ""))
         st.caption("Reads your public repositories, not forks: languages, imports and dependency files.")
     st.caption(
         "Both stay in the `private` folder on this computer, which git ignores. Nothing from your resume is sent "
@@ -94,7 +65,7 @@ def standing(key: data.Stamp, mine: data.Me) -> None:
     st.subheader("Where you stand for the roles you want")
     found = data.standing(key, mine.levels)
     if not found:
-        ui.empty("No preferred roles are listed in `config/profile.yaml`.", "standing")
+        ui.empty("No roles are chosen yet. Choose them on the Preferences page.", "standing")
         return
     known = [role for role in found if role.asked]
     if known:
@@ -230,7 +201,7 @@ def files_tab(mine: data.Me) -> None:
         st.subheader("Your resume")
         file = data.resume_file() or {}
         st.markdown(f"{ui.esc(file.get('name') or 'Your resume')}, read {when(file.get('read_at'))}.")
-        upload_box("Replace it with a newer file")
+        evidence.upload_box("Replace it with a newer file")
         st.caption("A new file replaces the text, including your corrections.")
     with right, st.container(key="card_github"):
         st.subheader("Your GitHub")
@@ -247,7 +218,7 @@ def files_tab(mine: data.Me) -> None:
                 line += f" Not read: {ui.esc(', '.join(code['unread']), 200)}."
             st.markdown(line)
         address = mine.details.get("github", "").rstrip("/")
-        github_box(code["user"] if code else address.rsplit("/", 1)[-1])
+        evidence.github_box(code["user"] if code else address.rsplit("/", 1)[-1])
 
 
 def next_step(mine: data.Me) -> None:

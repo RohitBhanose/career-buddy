@@ -44,7 +44,7 @@ def no_network(monkeypatch):
 @pytest.fixture
 def buddy_home(tmp_path, monkeypatch) -> Path:
     """A throwaway project folder with the real config files, a made-up profile and no data."""
-    shutil.copytree(REPO / "config", tmp_path / "config")
+    shutil.copytree(REPO / "config", tmp_path / "config", ignore=shutil.ignore_patterns("*.local.yaml"))
     shutil.copy(REPO / "tests" / "fixtures" / "profile.yaml", tmp_path / "config" / "profile.yaml")
     (tmp_path / "data").mkdir()
     (tmp_path / "reports").mkdir()

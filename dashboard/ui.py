@@ -31,6 +31,7 @@ PAGES = (
     ("views/events.py", "Layoffs and hiring", "layoffs-and-hiring", False),
     ("views/radar.py", "Radar", "radar", False),
     ("views/coach.py", "Coach", "coach", True),
+    ("views/preferences.py", "Preferences", "preferences", True),
     ("views/applications.py", "Applications", "applications", True),
     ("views/health.py", "Data health", "data-health", False),
 )

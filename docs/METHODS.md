@@ -29,21 +29,29 @@ Two postings on the *same* board are never merged: a company that lists one titl
 
 ## 3. Eligibility
 
+My year of study is worked out from my graduation year and the length of my course, so it moves up by itself every July
+(`student.py`). The same post is read differently for a first-year, a final-year, a graduate or a Master's student.
+
 The rules run in this order and stop at the first that decides:
 
 1. **Place.** On site only in my cities in India, or remote work I can do from India. A job abroad passes only if the post says
    it sponsors visas. If the place cannot be told, the answer is `unclear`.
-2. **Hard blocks → `not_eligible`.** A Master's or PhD, more than one year of experience, a mid-level ("II"), senior, lead or
+2. **Hard blocks → `not_eligible`.** A higher degree than mine (for a Bachelor's student, a Master's or PhD), more than one year of experience, a mid-level ("II"), senior, lead or
    manager title whatever years the post states, a work permit I do not have, or students of one named college only.
-3. **Internships.** Open to students in general, to second-years or to my batch → `eligible_now`. Only for later years or an
-   earlier batch, or for people who have finished a degree → `eligible_later`. No word on who can apply → `unclear`.
-4. **Full-time roles** for freshers, new graduates or 0 to 1 year → `eligible_later`, because they need a finished degree.
+3. **Internships.** Open to students in general, to my year or to my batch → `eligible_now`. Only for later years or an
+   earlier batch, or for people who have finished a degree → `eligible_later`. Only for years I have passed, or for students
+   when I have graduated → `not_eligible`. No word on who can apply → `unclear`.
+4. **Full-time roles** for freshers, new graduates or 0 to 1 year → `eligible_later`, because they need a finished degree. A
+   graduate gets `eligible_now`, and so does a final-year student when the post names their batch.
 5. Anything the post does not say → `unclear`. A stated deadline that has passed also gives `unclear`.
 
 The description beats the title: "Intern" can still mean PhD only. The one exception is a mid-level or senior title, which
 always blocks. Labels are worked out again when the rules, the dictionaries or my profile change, or a deadline passes.
 
 ### How the eligibility rules were checked
+
+These checks were made for a second-year student. The rules for other years have tests with made-up posts, but no hand-labelled
+real ones yet.
 
 - 120 postings were labelled: 60 for tuning and 60 held out. They were drawn by title words, place and source, **without looking
   at the classifier's answer**. Student roles within reach are rare, so they are over-sampled. The scores therefore describe

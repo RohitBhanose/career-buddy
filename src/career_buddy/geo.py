@@ -10,7 +10,7 @@ import re
 
 from career_buddy.text import fold
 
-# The six cities the student can work in, with the other names job boards use for them.
+# The six cities with the most tech jobs, with the other names job boards use for them.
 _MAJOR_CITIES = {
     "Bengaluru": ("bengaluru", "bangalore", "bengalore", "banglore", "blr", "whitefield", "electronic city"),
     "Hyderabad": ("hyderabad", "secunderabad", "hitec city", "hitech city", "gachibowli"),
@@ -35,6 +35,8 @@ _OTHER_CITIES = {
     "Meerut": ("meerut",), "Nashik": ("nashik",), "Aurangabad": ("aurangabad",), "Kolhapur": ("kolhapur",),
     "Sri City": ("sri city",), "Goa": ("goa", "panaji"),
 }  # fmt: skip
+MAJOR_CITIES = tuple(_MAJOR_CITIES)
+INDIAN_CITIES = (*MAJOR_CITIES, *sorted(_OTHER_CITIES))
 _INDIA_WORDS = (
     "india", "bharat", "karnataka", "maharashtra", "tamil nadu", "telangana", "haryana", "kerala", "gujarat",
     "uttar pradesh", "west bengal", "rajasthan", "andhra pradesh", "madhya pradesh", "odisha", "punjab india",
@@ -60,6 +62,11 @@ _COUNTRY_NAMES = {
     "BR": ("brazil", "brasil"), "MX": ("mexico",), "AR": ("argentina",), "CO": ("colombia",), "CL": ("chile",),
     "PE": ("peru",), "CR": ("costa rica",), "UY": ("uruguay",), "AM": ("armenia",), "KZ": ("kazakhstan",),
 }  # fmt: skip
+# Code -> name for people. Only for choosing from a list, so the longest form of a name is not needed.
+COUNTRIES = {"IN": "India"} | {
+    code: {"US": "United States", "AE": "United Arab Emirates"}.get(code, names[0].title())
+    for code, names in _COUNTRY_NAMES.items()
+}
 _CITIES_ABROAD = {
     "US": ("san francisco", "new york", "nyc", "seattle", "austin", "boston", "chicago", "los angeles",
            "denver", "atlanta", "washington dc", "palo alto", "mountain view", "sunnyvale", "san jose",

@@ -14,6 +14,7 @@ from typing import Any
 
 from rapidfuzz import fuzz
 
+from career_buddy import clock, student
 from career_buddy.classify import skills as skill_dictionary
 from career_buddy.coach import match
 from career_buddy.me.resume import Entry, Resume, Section
@@ -244,10 +245,10 @@ def _summary(resume: Resume, post: _Post, mine: list[Skill], profile: dict, chan
     if not used or not profile.get("degree"):
         return resume
     used.sort(key=lambda s: -post.weights[s.id])
-    line = (
-        f"{profile['degree']} student, graduating in {profile['graduation_year']}. "
-        f"I have used {_names(s.id for s in used[:4])} in my own projects."
-    )
+    year = profile["graduation_year"]
+    finished = student.stage(profile, clock.today_local()).graduated
+    studies = f"graduate of {year}" if finished else f"student, graduating in {year}"
+    line = f"{profile['degree']} {studies}. I have used {_names(s.id for s in used[:4])} in my own projects."
     changes.append("Added a two-sentence summary from your degree and the skills this post asks for.")
     return replace(resume, sections=(Section("Summary", "summary", (line,)), *resume.sections))
 

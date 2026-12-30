@@ -18,6 +18,7 @@ ICONS = {
     "applications": ":material/checklist:",
     "my-resume": ":material/badge:",
     "coach": ":material/school:",
+    "preferences": ":material/tune:",
     "companies": ":material/apartment:",
     "layoffs-and-hiring": ":material/swap_vert:",
     "radar": ":material/trending_up:",
@@ -25,7 +26,7 @@ ICONS = {
 }
 GROUPS = (
     ("", ("today", "jobs", "apply", "applications")),
-    ("You", ("my-resume", "coach")),
+    ("You", ("my-resume", "coach", "preferences")),
     ("Market", ("companies", "layoffs-and-hiring", "radar")),
 )
 
@@ -52,13 +53,43 @@ def entry(address: str, waiting: dict[str, str], here: str) -> None:
         st.page_link(path, label=label, icon=ICONS[address], width="stretch")
 
 
+SETUP_STEPS = {
+    "studies": "Your studies",
+    "skills": "Your skills",
+    "wishes": "Jobs you want",
+    "claude": "Claude, if you like",
+    "jobs": "Your first jobs",
+}
+
+
+def brand() -> None:
+    with st.container(key="brand", horizontal=True, vertical_alignment="center"):
+        st.image(str(ICON), width=30)
+        st.markdown("**Career Buddy**", width="content")
+
+
+def setup_menu(step: str) -> None:
+    """The side of the setup: where I am in it. The stylesheet marks the bold line as the open step."""
+    names = list(SETUP_STEPS)
+    done = names.index(step)
+    lines = [
+        f"1. {'~~' if place < done else '**' if place == done else ''}{title}"
+        f"{'~~' if place < done else '**' if place == done else ''}"
+        for place, title in enumerate(SETUP_STEPS.values())
+    ]
+    with st.sidebar, st.container(key="menu"):
+        brand()
+        with st.container(key="setup_steps"):
+            st.markdown("\n".join(lines))
+        with st.container(key="menu_foot"):
+            st.caption("Your answers stay on this computer.")
+
+
 def side_menu(key: data.Stamp, here: str) -> None:
     """`here` is the title of the open page."""
     waiting = counts(key)
     with st.sidebar, st.container(key="menu"):
-        with st.container(key="brand", horizontal=True, vertical_alignment="center"):
-            st.image(str(ICON), width=30)
-            st.markdown("**Career Buddy**", width="content")
+        brand()
         for number, (name, addresses) in enumerate(GROUPS):
             with st.container(key=f"menu_group_{number}"):
                 if name:

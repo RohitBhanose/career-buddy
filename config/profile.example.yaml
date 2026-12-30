@@ -1,9 +1,12 @@
-# A made-up student. Copy this file to config/profile.yaml and put in your own details.
+# A made-up student. The app writes config/profile.yaml for you; copy this file only to do it by hand.
 # The tests were written for a profile like this one, so some of them fail once you change it.
 name: Example Student
 degree: B.E. Information Technology
-degree_level: bachelors
-current_year: 2
+course: B.E.
+field: Information Technology
+specialization: null       # or one from config/degrees.yaml
+degree_level: bachelors    # bachelors, masters or phd
+course_years: 4            # with the graduation year, this gives your year of study
 graduation_year: 2029
 expected_graduation: June 2029
 city: null            # or the city you live in

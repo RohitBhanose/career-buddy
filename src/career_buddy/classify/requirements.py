@@ -12,6 +12,8 @@ from datetime import date, timedelta
 from functools import cached_property
 from typing import Any
 
+from career_buddy import student
+
 
 @dataclass(frozen=True)
 class Found:
@@ -41,7 +43,7 @@ class Requirements:
     degree: Found  # "none", "bachelors", "masters" or "phd": the lowest level that is enough
     degree_status: str | None  # "pursuing", "completed" or None
     batch_years: Found  # list of graduation years
-    study_year: Found  # "any", "second" (2nd year is named) or "late" (only 3rd year and above)
+    study_years: Found  # student.YearsNamed
     students: Found  # True when addressed to people who are still studying
     graduates: Found  # True when it asks for people who have already graduated
     internship: Found  # bool
@@ -75,6 +77,9 @@ _ABOUT_HEADING = _rx(
     r"|what we offer|why (join|work|you'?ll love)|compensation|equal (opportunity|employment)|life at"
 )
 _SENTENCE_BREAK = re.compile(r"(?<=[.!?])(?<![A-Z]\.)\s+(?=[A-Z(0-9])|(?<=;)\s+|\s*[•●▪]\s*")
+# The same without bullets in the middle of a line, which few posts have. It is several times faster.
+_PLAIN_BREAK = re.compile(r"\s(?<=[.!?]\s)(?<![A-Z]\.\s)\s*(?=[A-Z(0-9])|\s(?<=;\s)\s*")
+_BULLETS = ("•", "●", "▪")
 # "(MBA preferred)" is about the MBA only; a bare "(preferred)" is about the whole sentence.
 _ASIDE = re.compile(r"(?i)\((?!\s*(preferred|a plus|desired|bonus)\s*\))[^()]*\)")
 # "Minimum 5 years ... a law firm is preferred" still requires the 5 years.
@@ -117,7 +122,8 @@ def sentences(description: str) -> list[Sentence]:
         if _is_heading(line):
             section = _section_of_heading(line)
             continue
-        for part in _SENTENCE_BREAK.split(line.removeprefix("- ")):
+        breaks = _SENTENCE_BREAK if any(map(line.__contains__, _BULLETS)) else _PLAIN_BREAK
+        for part in breaks.split(line.removeprefix("- ")):
             if part.strip():
                 sentence = Sentence(part.strip(), section)
                 wished = section == "main" and sentence.has(*_PREFERENCE_HINTS)
@@ -401,14 +407,30 @@ _ANY_YEAR = _rx(
     r"\b(any|all) years? of (study|their|your|degree|college|university|engineering|b\.?tech)"
     r"|students? (of|from|in) (any|all) years?|\ball years\b|\bany year (student|of)|regardless of (your )?year"
 )
-_SECOND_YEAR = _rx(
-    r"\b(2nd|second)[- ]?(,|and|&|or|/|to)?\s*((3rd|third|final|pre-?final|4th|fourth)[- ]?)?year|\bsophomores?\b"
-    r"|\b(1st|first)\s*(and|&|or|/|,)\s*(2nd|second)"
+_YEAR_ITEM = r"(?:1st|first|2nd|second|3rd|third|4th|fourth|5th|fifth|pre-?final|penultimate|final|last)"
+# "2nd year", "second or third-year", "1st, 2nd and 3rd years", "3rd to final year"
+_YEAR_PHRASE = _rx(
+    rf"\b{_YEAR_ITEM}(?:[- ]?years?)?(?:\s*(?:,|/|&|-|–|\band\b|\bor\b|\bto\b|\bthrough\b)+\s*{_YEAR_ITEM})*[- ]*years?\b"
+    r"(?P<up>(?:\s*students?)?\s*(?:(?:and|or|&)\s*(?:above|higher|later)|onwards?)\b)?"
 )
-_LATE_YEAR = _rx(
-    r"penultimate|pre-?final|\bfinal[- ]year|last year of (study|your|college|degree)|\b(3rd|third|4th|fourth)[- ]year"
-    r"|\bjuniors? (and|or|/) seniors?|rising (junior|senior)|final semester|\b([5-8]th) semester"
-)
+_YEAR_RANGE = _rx(rf"({_YEAR_ITEM})(?:[- ]?years?)?\s*(?:-|–|to|through)\s*({_YEAR_ITEM})")
+# "In your first year you will own a service" is about the job, so the first year needs a student next to it.
+_FIRST_YEAR_STUDENT = _rx(r"^.{0,25}\b(students?|undergrad\w*|b\.?tech|b\.?e\b)")
+_YEAR_WORDS = (
+    (_rx(r"\bfreshm[ae]n\b"), (1,)),
+    (_rx(r"\bsophomores?\b(?!.{0,20}\bjuniors?\b)"), (2,)),
+    (_rx(r"\bsophomores?\b.{0,20}\bjuniors?\b"), (2, 3)),
+    (_rx(r"\bjuniors? (and|or|/) seniors?\b"), (3, 4, student.FINAL)),
+    (_rx(r"\brising juniors?\b"), (3,)),
+    (_rx(r"\brising seniors?\b"), (4, student.FINAL)),
+    (_rx(r"\bfinal semester\b"), (student.FINAL,)),
+    (_rx(r"\b[34]th semester|\b3rd semester"), (2,)),
+    (_rx(r"\b[56]th semester"), (3,)),
+    (_rx(r"\b[78]th semester"), (4,)),
+)  # fmt: skip
+_YEAR_NUMBERS = {"1st": 1, "first": 1, "2nd": 2, "second": 2, "3rd": 3, "third": 3, "4th": 4, "fourth": 4,
+                 "5th": 5, "fifth": 5}  # fmt: skip
+_LAST_YEAR_OF_STUDY = _rx(r"last year of (study|your|college|degree)")
 _REFUSED_BEFORE = _rx(
     r"\b(not|cannot|can't|don't|won't|never)( be)? (open|eligible|accept\w*|consider\w*|available|meant|suitable|for)\b[^.;]*$"
     r"|\b(except|excluding|other than)\b[^.;]*$"
@@ -442,7 +464,7 @@ _GRADUATES = _rx(
 )
 
 
-_YEAR_HINTS = ("year", "sophomore", "junior", "semester", "penultimate", "final")
+_YEAR_HINTS = ("year", "freshm", "sophomore", "junior", "semester", "penultimate", "final")
 _STUDENT_HINTS = ("student", "pursu", "enrol", "studying", "working toward", "completing")
 
 
@@ -466,26 +488,68 @@ def _turned_away(text: str, match: re.Match[str]) -> bool:
     return bool(_REFUSED_BEFORE.search(before) or _REFUSED_AFTER.search(after))
 
 
-def study_year(parts: list[Sentence]) -> Found:
-    refused = Found()
-    for pattern, value in ((_ANY_YEAR, "any"), (_SECOND_YEAR, "second"), (_LATE_YEAR, "late")):
-        for part in parts:
-            if part.section == "about" or not part.has(*_YEAR_HINTS) or not _STUDY_CONTEXT.search(part.text):
-                continue
-            match = pattern.search(part.text)
-            if not match:
-                continue
-            if not _turned_away(part.text, match):
-                return refused if refused.value else Found(value, _quote(part.text, match))
-            if value == "second" and not refused.value:  # refusing second-years means later years only
-                refused = Found("late", _quote(part.text, match))
-    return refused
+def _year_token(word: str) -> int | str:
+    word = word.lower()
+    if word in _YEAR_NUMBERS:
+        return _YEAR_NUMBERS[word]
+    return student.FINAL if word in ("final", "last") else student.PRE_FINAL
+
+
+def _years_in(phrase: re.Match[str]) -> set[int | str]:
+    """Every year of study a phrase covers, with ranges and "and above" written out."""
+    text = phrase.group()
+    years = {_year_token(word) for word in re.findall(_YEAR_ITEM, text, re.IGNORECASE)}
+    for first, last in _YEAR_RANGE.findall(text):
+        low, high = _year_token(first), _year_token(last)
+        if isinstance(low, int):
+            years |= set(range(low, high + 1 if isinstance(high, int) else 6))
+            years |= set() if isinstance(high, int) else {student.PRE_FINAL}
+    if phrase.group("up"):
+        years |= {
+            *range(min((y for y in years if isinstance(y, int)), default=5), 6),
+            student.PRE_FINAL,
+            student.FINAL,
+        }
+    return years
+
+
+def _year_mentions(text: str) -> list[tuple[re.Match[str], set[int | str]]]:
+    found: list[tuple[re.Match[str], set[int | str]]] = []
+    for match in _YEAR_PHRASE.finditer(text):
+        years = _years_in(match)
+        if "last" in match.group().lower() and not _LAST_YEAR_OF_STUDY.search(text):
+            continue
+        if years != {1} or _FIRST_YEAR_STUDENT.search(text[match.end() :]):
+            found.append((match, years))
+    for pattern, years in _YEAR_WORDS:
+        if match := pattern.search(text):
+            found.append((match, set(years)))
+    return found
+
+
+def study_years(parts: list[Sentence]) -> Found:
+    """The years of study a post is open to and those it turns away, as `student.YearsNamed`."""
+    allowed: set[int | str] = set()
+    refused: set[int | str] = set()
+    quote = ""
+    for part in parts:
+        if part.section == "about" or not part.has(*_YEAR_HINTS) or not _STUDY_CONTEXT.search(part.text):
+            continue
+        mentions = _year_mentions(part.text)
+        if anyone := _ANY_YEAR.search(part.text):
+            mentions.append((anyone, {"any"}))
+        for match, years in mentions:
+            (refused if _turned_away(part.text, match) else allowed).update(years)
+            quote = quote or _quote(part.text, match)
+    named = student.YearsNamed(frozenset(allowed), frozenset(refused))
+    return Found(named, quote) if named else Found()
 
 
 def students_excluded(parts: list[Sentence]) -> Found:
-    """Students as such may not apply. A sentence about one year of study is left to `study_year`."""
-    general = [p for p in parts if not (_SECOND_YEAR.search(p.text) or _LATE_YEAR.search(p.text))]
-    return _first(_STUDENTS_EXCLUDED, general, True, ("student", "pursuing", "must have"))
+    """Students as such may not apply. A sentence about one year of study is left to `study_years`."""
+    hints = ("student", "pursuing", "must have")
+    general = [p for p in parts if p.has(*hints) and not _year_mentions(p.text)]
+    return _first(_STUDENTS_EXCLUDED, general, True, hints)
 
 
 # --- Internship, duration, pay, deadline, visa, seniority -----------------------------------------
@@ -751,7 +815,7 @@ def extract(title: str, description: str = "", employment_type: str | None = Non
         degree=level,
         degree_status=status,
         batch_years=batch_years(title, parts),
-        study_year=study_year([Sentence(title, "main"), *parts]),
+        study_years=study_years([Sentence(title, "main"), *parts]),
         students=_first(_STUDENTS, parts, True, _STUDENT_HINTS),
         students_excluded=students_excluded(parts),
         graduates=_first(_GRADUATES, parts, True, ("graduat", "completed")),

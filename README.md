@@ -8,9 +8,9 @@ A free tool that helps students find jobs and internships they can really apply 
 4. **Radar.** Shows which roles and skills are rising or fading, and tests its own past calls in the open.
 5. **Coach.** Picks one skill to learn and up to three jobs to apply to each week.
 
-> **Early version.** It covers **Computer Science and IT** jobs for students **in India**, and its rules were written for a
-> **second-year undergraduate**. In another year, some internships are sorted wrongly: ones for final-year students are shown as "later",
-> for example. Every year of study, Pharmacy and a guided setup come next: see the [roadmap](docs/ROADMAP.md).
+> **Early version.** It covers **Computer Science and IT** jobs for students and recent graduates **in India**. The rules for who may apply
+> were checked by hand on real posts only for a **second-year undergraduate**; for other years they are tested with made-up posts.
+> Pharmacy comes later: see the [roadmap](docs/ROADMAP.md).
 
 ## Set up
 
@@ -20,18 +20,13 @@ You need [uv](https://docs.astral.sh/uv/) and git. uv installs the right Python 
 git clone https://github.com/RohitBhanose/career-buddy.git
 cd career-buddy
 uv sync
-cp config/profile.example.yaml config/profile.yaml
+uv run buddy app open
 ```
 
-Open `config/profile.yaml` and put in your own graduation year, cities, skills and preferred roles. They decide which jobs you see. Then:
+The app opens and asks for your degree, specialization and graduation year, your resume, and the jobs and cities you want. Then it finds
+your first jobs, which takes a few minutes. You can change every answer later on the **Preferences** page.
 
-```
-uv run buddy daily
-uv run streamlit run dashboard/app.py
-```
-
-The first command collects the jobs. Run it once a day. The second opens the app. On Windows, `uv run buddy app install` adds
-Career Buddy to the Start menu. Add your resume on the **My resume** page.
+To get new jobs, run `uv run buddy daily` once a day. On Windows, `uv run buddy app install` adds Career Buddy to the Start menu.
 
 ## Your data stays with you
 
@@ -42,17 +37,12 @@ Career Buddy to the Start menu. Add your resume on the **My resume** page.
 
 ## AI is optional, with your own key
 
-Everything above works without AI. If you want Claude to read unclear job posts and suggest clearer resume wording:
+Everything above works without AI. If you want Claude to read unclear job posts and suggest clearer resume wording, add your own
+Anthropic API key in the setup or on the **Preferences** page, where you can also remove it. It is saved in the file `.env` on your computer.
 
-1. Run `uv sync --extra ai`.
-2. Copy `.env.example` to `.env` and put your own Anthropic API key in it.
-3. In `config/settings.yaml`, set `llm.provider` to `anthropic_api`.
-
-Your Anthropic account pays for the calls, at most 10 a day unless you change the limit. Claude gets the text of an unclear post. When
-you press the wording button it also gets your resume's summary and bullet points, but not your contact details.
-
-**Known limit:** the question about unclear posts is still written for a second-year computer science student in India who graduates
-in 2029. Until that is fixed, leave AI off if that is not you.
+Your Anthropic account pays for the calls, at most 10 a day unless you change the limit. Claude gets the text of an unclear
+post, with your degree, year of study, graduation year and country. When you press the wording button it also gets your resume's summary and
+bullet points, but not your contact details.
 
 ## Applying
 
@@ -82,8 +72,8 @@ LinkedIn, Naukri, Internshala, Indeed and Glassdoor are not scraped.
 ## Limits
 
 - It sees only companies with a public job-board API, plus the lists above. Most Indian campus hiring happens elsewhere.
-- Rules decide who can apply, and they can be wrong. Open the post before you apply. Your year (apart from the graduation year)
-  and field of study are not checked yet.
+- Rules decide who can apply, and they can be wrong. Open the post before you apply. Your field of study
+  is not checked yet.
 - Company trends need about a month of daily runs.
 - The radar describes the present. Its tests did not beat simple guesses about the future, and it says so.
 

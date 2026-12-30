@@ -1,8 +1,11 @@
 # A made-up student for the tests, so that a change to my own config/profile.yaml can never break one.
 name: Student
 degree: B.Tech Computer Science Engineering, AI and Data Science
+course: B.Tech
+field: Computer Science
+specialization: AI and Data Science
 degree_level: bachelors
-current_year: 2
+course_years: 4
 graduation_year: 2029
 expected_graduation: mid 2029
 city: null            # India, no city set

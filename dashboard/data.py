@@ -20,7 +20,7 @@ from typing import Any
 import duckdb
 import streamlit as st
 
-from career_buddy import clock, config, dedupe, doctor, geo
+from career_buddy import background, clock, config, dedupe, doctor, geo
 from career_buddy.apply import forms, package
 from career_buddy.coach import applications, gaps, match, recommend
 from career_buddy.companies import headcount, labels
@@ -51,8 +51,14 @@ class Stamp:
 # --- The database --------------------------------------------------------------------------------
 
 
-def ensure_current() -> str | None:
-    """Bring the database up to date, one browser session at a time. Returns a warning if it could not."""
+def ensure_current(patient: bool = False) -> str | None:
+    """Bring the database up to date, one browser session at a time. Returns a warning if it could not.
+
+    `patient`: while work in the background still adds data, show the last database instead of building
+    a new one for every click. That work ends with a rebuild of its own.
+    """
+    if patient and config.db_path().exists() and background.is_running():
+        return None
     with _LOCK:
         return rebuild.ensure_current()
 
@@ -522,6 +528,20 @@ def read_github(user: str, progress: Any) -> dict[str, Any]:
 
 def set_level(skill: str, level: str) -> None:
     skillset.choose(skill, level)
+    _use_new_evidence()
+
+
+def choose_skills(have: list[str], learning: list[str]) -> None:
+    """Keep the two lists exactly as I left them. Where the evidence already says so, nothing is stored."""
+    if both := set(have) & set(learning):
+        names = ", ".join(sorted(match.skill_name(skill) for skill in both))
+        raise ValueError(f"Choose one of the two lists for: {names}.")
+    wanted = dict.fromkeys(learning, skillset.LEARNING) | dict.fromkeys(have, skillset.HAVE)
+    now = me().levels
+    for skill in {**now, **wanted}:
+        level = wanted.get(skill, skillset.NOT_MINE)
+        if now.get(skill) != level:
+            skillset.choose(skill, level)
     _use_new_evidence()
 
 

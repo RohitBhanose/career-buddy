@@ -90,7 +90,7 @@ class LLM:
 
 
 def _ask_api(model: str, system: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any] | None:
-    """Messages API through the official SDK (`uv sync --extra ai`). No tools are passed."""
+    """Messages API through the official SDK. No tools are passed."""
     import anthropic
 
     client = anthropic.Anthropic(api_key=config.secret("ANTHROPIC_API_KEY"), timeout=90)

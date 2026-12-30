@@ -22,10 +22,8 @@ dependencies = [
     "pypdf>=7.4.2",
     "playwright>=1.66.1",
     "scikit-learn>=1.10.0",
+    "anthropic",
 ]
-
-[project.optional-dependencies]
-ai = ["anthropic"]   # only needed when settings.yaml says llm.provider: anthropic_api
 
 [project.scripts]
 buddy = "career_buddy.cli:app"

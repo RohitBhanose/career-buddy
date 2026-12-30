@@ -91,6 +91,7 @@ name = "career-buddy"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "anthropic" },
     { name = "duckdb" },
     { name = "feedparser" },
     { name = "httpx" },
@@ -108,11 +109,6 @@ dependencies = [
     { name = "tzdata" },
 ]
 
-[package.optional-dependencies]
-ai = [
-    { name = "anthropic" },
-]
-
 [package.dev-dependencies]
 dev = [
     { name = "pytest" },
@@ -121,7 +117,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "anthropic", marker = "extra == 'ai'" },
+    { name = "anthropic" },
     { name = "duckdb" },
     { name = "feedparser" },
     { name = "httpx" },
@@ -138,7 +134,6 @@ requires-dist = [
     { name = "typer" },
     { name = "tzdata" },
 ]
-provides-extras = ["ai"]
 
 [package.metadata.requires-dev]
 dev = [

@@ -12,6 +12,9 @@ __pycache__/
 *.egg-info/
 dist/
 
+# choices made in the app
+config/settings.local.yaml
+
 # local caches: rebuilt from data/ by `buddy db rebuild`
 *.duckdb
 *.duckdb.wal

@@ -126,19 +126,30 @@ def test_batch_in_the_title():
 @pytest.mark.parametrize(
     ("text", "study"),
     [
-        ("Open to students of any year of study.", "any"),
-        ("For 2nd year B.Tech students.", "second"),
-        ("Second or third year undergraduate students.", "second"),
-        ("We welcome sophomores and juniors studying computer science.", "second"),
-        ("You are a penultimate year student.", "late"),
-        ("Final-year engineering students only.", "late"),
-        ("Pre-final year students can apply.", "late"),
-        ("Students in the 3rd or 4th year of their degree.", "late"),
+        ("Open to students of any year of study.", {"any"}),
+        ("For 2nd year B.Tech students.", {2}),
+        ("Second or third year undergraduate students.", {2, 3}),
+        ("We welcome sophomores and juniors studying computer science.", {2, 3}),
+        ("You are a penultimate year student.", {"pre-final"}),
+        ("Final-year engineering students only.", {"final"}),
+        ("Pre-final year students can apply.", {"pre-final"}),
+        ("Students in the 3rd or 4th year of their degree.", {3, 4}),
+        ("Open to first-year students of any branch of engineering.", {1}),
+        ("B.Tech students from 2nd to 4th year can apply.", {2, 3, 4}),
+        ("For 3rd year and above engineering students.", {3, 4, 5, "pre-final", "final"}),
+        ("Students in their 7th semester.", {4}),
         ("In your first year you will own a service.", None),
     ],
 )
 def test_year_of_study(text, study):
-    assert read(text, title="Software Intern").study_year.value == study
+    named = read(text, title="Software Intern").study_years.value
+    assert (named and set(named.open)) == study
+    assert not named or not named.closed
+
+
+def test_years_that_are_turned_away_are_kept_apart():
+    named = read("We do not accept second year students. Open to third year students.").study_years.value
+    assert (set(named.open), set(named.closed)) == ({3}, {2})
 
 
 @pytest.mark.parametrize(

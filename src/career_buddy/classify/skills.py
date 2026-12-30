@@ -207,6 +207,8 @@ def _allowed(rule: _Rule, text: str, start: int, end: int) -> bool:
 
 def _blank_links(text: str) -> str:
     """Overwrite URLs and e-mail domains with spaces so that positions stay the same."""
+    if not any(map(text.__contains__, ("http", "www.", "@"))):
+        return text
     return _LINK.sub(lambda match: " " * len(match.group()), text)
 
 
@@ -274,7 +276,8 @@ def _nice_spans(text: str) -> list[tuple[int, int]]:
         offset = start
         for sentence in _SENTENCE_END.split(line):
             offset = text.find(sentence, offset)
-            if _NICE_INLINE.search(sentence):
+            low = sentence.lower()
+            if any(map(low.__contains__, _NICE_HINTS)) and _NICE_INLINE.search(sentence):
                 spans.append((offset, offset + len(sentence)))
             offset += len(sentence)
     return spans

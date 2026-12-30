@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+from datetime import date
 
 import pypdf
 import pytest
@@ -83,6 +84,16 @@ def test_shortening_drops_the_least_relevant_and_says_so():
     assert any(change.startswith("Left out") for change in result.changes)
     assert result.resume.of_kind("experience")[0].entries
     assert result.resume.of_kind("education") == MASTER.of_kind("education")
+
+
+def test_a_missing_summary_says_whether_the_degree_is_finished(monkeypatch):
+    def summary() -> str:
+        return fit(DATA_JOB).resume.of_kind("summary")[0].lines[0]
+
+    monkeypatch.setattr(tailor.clock, "today_local", lambda: date(2026, 12, 30))
+    assert summary().startswith("B.Tech Computer Science student, graduating in 2029. ")
+    monkeypatch.setattr(tailor.clock, "today_local", lambda: date(2029, 7, 1))
+    assert summary().startswith("B.Tech Computer Science graduate of 2029. ")
 
 
 def test_an_existing_summary_is_left_alone():

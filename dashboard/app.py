@@ -12,6 +12,7 @@ if ROOT not in sys.path:
 import streamlit as st  # noqa: E402
 
 from career_buddy import config  # noqa: E402
+from career_buddy.me import profile  # noqa: E402
 from dashboard import data, shell, ui  # noqa: E402
 
 HOME = ui.PAGES[0][2]
@@ -23,6 +24,9 @@ def go_home() -> None:
 
 st.set_page_config(page_title="Career Buddy", page_icon=str(shell.ICON), layout="wide")
 st.html(Path(__file__).with_name("style.css"))
+if profile.open_step():
+    st.navigation([st.Page("views/setup.py", title="Set up", default=True)], position="hidden").run()
+    st.stop()
 pages = [
     st.Page(
         path,
@@ -37,7 +41,7 @@ pages = [
 # Streamlit never serves the first page under its own name, so this sends /today to it.
 pages.append(st.Page(go_home, title=ui.PAGES[0][1], url_path=HOME, visibility="hidden"))
 page = st.navigation(pages, position="hidden")  # shell.py draws the menu, because it shows counts
-warning = data.ensure_current()
+warning = data.ensure_current(patient=True)
 shell.side_menu(data.stamp(), page.title)
 if warning:
     st.warning(warning)

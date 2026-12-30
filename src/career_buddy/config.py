@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -13,6 +14,11 @@ import yaml
 _SAFE = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 _ROOT = Path(__file__).resolve().parents[2]  # worked out once: `home` is asked for thousands of times a page
 SECRET_NAMES = ("ADZUNA_APP_ID", "ADZUNA_APP_KEY", "ANTHROPIC_API_KEY")
+LOCAL = "settings.local"  # choices made in the app, laid over settings.yaml and ignored by git
+
+
+class NoProfile(FileNotFoundError):
+    """Nobody has gone through the setup yet."""
 
 
 def home() -> Path:
@@ -49,11 +55,38 @@ def load_yaml(name: str) -> Any:
 
 
 def settings() -> dict[str, Any]:
-    return load_yaml("settings")
+    """`settings.yaml`, with what was chosen in the app on top."""
+    shipped = load_yaml("settings")
+    if not (home() / "config" / f"{LOCAL}.yaml").exists():
+        return shipped
+    chosen = load_yaml(LOCAL) or {}
+    return shipped | {part: shipped.get(part, {}) | values for part, values in chosen.items()}
+
+
+def _replace(path: Path, text: str) -> None:
+    """Write a file in one step, so that nothing ever reads half of it."""
+    temporary = path.with_name(f"{path.name}.{os.getpid()}.tmp")
+    temporary.write_text(text, encoding="utf-8", newline="\n")
+    temporary.replace(path)
+
+
+def choose_setting(part: str, **values: Any) -> None:
+    """Keep a choice made in the app, for example `choose_setting("llm", provider="none")`."""
+    path = home() / "config" / f"{LOCAL}.yaml"
+    chosen = (load_yaml(LOCAL) or {}) if path.exists() else {}
+    chosen = chosen | {part: chosen.get(part, {}) | values}
+    _replace(
+        path, "# Written by the app. Delete this file to go back to settings.yaml.\n" + yaml.safe_dump(chosen)
+    )
 
 
 def profile() -> dict[str, Any]:
-    return load_yaml("profile")
+    try:
+        return load_yaml("profile")
+    except FileNotFoundError:
+        raise NoProfile(
+            "There is no profile yet. Open the app and answer the setup questions first."
+        ) from None
 
 
 def companies() -> list[dict[str, Any]]:
@@ -74,6 +107,18 @@ def secret(name: str) -> str | None:
             if sep and key.strip() == name:
                 return val.strip().strip("'\"") or None
     return None
+
+
+def save_secret(name: str, value: str | None) -> None:
+    """Put a key into `.env`, or take it out with None. Every other line stays as it is."""
+    if name not in SECRET_NAMES:
+        raise KeyError(f"unknown secret {name}")
+    if value and not re.fullmatch(r"[A-Za-z0-9_-]+", value):
+        raise ValueError("A key has only letters, numbers, - and _. Copy it again.")
+    path = home() / ".env"
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    lines = [line for line in lines if line.partition("=")[0].strip() != name]
+    _replace(path, "".join(f"{line}\n" for line in [*lines, f"{name}={value or ''}"]))
 
 
 def secret_names_present() -> list[str]:

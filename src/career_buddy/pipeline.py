@@ -210,11 +210,9 @@ def write_weekly_report(store: Store | None = None):
         return write_weekly(connection, store or Store(), clock.today_local())
 
 
-def daily(store: Store | None = None) -> list[StepResult]:
-    """Collect, classify, rebuild, predict, report. Returns one result per step."""
-    store, now = store or Store(), clock.utcnow()
-    results = collect(store, now)
-    for name, action in (
+def finish_steps(store: Store) -> list[tuple[str, Callable[[], Any]]]:
+    """What follows once every source has been read."""
+    return [
         ("Classify jobs", lambda: classify(store)),
         ("Rebuild database", rebuild),
         ("Predictions", lambda: update_predictions(store)),
@@ -222,6 +220,10 @@ def daily(store: Store | None = None) -> list[StepResult]:
         ("Rebuild with predictions", rebuild),
         ("Daily digest", lambda: write_digest(store)),
         ("Rebuild after digest", rebuild),
-    ):
-        results.append(run_step(name, action, store, now))
-    return results
+    ]
+
+
+def daily(store: Store | None = None) -> list[StepResult]:
+    """Collect, classify, rebuild, predict, report. Returns one result per step."""
+    store, now = store or Store(), clock.utcnow()
+    return collect(store, now) + [run_step(name, action, store, now) for name, action in finish_steps(store)]
