@@ -1,0 +1,26 @@
+# Public RSS feeds of the pharmacy pack. The keys are explained in config/fields/computing/news.yaml.
+# Each feed answered on 2026-12-31; the code checks robots.txt before every fetch.
+#
+# Left out: Fierce Pharma, Fierce Biotech and Endpoints refuse unknown clients. Pharmabiz and BioSpectrum
+# India publish no working feed that we found.
+feeds:
+  # India
+  - {name: et_health, url: "https://health.economictimes.indiatimes.com/rss/topstories", country: IN, in_field: true}
+  - {name: et_health_pharma, url: "https://health.economictimes.indiatimes.com/rss/pharma", country: IN, in_field: true}
+  - {name: et_pharma, url: "https://pharma.economictimes.indiatimes.com/rss/topstories", country: IN, in_field: true}
+  - {name: et_biotech, url: "https://economictimes.indiatimes.com/industry/healthcare/biotech/rssfeeds/13358050.cms", country: IN, in_field: true}
+  - {name: et_pharmaceuticals, url: "https://economictimes.indiatimes.com/industry/healthcare/biotech/pharmaceuticals/rssfeeds/13358057.cms", country: IN, in_field: true}
+  - {name: express_pharma, url: "https://www.expresspharma.in/feed/", country: IN, in_field: true}
+  - {name: express_healthcare, url: "https://www.expresshealthcare.in/feed/", country: IN, in_field: true}
+  - {name: medical_dialogues, url: "https://medicaldialogues.in/feed", country: IN, in_field: true}
+  - {name: mint_companies, url: "https://www.livemint.com/rss/companies", country: IN, in_field: false}
+  # Global
+  - {name: biospace, url: "https://www.biospace.com/all-news.rss", country: US, in_field: true}
+  - {name: biopharma_dive, url: "https://www.biopharmadive.com/feeds/news/", country: US, in_field: true}
+  - {name: stat_news, url: "https://www.statnews.com/feed/", country: US, in_field: true}
+  - {name: pharmatimes, url: "https://pharmatimes.com/feed/", country: GB, in_field: true}
+  - {name: pharmaceutical_technology, url: "https://www.pharmaceutical-technology.com/feed/", country: GB, in_field: true}
+
+# No company newsroom has been checked yet, so every event from a feed stays a report, not a confirmation.
+official_domains: {}
+warn_names: {}

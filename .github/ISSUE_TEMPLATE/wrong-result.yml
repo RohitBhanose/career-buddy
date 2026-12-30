@@ -1,0 +1,19 @@
+name: A job was sorted wrongly
+description: The app gave a job the wrong role, or was wrong about who can apply
+labels: [wrong result]
+body:
+  - type: markdown
+    attributes:
+      value: Please do not paste your resume, your profile or the text of the post. A link is enough.
+  - type: input
+    attributes:
+      label: Link to the job post
+    validations: {required: true}
+  - type: input
+    attributes:
+      label: Your degree and the year you finish
+      placeholder: B.Pharm, 2028
+  - type: textarea
+    attributes:
+      label: What did the app say, and what is right?
+    validations: {required: true}

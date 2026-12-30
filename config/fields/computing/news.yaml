@@ -1,0 +1,70 @@
+# Public RSS/Atom feeds used as the second news route. Each one was fetched successfully and its
+# robots.txt checked on 2026-12-26; the code checks robots.txt again before every fetch.
+#
+#   country  where the publisher is (not where the event happened)
+#   in_field false: a general feed, so only watchlist companies are taken from it
+#   company  the feed is that company's own newsroom (its statements count as confirmed)
+#   pages    older pages to walk on a backfill (?paged=N)
+#
+# Left out: The Register (robots.txt refuses unknown clients), Moneycontrol technology (feed
+# stopped in April 2024). TCS, Infosys, Wipro, Tech Mahindra, Accenture and Cognizant publish no
+# working newsroom feed that we found.
+feeds:
+  # India
+  - {name: et_tech, url: "https://economictimes.indiatimes.com/tech/rssfeeds/13357270.cms", country: IN, in_field: true}
+  - {name: et_it, url: "https://economictimes.indiatimes.com/tech/information-tech/rssfeeds/78570530.cms", country: IN, in_field: true}
+  - {name: et_startups, url: "https://economictimes.indiatimes.com/tech/startups/rssfeeds/78570540.cms", country: IN, in_field: true}
+  - {name: et_funding, url: "https://economictimes.indiatimes.com/tech/funding/rssfeeds/78570550.cms", country: IN, in_field: true}
+  - {name: mint_companies, url: "https://www.livemint.com/rss/companies", country: IN, in_field: false}
+  - {name: mint_technology, url: "https://www.livemint.com/rss/technology", country: IN, in_field: true}
+  - {name: businessline_infotech, url: "https://www.thehindubusinessline.com/info-tech/feeder/default.rss", country: IN, in_field: true}
+  - {name: businessline_companies, url: "https://www.thehindubusinessline.com/companies/feeder/default.rss", country: IN, in_field: false}
+  - {name: thehindu_technology, url: "https://www.thehindu.com/sci-tech/technology/feeder/default.rss", country: IN, in_field: true}
+  - {name: business_standard_tech, url: "https://www.business-standard.com/rss/technology-108.rss", country: IN, in_field: true}
+  - {name: indianexpress_tech, url: "https://indianexpress.com/section/technology/feed/", country: IN, in_field: true}
+  - {name: inc42, url: "https://inc42.com/feed/", country: IN, in_field: true}
+  - {name: entrackr, url: "https://entrackr.com/rss", country: IN, in_field: true}
+  - {name: yourstory, url: "https://yourstory.com/feed", country: IN, in_field: true}
+
+  # Global
+  - {name: techcrunch, url: "https://techcrunch.com/feed/", country: US, in_field: true}
+  - {name: techcrunch_layoffs, url: "https://techcrunch.com/tag/layoffs/feed/", country: US, in_field: true, pages: 6}
+  - {name: techcrunch_venture, url: "https://techcrunch.com/category/venture/feed/", country: US, in_field: true, pages: 10}
+  - {name: techcrunch_india, url: "https://techcrunch.com/tag/india/feed/", country: US, in_field: true, pages: 4}
+  - {name: geekwire_layoffs, url: "https://www.geekwire.com/tag/layoffs/feed/", country: US, in_field: true, pages: 3}
+  - {name: siliconangle, url: "https://siliconangle.com/feed/", country: US, in_field: true}
+  - {name: siliconangle_layoffs, url: "https://siliconangle.com/tag/layoffs/feed/", country: US, in_field: true}
+  - {name: cnbc_tech, url: "https://www.cnbc.com/id/19854910/device/rss/rss.html", country: US, in_field: true}
+  - {name: crunchbase_news, url: "https://news.crunchbase.com/feed/", country: US, in_field: true}
+  - {name: hrdive, url: "https://www.hrdive.com/feeds/news/", country: US, in_field: false}
+
+  # Company newsrooms
+  - {name: google_blog, url: "https://blog.google/rss/", country: US, in_field: false, company: google}
+  - {name: google_india_blog, url: "https://blog.google/intl/en-in/rss/", country: IN, in_field: false, company: google}
+  - {name: microsoft_blog, url: "https://blogs.microsoft.com/feed/", country: US, in_field: false, company: microsoft}
+  - {name: microsoft_source_asia, url: "https://news.microsoft.com/source/asia/feed/", country: SG, in_field: false, company: microsoft}
+  - {name: amazon_news, url: "https://www.aboutamazon.com/news/rss", country: US, in_field: false, company: amazon}
+  - {name: amazon_india_news, url: "https://www.aboutamazon.in/news/rss", country: IN, in_field: false, company: amazon}
+  - {name: hcltech_site, url: "https://www.hcltech.com/rss.xml", country: IN, in_field: false, company: hcltech}
+
+# Pages on these domains are the company's own word, so events from them are `confirmed`.
+official_domains:
+  google: [blog.google, abc.xyz]
+  microsoft: [microsoft.com]
+  amazon: [aboutamazon.com, aboutamazon.in]
+  tcs: [tcs.com]
+  infosys: [infosys.com]
+  hcltech: [hcltech.com]
+  wipro: [wipro.com]
+  techmahindra: [techmahindra.com]
+  accenture: [accenture.com]
+  cognizant: [cognizant.com]
+  cloudflare: [cloudflare.com]
+  gitlab: [about.gitlab.com]
+  openai: [openai.com]
+  anthropic: [anthropic.com]
+
+# Legal employer names used in US WARN filings that differ from the everyday company name.
+warn_names:
+  amazon: ["Amazon Fresh", "Amazonfresh", "Amazon.com", "Amazon.com Services"]
+  hcltech: ["HCL", "HCL America"]

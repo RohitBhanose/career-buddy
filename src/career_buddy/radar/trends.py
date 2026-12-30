@@ -13,7 +13,7 @@ from typing import Any
 
 import duckdb
 
-from career_buddy import config
+from career_buddy import config, fields
 from career_buddy.radar.stats import benjamini_hochberg, two_proportion_p
 from career_buddy.sources import hiring_lab
 
@@ -229,7 +229,7 @@ def board_trends(connection: duckdb.DuckDBPyConnection, today: date, entity_type
     old_counts, old_total = board_counts(connection, companies, before, entity_type)
     if not now_total or not old_total:
         message = (
-            "Not enough data yet: no new tech postings in one period from companies fetched successfully "
+            f"Not enough data yet: no new {fields.word()} postings in one period from companies fetched successfully "
             "on at least 80% of days in both."
         )
         return BoardRadar("Not enough data yet", message, 0, len(companies), [])
@@ -240,7 +240,9 @@ def board_trends(connection: duckdb.DuckDBPyConnection, today: date, entity_type
     }
     periods = (f"{latest[0]} to {latest[1]}", f"{before[0]} to {before[1]}")
     trends = _judge(COMPANY_BOARDS, entity_type, counts, (now_total, old_total, None), periods)
-    message = f"New tech postings from {len(companies)} companies: {periods[0]} against {periods[1]}."
+    message = (
+        f"New {fields.word()} postings from {len(companies)} companies: {periods[0]} against {periods[1]}."
+    )
     return BoardRadar("ok", message, 0, len(companies), trends)
 
 

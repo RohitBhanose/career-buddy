@@ -13,7 +13,7 @@ from collections import Counter
 from datetime import date, timedelta
 from typing import Any
 
-from career_buddy import config, runlog
+from career_buddy import fields, runlog
 from career_buddy.companies.events import WARN_PARTITION, apply_corrections, load_corrections
 from career_buddy.http import PoliteClient
 from career_buddy.storage.store import Store
@@ -132,8 +132,8 @@ def collect(store: Store, client: PoliteClient, today: date) -> int:
     count = 0
     with runlog.record("warn", store) as run:
         text = client.get(csv_url(client)).content.decode("utf-8", errors="replace")
-        extra = config.load_yaml("news").get("warn_names", {})
-        rows = build_rows(text, config.companies(), extra, today)
+        extra = fields.load("news").get("warn_names", {})
+        rows = build_rows(text, fields.companies(), extra, today)
         fixes = [entry for entry in load_corrections() if entry["action"] != "add"]
         rows = apply_corrections(rows, fixes)
         count = run.rows = store.write("company_events", WARN_PARTITION, rows)

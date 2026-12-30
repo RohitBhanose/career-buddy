@@ -50,7 +50,7 @@ def test_the_same_link_gives_the_same_id_with_or_without_tracking(buddy_home):
 
 
 def test_company_ids_follow_the_watchlist_names_and_aliases(buddy_home):
-    watchlist = buddy_home / "config" / "companies.yaml"
+    watchlist = buddy_home / "config" / "fields" / "computing" / "companies.yaml"
     watchlist.write_text(
         "companies:\n- {id: acme-labs, name: Acme Labs, aliases: [ACME]}\n", encoding="utf-8"
     )
@@ -60,7 +60,7 @@ def test_company_ids_follow_the_watchlist_names_and_aliases(buddy_home):
 
 
 def test_company_ids_without_a_watchlist_file(buddy_home):
-    (buddy_home / "config" / "companies.yaml").unlink(missing_ok=True)
+    (buddy_home / "config" / "fields" / "computing" / "companies.yaml").unlink(missing_ok=True)
 
     assert student_list.company_id_for("Acme Labs") == "acme-labs"
 

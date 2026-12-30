@@ -6,7 +6,7 @@ from pathlib import Path
 import httpx
 import pytest
 
-from career_buddy import config
+from career_buddy import fields
 from career_buddy.http import PoliteClient
 from career_buddy.sources import gdelt
 
@@ -19,7 +19,7 @@ def client(handler):
 
 
 def test_queries_fit_the_limit_and_cover_every_company(buddy_home):
-    companies = config.companies()
+    companies = fields.companies()
     queries = gdelt.build_queries(companies)
     assert all(len(q.text) <= gdelt.MAX_QUERY_LENGTH for q in queries)
     assert [q.name for q in queries[-2:]] == ["india_tech", "global_tech"]

@@ -16,10 +16,9 @@ from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
-from career_buddy import clock, config, runlog
+from career_buddy import clock, config, fields, runlog
 from career_buddy.classify import roles, skills
 from career_buddy.http import FetchError, PoliteClient
-from career_buddy.models import TECH_ROLES
 from career_buddy.storage.store import Store
 from career_buddy.text import html_to_text
 
@@ -113,7 +112,7 @@ def fetch_comments(client: PoliteClient, story_id: int) -> list[str]:
 
 def count_posts(comments: list[str]) -> dict[tuple[str, str], int]:
     """(entity_type, entity) -> number of posts that mention it. Zeros are included."""
-    counts: Counter = Counter({("role", role): 0 for role in TECH_ROLES})
+    counts: Counter = Counter({("role", role): 0 for role in fields.roles()})
     counts.update({("skill", skill_id): 0 for skill_id in skills.all_skills()})
     for comment in comments:
         text = html_to_text(comment)

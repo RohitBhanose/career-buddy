@@ -12,7 +12,7 @@ from rich.console import Console
 from rich.markup import escape
 from rich.table import Table
 
-from career_buddy import clock, config, pipeline
+from career_buddy import background, clock, config, fields, pipeline
 from career_buddy.storage.rebuild import connect, rebuild
 from career_buddy.storage.store import Store
 
@@ -100,7 +100,11 @@ def weekly() -> None:
 @app.command()
 def daily() -> None:
     """Run the whole daily pipeline and end with a table of what worked and what failed."""
-    results = pipeline.daily()
+    with background.alone() as free:
+        if not free:
+            console.print("Career Buddy is already collecting. Try again when that is done.")
+            raise typer.Exit(1)
+        results = pipeline.daily()
     _print_steps(results)
     _exit_on_failure(results)
 
@@ -114,7 +118,7 @@ def company(name: Annotated[str, typer.Argument(help="Company name or id, for ex
         text = company_text(connection, name, clock.today_utc())
     if text is None:
         console.print(
-            f"No company called {escape(name)} on the watchlist. Names are in config/companies.yaml."
+            f"No company called {escape(name)} on the watchlist. Names are in {fields.path('companies')}."
         )
         raise typer.Exit(1)
     console.print(text, markup=False, highlight=False)

@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 import duckdb
 
-from career_buddy import config
+from career_buddy import config, fields
 from career_buddy.coach import applications, gaps, match, recommend
 from career_buddy.companies import headcount, labels
 from career_buddy.radar import forecast
@@ -272,9 +272,9 @@ def _openings_table(found: list[labels.CompanyLabel]) -> list[str]:
         for item in counted[:OPENINGS_ROWS]
     ]
     return [
-        "Open tech roles now (facts, not a trend):",
+        f"Open {fields.word()} roles now (facts, not a trend):",
         "",
-        *_table(["Company", "Open tech roles", "Fetched on"], body),
+        *_table(["Company", f"Open {fields.word()} roles", "Fetched on"], body),
         "",
         f"Counted from each company's public job board (view `daily_openings`); "
         f"{len(counted)} companies have a count, the {len(body)} largest are shown.",
@@ -527,7 +527,7 @@ def _limits_section(connection: duckdb.DuckDBPyConnection) -> list[str]:
     return [
         "## Data limits",
         "",
-        f"- {stored:,} open postings stored; {unsorted:,} not classified yet; {internships:,} are tech "
+        f"- {stored:,} open postings stored; {unsorted:,} not classified yet; {internships:,} are {fields.word()} "
         "internships.",
         f"- {days} day(s) of job board history; {months} months of Hacker News history.",
         f"- {news_only} watchlist companies have no public job board, so their openings are not counted.",

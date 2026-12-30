@@ -18,7 +18,9 @@ def watchlist(home, *ids: str) -> None:
          "board": {"provider": "greenhouse", "id": i}}
         for i in ids
     ]  # fmt: skip
-    (home / "config" / "companies.yaml").write_text(yaml.safe_dump({"companies": companies}), "utf-8")
+    (home / "config" / "fields" / "computing" / "companies.yaml").write_text(
+        yaml.safe_dump({"companies": companies}), "utf-8"
+    )
 
 
 def board_client(broken: tuple[str, ...] = ()) -> PoliteClient:
@@ -63,7 +65,7 @@ def test_only_limits_the_companies(buddy_home, store):
 
 def test_unknown_provider_is_logged(buddy_home, store):
     watchlist(buddy_home, "good")
-    path = buddy_home / "config" / "companies.yaml"
+    path = buddy_home / "config" / "fields" / "computing" / "companies.yaml"
     path.write_text(path.read_text("utf-8").replace("greenhouse", "workday"), "utf-8")
 
     assert collect_boards(store, board_client(), NOW) == []

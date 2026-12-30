@@ -1,0 +1,60 @@
+# Pharmacy. The lines are explained in config/fields/computing/field.yaml.
+#
+# experimental: true until at least 120 real postings have been checked by hand. The app says so.
+
+name: Pharmacy
+word: pharma
+experimental: true
+note: >-
+  Most Indian drug makers have no public job feed, so few of their posts appear here. A free Adzuna key can
+  add more. You can enter it at the end of the setup or on the Preferences page.
+
+fields:
+  Pharmacy: [pharmacovigilance, clinical_research, regulatory_affairs, quality_control, quality_assurance, pharmacist]
+
+specializations:
+  Pharmaceutics: [formulation, production, quality_assurance, regulatory_affairs, quality_control]
+  Pharmaceutical Analysis: [quality_control, quality_assurance, formulation, lab_research]
+  Pharmaceutical Chemistry: [lab_research, quality_control, formulation, regulatory_affairs]
+  Pharmacology: [pharmacovigilance, clinical_research, lab_research, medical_writing, medical_affairs]
+  Pharmacy Practice: [pharmacist, clinical_research, pharmacovigilance, medical_affairs, medical_coding]
+  Quality Assurance: [quality_assurance, quality_control, regulatory_affairs, production]
+  Regulatory Affairs: [regulatory_affairs, quality_assurance, medical_writing, pharmacovigilance]
+  Clinical Research: [clinical_research, clinical_data, pharmacovigilance, medical_writing]
+  Industrial Pharmacy: [production, formulation, quality_assurance, quality_control]
+  Pharmacognosy: [lab_research, formulation, quality_control]
+
+roles:
+  pharmacovigilance: drug safety
+  clinical_research: clinical research
+  clinical_data: clinical data and statistics
+  regulatory_affairs: regulatory affairs
+  quality_assurance: quality assurance
+  quality_control: quality control and analysis
+  formulation: formulation development
+  lab_research: laboratory research
+  production: production
+  medical_writing: medical writing
+  medical_affairs: medical affairs
+  medical_coding: medical coding
+  pharmacist: pharmacist
+  market_access: market access and health economics
+  pharma_sales: medical sales
+  other_pharma: other pharma work
+
+searches:
+  adzuna:
+    - pharmacovigilance fresher
+    - clinical research trainee
+    - regulatory affairs pharma
+    - pharma quality control trainee
+    - pharma quality assurance fresher
+    - pharmacist
+    - medical coding fresher
+    - B.Pharm intern
+  himalayas: [clinical, pharma, medical, regulatory]
+  gdelt: "(pharma OR pharmaceutical OR biotech)"
+
+# Student lists, Hacker News and the Indeed series read here are about software jobs. The headcount
+# file holds technology companies.
+left_out: [Student list, Headcount, Hacker News, Indeed Hiring Lab]

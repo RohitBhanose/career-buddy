@@ -277,24 +277,24 @@ _CS_FIELD = r"in (computer|a |an |engineering|data|statistics|math|electrical|cs
 _PHD = _rx(r"\bph\.?\s?d\b|\bph\.d\.|\bdoctora(te|l)\b")
 _MASTERS = _rx(
     r"\bmaster[’']s\b|\bmasters?\s*(degree|of\b|in\b|or\b|and\b|/|students?|program|candidates?|level)"
-    r"|\bm[.\- ]{0,2}tech\b|\bmba\b|\bmca\b|\bpost[- ]?graduat(e|ion)\b"
+    r"|\bm[.\- ]{0,2}tech\b|\bm[.\- ]{0,2}pharma?\b|\bpharm[.\- ]{0,2}d\b|\bdoctor of pharmacy\b|\bmba\b|\bmca\b|\bpost[- ]?graduat(e|ion)\b"
     rf"|(?-i:\bM\.?S\.?c?\b|\bM\.S\.)(?=\s*(/|degree|or ph|and ph|, ph|{_CS_FIELD}|students?))"
     r"|(?<=BS/)MS\b|(?<=BS or )MS\b|(?<=B\.S\./)M\.S\b"
 )
 _BACHELORS = _rx(
-    r"\bbachelor([’']?s)?\b|\bb[.\- ]{0,2}tech\b|\bbca\b|\bb\.?com\b|\bbba\b|\bundergrad(uate)?s?\b|\bany graduate\b"
+    r"\bbachelor([’']?s)?\b|\bb[.\- ]{0,2}tech\b|\bb[.\- ]{0,2}pharma?\b|\bbca\b|\bb\.?com\b|\bbba\b|\bundergrad(uate)?s?\b|\bany graduate\b"
     r"|\bgraduates?\s*(/|or|and)\s*post[- ]?graduat"
     r"|\b(diploma|degree)\s*(,|/|or|and)\s*(or\s+)?(a\s+)?masters?\b|\b(diploma|degree)\s*(,|/|or|and)\s*(or\s+)?master[’']s"
     rf"|(?-i:\bB\.?E\.?\b|\bB\.?S\.?c?\b)(?=\s*(/|degree|{_CS_FIELD}|or (?-i:M)|or equivalent|, ?(?-i:[BM])))"
     r"|(?-i:\bB\.S\.|\bB\.E\.|\bBA/BS\b)|\b(4|four)[- ]year (college |university )?degree\b"
 )
 _PLAIN_DEGREE = _rx(
-    r"\b(university|engineering|college|computer science|technical|related|stem) degree\b"
-    r"|\bdegree in (computer|a technical|engineering|cs\b|a related)"
+    r"\b(university|engineering|college|computer science|technical|related|stem|pharmacy|life sciences?) degree\b"
+    r"|\bdegree in (computer|a technical|engineering|cs\b|a related|pharmacy|life sciences?)"
 )
 _DEGREE_HINTS = (
     "bachelor", "degree", "master", "phd", "ph.d", "ph d", "doctora", "graduat", "btech", "b.tech", "b tech",
-    "mtech", "m.tech", "m tech", "b-tech", "m-tech", "b. tech", "m. tech", "mba", "mca", "bca", "b.com", "bcom", "bba",
+    "mtech", "m.tech", "m tech", "b-tech", "m-tech", "b. tech", "m. tech", "mba", "mca", "bca", "pharm", "b.com", "bcom", "bba",
 )  # fmt: skip
 _DEGREE_INITIALS = re.compile(r"[BM]\.?(?:S|E|Sc|SC)(?![a-z])|BA/BS")  # BS, B.E., MSc: capitals only
 # "(MBA preferred)" and "preferably a Master's" are wishes, not the level that is asked for.

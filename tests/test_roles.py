@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import pytest
 
+from career_buddy import fields
 from career_buddy.classify.roles import classify_role, find_roles
-from career_buddy.models import ROLES
 
 
 @pytest.mark.parametrize(
@@ -51,7 +51,7 @@ from career_buddy.models import ROLES
 def test_title_decides(title, role):
     found, reason = classify_role(title)
     assert found == role
-    assert found in ROLES and reason
+    assert found in {*fields.roles(), fields.OUTSIDE} and reason
 
 
 def test_business_analyst_depends_on_the_description():

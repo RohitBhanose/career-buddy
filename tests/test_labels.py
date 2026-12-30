@@ -81,7 +81,9 @@ def test_label_points():
 
 def watchlist(home, *companies):
     rows = [{"id": cid, "name": cid.title(), "type": "product", "coverage": cov} for cid, cov in companies]
-    (home / "config" / "companies.yaml").write_text(yaml.safe_dump({"companies": rows}), encoding="utf-8")
+    (home / "config" / "fields" / "computing" / "companies.yaml").write_text(
+        yaml.safe_dump({"companies": rows}), encoding="utf-8"
+    )
 
 
 def add_history(store, company_id, counts: dict[date, int | None], role="backend"):

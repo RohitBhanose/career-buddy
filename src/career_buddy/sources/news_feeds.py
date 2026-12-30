@@ -1,4 +1,4 @@
-"""Headlines from public RSS and Atom feeds listed in `config/news.yaml`.
+"""Headlines from public RSS and Atom feeds listed in the `news.yaml` of my field.
 
 This is the second news route, because GDELT often refuses requests. A feed is only fetched if
 the site's robots.txt allows its path for us, and only relevant headlines are stored.
@@ -16,7 +16,7 @@ from urllib.parse import urlsplit
 
 import feedparser
 
-from career_buddy import clock, config, runlog
+from career_buddy import clock, fields, runlog
 from career_buddy.companies.extract import Watchlist, clean_title
 from career_buddy.http import FetchError, PoliteClient
 from career_buddy.sources.gdelt import Fetched, article_row, save_articles
@@ -186,8 +186,8 @@ def collect(
     timer: Callable[[], float] = time.monotonic,
 ) -> list[Fetched]:
     """Read every configured feed. `backfill` also walks older pages of feeds that allow it."""
-    feeds = config.load_yaml("news")["feeds"]
-    watchlist = Watchlist(config.companies())
+    feeds = fields.load("news")["feeds"]
+    watchlist = Watchlist(fields.companies())
     since, deadline = now - timedelta(days=HISTORY_DAYS), timer() + budget_minutes * 60
     robots = Robots(client)
     results: list[Fetched] = []

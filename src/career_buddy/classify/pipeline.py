@@ -20,7 +20,7 @@ from career_buddy.storage.store import Store
 from career_buddy.text import short_hash
 
 # Change this whenever the rules in code change: every stored label is then worked out again.
-RULES_VERSION = "rules-v4"
+RULES_VERSION = "rules-v5"
 # Starting processes costs a few seconds, so only a first run or a change of rules uses them. Four leave
 # the computer free for other things.
 MANY, WORKERS = 1500, 4

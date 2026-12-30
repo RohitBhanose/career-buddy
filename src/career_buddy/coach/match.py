@@ -15,7 +15,7 @@ from typing import Any
 
 import duckdb
 
-from career_buddy import config
+from career_buddy import config, fields
 from career_buddy.classify import skills as skill_dictionary
 from career_buddy.companies import labels
 from career_buddy.text import fold, normalise_title
@@ -179,22 +179,11 @@ def skill_name(skill_id: str) -> str:
     return entry["name"] if entry else skill_id.replace("_", " ")
 
 
-ROLE_NAMES = {
-    "ai_llm_engineer": "AI/LLM engineer",
-    "ml_engineer": "ML engineer",
-    "mlops": "MLOps",
-    "devops_sre_platform": "DevOps/SRE/platform",
-    "qa": "QA",
-    "full_stack": "full stack",
-}
-
-
-def role_name(role: str | None) -> str:
-    return ROLE_NAMES.get(role or "", (role or "unknown").replace("_", " "))
+role_name = fields.role_name
 
 
 def open_jobs(connection: duckdb.DuckDBPyConnection) -> list[dict[str, Any]]:
-    """Open tech postings as dictionaries, without the long description text.
+    """Open postings of my field as dictionaries, without the long description text.
 
     In public mode private sources are left out.
     """
@@ -237,7 +226,7 @@ def rank(
     profile: dict | None = None,
     eligibility: tuple[str, ...] = ("eligible_now",),
 ) -> list[ScoredJob]:
-    """Open tech jobs I could apply for, best first. Jobs whose deadline has passed are left out."""
+    """Open jobs of my field that I could apply for, best first. Jobs whose deadline has passed are left out."""
     jobs = [
         job
         for job in open_jobs(connection)

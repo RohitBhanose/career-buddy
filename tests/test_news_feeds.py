@@ -28,11 +28,11 @@ def test_robots_default_deny_applies_to_unknown_clients():
 
 
 def one_feed(monkeypatch, feed):
-    load = news_feeds.config.load_yaml
+    load = news_feeds.fields.load
     monkeypatch.setattr(
-        news_feeds.config, "load_yaml", lambda name: {"feeds": [feed]} if name == "news" else load(name)
+        news_feeds.fields, "load", lambda name: {"feeds": [feed]} if name == "news" else load(name)
     )
-    monkeypatch.setattr(news_feeds.config, "companies", lambda: [{"id": "amazon", "name": "Amazon"}])
+    monkeypatch.setattr(news_feeds.fields, "companies", lambda: [{"id": "amazon", "name": "Amazon"}])
 
 
 def collect(store, handler):

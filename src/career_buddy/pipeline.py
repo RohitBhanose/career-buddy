@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
-from career_buddy import clock
+from career_buddy import clock, fields
 from career_buddy.http import PoliteClient
 from career_buddy.storage.rebuild import connect, rebuild
 from career_buddy.storage.store import Store
@@ -145,13 +145,15 @@ def collect_steps(store: Store, client: PoliteClient, now: datetime) -> list[tup
 
         return hiring_lab.collect(store, client, now)
 
-    return [
+    steps = [
         ("Company job boards", boards), ("Student list", student_list),
         ("Himalayas remote jobs", himalayas), ("Adzuna", adzuna),
         ("Job-alert emails", emails), ("News feeds", feeds), ("GDELT news", gdelt),
         ("US layoff notices", warn), ("Build events", events), ("Headcount", headcount),
         ("Hacker News", hackernews), ("Indeed Hiring Lab", hiring_lab),
     ]  # fmt: skip
+    left_out = fields.about()["left_out"]  # what says nothing about my field
+    return [(name, action) for name, action in steps if name not in left_out]
 
 
 def collect(store: Store | None = None, now: datetime | None = None) -> list[StepResult]:

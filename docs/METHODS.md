@@ -21,8 +21,14 @@ Two postings on the *same* board are never merged: a company that lists one titl
 
 ## 2. Role, skills and requirements
 
-- **Role:** ordered patterns in `config/roles.yaml` on the title first, then on the description when the title is vague.
-- **Skills:** `config/skills.yaml` holds 259 skills with their other spellings. Confusing names (R, C, Go, Spark, Excel) count
+**Fields of study.** Everything about one field is a pack in `config/fields/`: roles, skills, employers, study links, news feeds and search
+words. My profile names my field, and that chooses the pack. In the pharmacy pack a title that other fields use too, such as "Marketing
+Intern", counts only when the post also contains two different pharmacy words, and a title that says nothing, such as "Trainee - Analyst",
+is read from the description. The pharmacy rules were tuned by reading about 1,000 real titles on 31 December 2026. No person has checked
+their results on real posts, so the app calls that pack experimental.
+
+- **Role:** ordered patterns in the `roles.yaml` of my field on the title first, then on the description when the title is vague.
+- **Skills:** each field has its own `skills.yaml`; the one of computing holds 259 skills with their other spellings. Confusing names (R, C, Go, Spark, Excel) count
   only in a technical context. "Required" and "nice to have" are separated by the headings and wording of the post.
 - **Requirements:** minimum years, degree, graduation batch, length, pay, deadline, place, visa and work permit terms. Each
   value keeps the sentence it came from, and that sentence is shown as the reason.
@@ -113,7 +119,7 @@ reported, hiring trend not known yet". Companies without a public job board neve
 
 ## 6. News events
 
-- Articles come from the GDELT news index and from public RSS feeds listed in `config/news.yaml`. US layoff notices come from the
+- Articles come from the GDELT news index and from public RSS feeds listed in the `news.yaml` of my field. US layoff notices come from the
   CanaryWhistle WARN dataset.
 - Rules read the **headline**: company, type, number, percentage, country. Denials, "may cut", old news and lists of several
   companies are handled separately.
@@ -202,7 +208,7 @@ baselines were added after the first results were seen. They only make passing h
 - Distance: know it 0, learning it 0.5, missing 1. Boost: 1.1 when the radar says Rising, otherwise 1.
 - Under 10 suitable postings the page says "Not enough data yet". Broad words such as "agile" or "data science" are left out,
   because nobody can learn them in a week.
-- The weekly skill is the biggest gap that has a study plan in `config/learning.yaml` whose documentation link answered when it was
+- The weekly skill is the biggest gap that has a study plan in the `learning.yaml` of my field whose documentation link answered when it was
   checked. The three weekly jobs are the best scores not yet applied to, at most two from one company.
 
 ## 9. My skills and the fitted resume

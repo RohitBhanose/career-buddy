@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 import yaml
 from rapidfuzz import fuzz
 
-from career_buddy import config
+from career_buddy import config, fields
 from career_buddy.companies.extract import Candidate, Watchlist, extract
 from career_buddy.models import EVENT_TYPES
 from career_buddy.storage.store import Store
@@ -182,6 +182,7 @@ def load_corrections() -> list[dict[str, Any]]:
     if not path.exists():
         return []
     entries = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("corrections", [])
+    entries = [entry for entry in entries if entry.get("pack", fields.DEFAULT) == fields.active()]
     for entry in entries:
         if entry.get("action") not in {"add", "fix", "drop"} or not safe_url(entry.get("source_url")):
             raise ValueError(f"curated correction needs an action and a source_url: {entry}")
@@ -282,12 +283,12 @@ def apply_corrections(rows: list[dict[str, Any]], entries: list[dict[str, Any]])
 
 
 def _news_config() -> dict[str, Any]:
-    return config.load_yaml("news")
+    return fields.load("news")
 
 
 def candidates_from_articles(articles: Iterable[dict[str, Any]], watchlist: Watchlist) -> list[Candidate]:
-    """Run the rules over stored articles. Only tech sources may name companies off the watchlist."""
-    general = {feed["name"] for feed in _news_config()["feeds"] if not feed.get("tech", True)}
+    """Run the rules over stored articles. Only sources about my field may name companies off the watchlist."""
+    general = {feed["name"] for feed in _news_config()["feeds"] if not feed.get("in_field", True)}
     found: list[Candidate] = []
     for article in articles:
         query = article["query"] or ""
@@ -302,7 +303,7 @@ def candidates_from_articles(articles: Iterable[dict[str, Any]], watchlist: Watc
 def build_events(store: Store, today: date) -> int:
     """Rebuild every news event from the articles and corrections. Safe to run any number of times."""
     articles = [a for a in store.read("articles") if a["seen_at"].date() <= today]
-    candidates = candidates_from_articles(articles, Watchlist(config.companies()))
+    candidates = candidates_from_articles(articles, Watchlist(fields.companies()))
     rows = merge(candidates, _news_config().get("official_domains", {}))
     rows = apply_corrections(rows, load_corrections())
     rows = [row for row in rows if row["date"] <= today]

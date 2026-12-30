@@ -11,6 +11,17 @@ Thank you for helping students find work.
 
 Open an issue with the link to the post, what the app said and what is right. Say your degree and year only if they matter.
 
+## Check pharmacy jobs
+
+The pharmacy rules need a person who knows the field. Open the **Jobs** page, read a post, and report every job with the wrong role or the wrong
+answer to "can I apply?". 120 checked posts end the experimental stage.
+
+## Add a field of study
+
+Copy `config/fields/pharmacy/` to a new folder and change its files. `field.yaml` names the studies, roles and search words. Add a job board
+only after a live answer showed postings that clearly belong to the company, and a study link only after you opened it. Set
+`experimental: true`. `tests/test_fields.py` checks that the files agree.
+
 ## Change the code
 
 ```

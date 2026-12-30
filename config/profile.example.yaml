@@ -4,7 +4,7 @@ name: Example Student
 degree: B.E. Information Technology
 course: B.E.
 field: Information Technology
-specialization: null       # or one from config/degrees.yaml
+specialization: null       # or one from field.yaml in config/fields/<your field>
 degree_level: bachelors    # bachelors, masters or phd
 course_years: 4            # with the graduation year, this gives your year of study
 graduation_year: 2029
@@ -15,9 +15,9 @@ open_to_remote: true
 onsite_cities: [Bengaluru, Hyderabad, Pune, Chennai, Mumbai, Delhi NCR]
 work_authorisation: [IN]
 needs_visa_sponsorship_abroad: true
-skills_known: [python, git]        # ids from config/skills.yaml
+skills_known: [python, git]        # ids from skills.yaml in config/fields/<your field>
 skills_learning: [sql, docker]
-preferred_roles:      # most liked first, ids from config/roles.yaml
+preferred_roles:      # most liked first, ids from roles.yaml in the same folder
   - data_engineer
   - backend
   - ml_engineer

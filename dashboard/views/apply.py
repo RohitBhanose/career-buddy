@@ -138,9 +138,9 @@ def better_words(key: data.Stamp, item: match.ScoredJob, made: data.Draft, edite
         return
     if st.button("Suggest better wording with Claude", icon=":material/edit_note:"):
         with st.spinner("Claude is reading your lines and the post"):
-            st.session_state[memory] = data.better_wording(key, job_id, made.markdown) or "none"
+            st.session_state[memory] = data.better_wording(key, job_id, made.markdown)
         result = st.session_state[memory]
-        if result != "none" and result.used:
+        if not isinstance(result, str) and result.used:
             st.session_state[edited_key] = resume.to_markdown(result.resume)
             st.rerun()
     st.caption(
@@ -148,8 +148,8 @@ def better_words(key: data.Stamp, item: match.ScoredJob, made: data.Draft, edite
         "Suggestions that add a number, a skill or a claim are thrown away."
     )
     result = st.session_state.get(memory)
-    if result == "none":
-        st.markdown("Claude gave no answer. The daily limit may be reached, or Claude Code is not signed in.")
+    if isinstance(result, str):
+        st.markdown(ui.esc(result))
     elif result:
         refused = (
             f" {result.refused} were thrown away because they claimed more than you did."

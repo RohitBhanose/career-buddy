@@ -13,7 +13,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from typing import Any
 
-from career_buddy import config
+from career_buddy import fields
 from career_buddy.geo import parse_location
 from career_buddy.http import FetchError
 from career_buddy.models import FetchResult, Job
@@ -127,6 +127,6 @@ def adapters() -> dict[str, BoardAdapter]:
 
 def iter_board_companies() -> Iterator[dict]:
     """Active companies in companies.yaml that have a board."""
-    for company in config.companies():
+    for company in fields.companies():
         if company.get("active", True) and company.get("board"):
             yield company

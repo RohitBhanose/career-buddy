@@ -13,7 +13,7 @@ from typing import Any
 
 import duckdb
 
-from career_buddy import config
+from career_buddy import config, fields
 from career_buddy.coach import applications, match
 from career_buddy.coach.match import ScoredJob
 from career_buddy.coach.recommend import MAX_PER_COMPANY
@@ -152,7 +152,7 @@ def _top_section(top: list[Group], old: list[Group], qualified: int, checked: in
     lines = ["## 1. Top jobs you can apply for", ""]
     if not qualified:
         lines += [
-            f"{common.NOT_ENOUGH}: none of the {checked:,} open tech postings collected is marked as one "
+            f"{common.NOT_ENOUGH}: none of the {checked:,} open {fields.word()} postings collected is marked as one "
             "you can apply for today.",
             "",
         ]

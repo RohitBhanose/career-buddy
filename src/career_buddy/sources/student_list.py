@@ -16,7 +16,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 
-from career_buddy import config
+from career_buddy import fields
 from career_buddy.geo import parse_location
 from career_buddy.http import FetchError
 from career_buddy.ingest import Ingest, Saved
@@ -61,7 +61,7 @@ class ParsedList:
 
 def _watchlist() -> list[dict]:
     try:
-        return config.companies()
+        return fields.companies()
     except FileNotFoundError:
         return []
 

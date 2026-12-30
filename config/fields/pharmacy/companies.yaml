@@ -1,0 +1,412 @@
+# Watchlist of the pharmacy pack. A board id is kept only after a live call returned postings that clearly
+# belong to the company. All checks were made on 2026-12-31 (India) against the public Greenhouse, Lever, Ashby and
+# SmartRecruiters APIs, for about 550 names. Most large Indian drug makers use systems without a public API,
+# so they are followed in the news only; their jobs come from the searches in field.yaml.
+# The keys and the counts in comments are explained in config/fields/computing/companies.yaml.
+
+companies:
+  # --- With postings in India ---
+  - id: abbvie  # name "AbbVie"; 2076 / 38, India only
+    name: AbbVie
+    aliases: [Allergan]
+    type: global_india_office
+    board: {provider: smartrecruiters, id: AbbVie, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: eurofins  # name "Eurofins"; 2639 / 333, India only
+    name: Eurofins
+    aliases: [Eurofins Scientific]
+    type: global_india_office
+    board: {provider: smartrecruiters, id: Eurofins, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: sgs  # name "SGS"; 3145 / 9, India only
+    name: SGS
+    aliases: []
+    type: global_india_office
+    board: {provider: smartrecruiters, id: SGS, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: precision_medicine_group  # text 128/128; 128 / 10
+    name: Precision Medicine Group
+    aliases: [Precision for Medicine]
+    type: service
+    board: {provider: greenhouse, id: precisionmedicinegroup}
+    coverage: board
+    active: true
+  - id: clinchoice  # text 54/68; 68 / 4
+    name: ClinChoice
+    aliases: []
+    type: service
+    board: {provider: greenhouse, id: clinchoice}
+    coverage: board
+    active: true
+  - id: ergomed  # name "Ergomed"; 120 / 4
+    name: Ergomed
+    aliases: [PrimeVigilance]
+    type: service
+    board: {provider: smartrecruiters, id: Ergomed}
+    coverage: board
+    active: true
+  - id: eclinical_solutions  # text 20/22; 22 / 15
+    name: eClinical Solutions
+    aliases: []
+    type: product
+    board: {provider: greenhouse, id: eclinicalsolutions}
+    coverage: board
+    active: true
+  - id: veramed  # text 19/19; 19 / 10; links on veramed.com
+    name: Veramed
+    aliases: []
+    type: service
+    board: {provider: greenhouse, id: veramed}
+    coverage: board
+    active: true
+  - id: truveta  # text 35/35; 35 / 21
+    name: Truveta
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: truveta}
+    coverage: board
+    active: true
+  - id: beghou  # text 60/60; 60 / 37
+    name: Beghou Consulting
+    aliases: [Beghou]
+    type: service
+    board: {provider: lever, id: beghouconsulting}
+    coverage: board
+    active: true
+  - id: clearview  # text 27/27; 27 / 8
+    name: ClearView Healthcare Partners
+    aliases: []
+    type: service
+    board: {provider: greenhouse, id: clearviewhealthcarepartners}
+    coverage: board
+    active: true
+  - id: inizio  # text 13/13; 13 / 5
+    name: Inizio
+    aliases: []
+    type: service
+    board: {provider: greenhouse, id: inizio}
+    coverage: board
+    active: true
+  - id: medplus  # name "MedPlus"; 1 / 1
+    name: MedPlus
+    aliases: [MedPlus Health Services]
+    type: product
+    board: {provider: smartrecruiters, id: MedPlus}
+    coverage: board
+    active: true
+  # --- Boards without a posting in India that day ---
+  - id: psi_cro  # name "PSI CRO"; 187 / 0
+    name: PSI CRO
+    aliases: []
+    type: service
+    board: {provider: smartrecruiters, id: PSICRO}
+    coverage: board
+    active: true
+  - id: sobi  # name "Sobi"; 83 / 0
+    name: Sobi
+    aliases: [Swedish Orphan Biovitrum]
+    type: global_india_office
+    board: {provider: smartrecruiters, id: Sobi}
+    coverage: board
+    active: true
+  - id: celerion  # text 26/26; 26 / 0
+    name: Celerion
+    aliases: []
+    type: service
+    board: {provider: lever, id: celerion}
+    coverage: board
+    active: true
+  - id: science37  # text 63/63; 63 / 0
+    name: Science 37
+    aliases: []
+    type: service
+    board: {provider: greenhouse, id: science37}
+    coverage: board
+    active: true
+  - id: flatiron_health  # text 38/39; 39 / 0
+    name: Flatiron Health
+    aliases: []
+    type: product
+    board: {provider: greenhouse, id: flatironhealth}
+    coverage: board
+    active: true
+  - id: bridgebio  # text 70/70; 70 / 0
+    name: BridgeBio
+    aliases: [BridgeBio Pharma]
+    type: product
+    board: {provider: greenhouse, id: bridgebio}
+    coverage: board
+    active: true
+  - id: vaxcyte  # text 37/37; 37 / 0
+    name: Vaxcyte
+    aliases: []
+    type: product
+    board: {provider: greenhouse, id: vaxcyte}
+    coverage: board
+    active: true
+  - id: beam_therapeutics  # text 34/34; 34 / 0
+    name: Beam Therapeutics
+    aliases: []
+    type: product
+    board: {provider: greenhouse, id: beamtherapeutics}
+    coverage: board
+    active: true
+  - id: recursion  # text 25/25; 25 / 0
+    name: Recursion Pharmaceuticals
+    aliases: []
+    type: product
+    board: {provider: greenhouse, id: recursionpharmaceuticals}
+    coverage: board
+    active: true
+  - id: relay_therapeutics  # text 14/14; 14 / 0
+    name: Relay Therapeutics
+    aliases: []
+    type: product
+    board: {provider: greenhouse, id: relaytherapeutics}
+    coverage: board
+    active: true
+  # --- Indian companies, news only ---
+  - id: sun_pharma
+    name: Sun Pharma
+    aliases: [Sun Pharmaceutical]
+    type: product
+    coverage: news_only
+    active: true
+  - id: dr_reddys
+    name: "Dr. Reddy's"
+    aliases: ["Dr Reddy's", Dr Reddys, "Dr. Reddy's Laboratories"]
+    type: product
+    coverage: news_only
+    active: true
+  - id: cipla
+    name: Cipla
+    aliases: []
+    type: product
+    coverage: news_only
+    active: true
+  - id: lupin
+    name: Lupin
+    aliases: []
+    type: product
+    coverage: news_only
+    active: true
+  - id: aurobindo
+    name: Aurobindo Pharma
+    aliases: []
+    type: product
+    coverage: news_only
+    active: true
+  - id: zydus
+    name: Zydus Lifesciences
+    aliases: [Zydus, Cadila Healthcare]
+    type: product
+    coverage: news_only
+    active: true
+  - id: torrent_pharma
+    name: Torrent Pharma
+    aliases: [Torrent Pharmaceuticals]
+    type: product
+    coverage: news_only
+    active: true
+  - id: glenmark
+    name: Glenmark
+    aliases: [Glenmark Pharmaceuticals]
+    type: product
+    coverage: news_only
+    active: true
+  - id: alkem
+    name: Alkem Laboratories
+    aliases: [Alkem]
+    type: product
+    coverage: news_only
+    active: true
+  - id: mankind_pharma
+    name: Mankind Pharma
+    aliases: []
+    type: product
+    coverage: news_only
+    active: true
+  - id: intas
+    name: Intas Pharmaceuticals
+    aliases: [Intas]
+    type: product
+    coverage: news_only
+    active: true
+  - id: biocon
+    name: Biocon
+    aliases: [Biocon Biologics]
+    type: product
+    coverage: news_only
+    active: true
+  - id: divis
+    name: "Divi's Laboratories"
+    aliases: [Divis Laboratories, "Divi's Labs"]
+    type: product
+    coverage: news_only
+    active: true
+  - id: syngene
+    name: Syngene
+    aliases: [Syngene International]
+    type: product
+    coverage: news_only
+    active: true
+  - id: serum_institute
+    name: Serum Institute of India
+    aliases: [Serum Institute]
+    type: product
+    coverage: news_only
+    active: true
+  - id: bharat_biotech
+    name: Bharat Biotech
+    aliases: []
+    type: product
+    coverage: news_only
+    active: true
+  - id: apollo_pharmacy
+    name: Apollo Pharmacy
+    aliases: [Apollo HealthCo]
+    type: product
+    coverage: news_only
+    active: true
+  - id: pharmeasy
+    name: PharmEasy
+    aliases: [API Holdings]
+    type: product
+    coverage: news_only
+    active: true
+  - id: tata_1mg
+    name: Tata 1mg
+    aliases: [1mg]
+    type: product
+    coverage: news_only
+    active: true
+  - id: netmeds
+    name: Netmeds
+    aliases: []
+    type: product
+    coverage: news_only
+    active: true
+  # --- Global companies with offices in India, news only ---
+  - id: iqvia
+    name: IQVIA
+    aliases: []
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: parexel
+    name: Parexel
+    aliases: []
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: syneos
+    name: Syneos Health
+    aliases: []
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: fortrea
+    name: Fortrea
+    aliases: []
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: icon_plc
+    name: ICON plc
+    aliases: []
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: novartis
+    name: Novartis
+    aliases: []
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: pfizer
+    name: Pfizer
+    aliases: []
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: astrazeneca
+    name: AstraZeneca
+    aliases: []
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: gsk
+    name: GSK
+    aliases: [GlaxoSmithKline]
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: sanofi
+    name: Sanofi
+    aliases: []
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: novo_nordisk
+    name: Novo Nordisk
+    aliases: []
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: eli_lilly
+    name: Eli Lilly
+    aliases: []
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: viatris
+    name: Viatris
+    aliases: [Mylan]
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: teva
+    name: Teva
+    aliases: [Teva Pharmaceutical]
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: abbott
+    name: Abbott
+    aliases: []
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: bayer
+    name: Bayer
+    aliases: []
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: johnson_johnson
+    name: "Johnson & Johnson"
+    aliases: ["J&J"]
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: merck_msd
+    name: MSD
+    aliases: ["Merck & Co"]
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: bristol_myers_squibb
+    name: Bristol Myers Squibb
+    aliases: [Bristol-Myers Squibb]
+    type: global_india_office
+    coverage: news_only
+    active: true
+  - id: amgen
+    name: Amgen
+    aliases: []
+    type: global_india_office
+    coverage: news_only
+    active: true

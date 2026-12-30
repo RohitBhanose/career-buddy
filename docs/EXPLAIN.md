@@ -296,7 +296,7 @@ random sample of employers. And the eligibility rules read English text, so unus
 
 Each changes real code. Write the test first. Hints only, no solutions.
 
-1. **Add a new skill.** Pick a tool that is missing from `config/skills.yaml` and has a confusing short name.
+1. **Add a new skill.** Pick a tool that is missing from `config/fields/computing/skills.yaml` and has a confusing short name.
    *Hint:* look at how `go` and `r` use context rules, and add one sentence that must match and one that must not to
    `tests/test_skills.py`.
 

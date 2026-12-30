@@ -135,7 +135,9 @@ def test_reads_the_mentions_table_and_new_skills_can_rise(buddy_home, store):
 def watchlist(home):
     companies = [{"id": "acme", "name": "Acme", "type": "product", "coverage": "board"},
                  {"id": "patchy", "name": "Patchy", "type": "product", "coverage": "board"}]  # fmt: skip
-    (home / "config" / "companies.yaml").write_text(yaml.safe_dump({"companies": companies}), "utf-8")
+    (home / "config" / "fields" / "computing" / "companies.yaml").write_text(
+        yaml.safe_dump({"companies": companies}), "utf-8"
+    )
 
 
 def posting(job_id, company, seen, **label):

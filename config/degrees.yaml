@@ -1,42 +1,18 @@
-# Degrees and specializations offered in the setup, and the roles suggested for each.
+# Degrees offered in the setup. The fields and specializations are in config/fields/*/field.yaml.
 #
 # years: the usual length of the course. The student can change it.
 # field: set when the degree has only one field of study, so that it is not asked.
-# roles: ids from roles.yaml, best fit first. They are only a suggestion.
 
 degrees:
   - {name: B.Tech, level: bachelors, years: 4}
   - {name: B.E., level: bachelors, years: 4}
   - {name: B.Sc., level: bachelors, years: 3}
   - {name: BCA, level: bachelors, years: 3, field: Computer Applications}
+  - {name: B.Pharm, level: bachelors, years: 4, field: Pharmacy}
   - {name: M.Tech, level: masters, years: 2}
   - {name: M.E., level: masters, years: 2}
   - {name: M.Sc., level: masters, years: 2}
   - {name: MCA, level: masters, years: 2, field: Computer Applications}
+  - {name: M.Pharm, level: masters, years: 2, field: Pharmacy}
+  - {name: Pharm.D, level: masters, years: 6, field: Pharmacy}  # a first degree, but posts ask for it beside a Master's
   - {name: PhD, level: phd, years: 5}
-
-fields:
-  - name: Computer Science
-    roles: [software, backend, full_stack, data_engineer, ml_engineer]
-  - name: Information Technology
-    roles: [software, full_stack, backend, devops_sre_platform, data_analyst, qa]
-  - name: Computer Applications
-    roles: [software, full_stack, frontend, backend, mobile, qa]
-
-specializations:
-  - name: AI and Machine Learning
-    roles: [ml_engineer, ai_llm_engineer, data_scientist, mlops, research_scientist]
-  - name: AI and Data Science
-    roles: [ml_engineer, data_scientist, ai_llm_engineer, data_engineer, data_analyst]
-  - name: Data Science
-    roles: [data_scientist, data_analyst, data_engineer, ml_engineer]
-  - name: Cyber Security
-    roles: [security, devops_sre_platform, backend, software]
-  - name: Cloud Computing
-    roles: [devops_sre_platform, backend, mlops, security]
-  - name: Software Engineering
-    roles: [software, backend, full_stack, frontend, qa]
-  - name: Web and Mobile Development
-    roles: [full_stack, frontend, mobile, backend]
-  - name: IoT and Embedded Systems
-    roles: [embedded, software, other_tech]

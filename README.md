@@ -4,13 +4,16 @@ A free tool that helps students find jobs and internships they can really apply 
 
 1. **Job finder.** Collects internships and fresher roles, decides which ones fit your year, city and skills, and says why.
 2. **Resume.** Reads your resume (PDF, Word or text) and your public GitHub, and fits the resume to a job without inventing anything.
-3. **Company tracker.** Follows openings, layoffs, hiring news and headcount for about 100 tech companies.
+3. **Company tracker.** Follows openings, layoffs, hiring news and headcount: about 100 tech companies or 60 pharma companies, by your field.
 4. **Radar.** Shows which roles and skills are rising or fading, and tests its own past calls in the open.
 5. **Coach.** Picks one skill to learn and up to three jobs to apply to each week.
 
-> **Early version.** It covers **Computer Science and IT** jobs for students and recent graduates **in India**. The rules for who may apply
-> were checked by hand on real posts only for a **second-year undergraduate**; for other years they are tested with made-up posts.
-> Pharmacy comes later: see the [roadmap](docs/ROADMAP.md).
+> **Early version**, for students and recent graduates **in India**.
+>
+> - **Computer Science and IT:** the rules for who may apply were checked on real posts only for a **second-year undergraduate**; for other
+>   years they are tested with made-up posts.
+> - **Pharmacy** (B.Pharm, M.Pharm, Pharm.D): **experimental**. No person has checked its results on real posts yet, and it finds few jobs,
+>   because most Indian drug makers have no public job feed. You can help: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Set up
 
@@ -26,7 +29,8 @@ uv run buddy app open
 The app opens and asks for your degree, specialization and graduation year, your resume, and the jobs and cities you want. Then it finds
 your first jobs, which takes a few minutes. You can change every answer later on the **Preferences** page.
 
-To get new jobs, run `uv run buddy daily` once a day. On Windows, `uv run buddy app install` adds Career Buddy to the Start menu.
+At the end you choose how new jobs come every day: a small window asks and you press **Start**, it happens by itself, or only when you press
+**Find new jobs**. This was tried on Windows only; on macOS and Linux it is untested. `uv run buddy daily` does the same by hand. On Windows, `uv run buddy app install` adds Career Buddy to the Start menu.
 
 ## Your data stays with you
 
@@ -38,9 +42,10 @@ To get new jobs, run `uv run buddy daily` once a day. On Windows, `uv run buddy 
 ## AI is optional, with your own key
 
 Everything above works without AI. If you want Claude to read unclear job posts and suggest clearer resume wording, add your own
-Anthropic API key in the setup or on the **Preferences** page, where you can also remove it. It is saved in the file `.env` on your computer.
+Anthropic API key in the setup or on the **Preferences** page, where you can also remove it. It is tested first, for free, and saved in the file `.env` on your computer.
 
-Your Anthropic account pays for the calls, at most 10 a day unless you change the limit. Claude gets the text of an unclear
+Your Anthropic account pays for the calls, at most 10 a day unless you change the limit. The **Preferences** page shows how many questions and
+tokens were used, with an estimate of the cost. Claude gets the text of an unclear
 post, with your degree, year of study, graduation year and country. When you press the wording button it also gets your resume's summary and
 bullet points, but not your contact details.
 
@@ -57,10 +62,10 @@ applications.
 
 | Source | Used for | Terms |
 |---|---|---|
-| Greenhouse, Lever, Ashby, SmartRecruiters and Workable public job-board APIs | Openings of about 80 companies | Public posting APIs; links go to the original post |
+| Greenhouse, Lever, Ashby, SmartRecruiters and Workable public job-board APIs | Openings of about 80 tech and 23 pharma companies | Public posting APIs; links go to the original post |
 | [Himalayas](https://himalayas.app) remote jobs API | Remote roles open to India | Credit and link back; do not pass the data on |
 | [speedyapply/2027-AI-College-Jobs](https://github.com/speedyapply/2027-AI-College-Jobs) | International internships and new-grad roles | No licence file; do not pass the data on |
-| [Adzuna](https://www.adzuna.in) (optional, needs a free key) | More jobs in India | Private use only |
+| [Adzuna](https://www.adzuna.in) (optional, needs a free key) | More jobs in India. Add the key at the end of the setup or on the **Preferences** page | Private use only |
 | [GDELT](https://www.gdeltproject.org/) and public RSS feeds | Layoffs, hiring, funding | Headline and link only |
 | [CanaryWhistle/us-warn-layoffs](https://huggingface.co/datasets/CanaryWhistle/us-warn-layoffs) | US layoff notices | CC BY 4.0 |
 | [Hacker News](https://news.ycombinator.com/submitted?id=whoishiring) through the [Algolia API](https://hn.algolia.com/api) | Role and skill history | Monthly counts only |
@@ -72,8 +77,8 @@ LinkedIn, Naukri, Internshala, Indeed and Glassdoor are not scraped.
 ## Limits
 
 - It sees only companies with a public job-board API, plus the lists above. Most Indian campus hiring happens elsewhere.
-- Rules decide who can apply, and they can be wrong. Open the post before you apply. Your field of study
-  is not checked yet.
+- Rules decide who can apply, and they can be wrong. Open the post before you apply. A post that asks for another field of study
+  is not left out.
 - Company trends need about a month of daily runs.
 - The radar describes the present. Its tests did not beat simple guesses about the future, and it says so.
 

@@ -15,8 +15,8 @@ from typing import Any
 import yaml
 
 from career_buddy import config, geo, student
+from career_buddy import fields as packs
 from career_buddy.me import vault
-from career_buddy.models import TECH_ROLES
 from career_buddy.storage.store import replace_file
 
 SETUP = "setup.json"  # which step of the setup is open; the file goes when the setup is finished
@@ -48,27 +48,23 @@ def path() -> Path:
 # --- What can be chosen --------------------------------------------------------------------------
 
 
-def _listed(kind: str) -> dict[str, dict[str, Any]]:
-    return {entry["name"]: entry for entry in config.load_yaml("degrees")[kind]}
-
-
 def degrees() -> dict[str, dict[str, Any]]:
-    return _listed("degrees")
+    return {entry["name"]: entry for entry in config.load_yaml("degrees")["degrees"]}
 
 
 def fields() -> list[str]:
     """Fields to choose from. One that belongs to a single degree comes with that degree."""
     fixed = {entry.get("field") for entry in degrees().values()}
-    return [name for name in _listed("fields") if name not in fixed]
+    return [name for pack in packs.packs().values() for name in pack["fields"] if name not in fixed]
 
 
-def specializations() -> list[str]:
-    return list(_listed("specializations"))
+def specializations(field: str | None) -> list[str]:
+    return list(packs.about(packs.pack_of(field))["specializations"])
 
 
 def suggested_roles(field: str | None, specialization: str | None) -> list[str]:
-    entry = _listed("specializations").get(specialization) or _listed("fields").get(field) or {}
-    return list(entry.get("roles", ()))
+    pack = packs.about(packs.pack_of(field))
+    return list(pack["specializations"].get(specialization) or pack["fields"].get(field) or ())
 
 
 # --- Checking and saving what was chosen ---------------------------------------------------------
@@ -88,6 +84,8 @@ def studies(
         raise ValueError("Choose the year you finish, or finished.")
     if not 1 <= years <= len(student.ORDINALS):
         raise ValueError(f"The course must take between 1 and {len(student.ORDINALS)} years.")
+    if specialization and specialization not in specializations(field):
+        raise ValueError(f"{specialization} is not a specialization of {field}.")
     parts = [course if known.get("field") else f"{course} {field}", specialization]
     return {
         "degree": ", ".join(part for part in parts if part),
@@ -108,7 +106,7 @@ def wishes(
     roles, cities, abroad = list(roles), list(cities), list(abroad)
     if not roles:
         raise ValueError("Choose at least one role.")
-    if unknown := [role for role in roles if role not in TECH_ROLES]:
+    if unknown := [role for role in roles if not any(role in packs.roles(pack) for pack in packs.packs())]:
         raise ValueError(f"Not a known role: {', '.join(unknown)}.")
     if not cities and not remote:
         raise ValueError("Choose at least one city, or switch remote work on.")
@@ -179,10 +177,23 @@ def save(values: Mapping[str, Any]) -> bool:
         _write(_HEADING + "\n".join(_line(key, value) for key, value in everything.items()) + "\n")
         return True
     before = path().read_text(encoding="utf-8")
-    changed = change(values)
+    changed = change(_fitting(values, yaml.safe_load(before) or {}))
     if changed:
         vault.write_text(COPY, before)
     return changed
+
+
+def _fitting(values: Mapping[str, Any], current: Mapping[str, Any]) -> dict[str, Any]:
+    """Another field has other roles: the ones it does not have make way for its suggestions."""
+    after = {**current, **values}
+    if "field" not in values:
+        return dict(values)
+    known = packs.roles(packs.pack_of(after["field"]))
+    kept = [role for role in after.get("preferred_roles") or [] if role in known]
+    return {
+        **values,
+        "preferred_roles": kept or suggested_roles(after["field"], after.get("specialization")),
+    }
 
 
 def _first_wishes(values: Mapping[str, Any]) -> dict[str, Any]:

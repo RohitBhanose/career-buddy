@@ -1,0 +1,103 @@
+# Skill dictionary of the pharmacy pack, used by classify/skills.py. The keys are explained at the top of
+# config/fields/computing/skills.yaml.
+skills:
+  # --- drug safety ---
+  - {id: pharmacovigilance, name: Pharmacovigilance, category: safety, aliases: [pharmaco-vigilance, pharmaco vigilance, drug safety, adverse event reporting, pv operations]}
+  - {id: icsr, name: ICSR case processing, category: safety, aliases: [icsr, icsrs, individual case safety report, individual case safety reports, case processing, safety case processing]}
+  - {id: signal_detection, name: Signal detection, category: safety, aliases: [signal management, safety signal, safety signals, signal evaluation]}
+  - {id: aggregate_reports, name: Aggregate safety reports, category: safety, aliases: [aggregate reports, aggregate reporting, psur, psurs, pbrer, dsur, dsurs, periodic safety update report]}
+  - {id: gvp, name: GVP, category: safety, aliases: [good pharmacovigilance practice, good pharmacovigilance practices], context: {cased: [GVP]}}
+  - {id: meddra, name: MedDRA, category: safety, aliases: [who drug, whodrug, who-dd, meddra coding]}
+  - {id: argus, name: Argus Safety, category: tool, aliases: [oracle argus, argus database, argus], context: {words: [argus], cased: [Argus, ARGUS]}}
+  - {id: arisg, name: ArisG, category: tool, aliases: [lifesphere safety, aris-g]}
+  - {id: causality_assessment, name: Causality assessment, category: safety, aliases: [naranjo, naranjo scale, medical assessment of cases]}
+  - {id: risk_management_plan, name: Risk management plans, category: safety, aliases: [risk management plan, rems, risk minimisation measures, risk minimization measures]}
+
+  # --- clinical research ---
+  - {id: gcp, name: GCP, category: clinical, aliases: [good clinical practice, good clinical practices, ich-gcp, ich gcp, gcp guidelines], context: {words: [gcp], cased: [GCP], reject_near: '(?i)\b(aws|azure|kubernetes|google cloud|terraform|devops|bigquery|cloud platform)\b'}}
+  - {id: clinical_trials, name: Clinical trials, category: clinical, aliases: [clinical trial, clinical studies, clinical study, phase i, phase ii, phase iii, phase iv]}
+  - {id: site_monitoring, name: Site monitoring, category: clinical, aliases: [monitoring visits, monitoring visit, site visits, source data verification, source document verification, sdv]}
+  - {id: study_protocols, name: Study protocols, category: clinical, aliases: [study protocol, clinical protocol, clinical trial protocol, protocol development, protocol design]}
+  - {id: tmf, name: Trial master file, category: clinical, aliases: [tmf, etmf, trial master files, essential documents]}
+  - {id: informed_consent, name: Informed consent, category: clinical, aliases: [informed consent form, informed consent forms, icf], context: {words: [icf], cased: [ICF]}}
+  - {id: ethics_submissions, name: Ethics committee submissions, category: clinical, aliases: [ethics committee, ethics committees, irb, irbs, institutional review board, iec submissions]}
+  - {id: ctms, name: CTMS, category: tool, aliases: [clinical trial management system, clinical trial management systems, veeva ctms, siebel ctms]}
+  - {id: bioequivalence, name: BA/BE studies, category: clinical, aliases: [bioequivalence, bioavailability, ba/be, be studies]}
+
+  # --- clinical data and statistics ---
+  - {id: clinical_data_management, name: Clinical data management, category: data, aliases: [clinical data manager, data management plan, crf design, case report form, case report forms, query management, discrepancy management]}
+  - {id: edc, name: EDC systems, category: tool, aliases: [edc, electronic data capture, medidata rave, medidata, oracle inform, oracle clinical, redcap, openclinica]}
+  - {id: cdisc, name: CDISC standards, category: data, aliases: [cdisc, sdtm, adam datasets, cdash, define.xml]}
+  - {id: sas, name: SAS, category: data, aliases: [sas programming, base sas, sas macros, sas/stat], context: {words: [sas], cased: [SAS], reject_after: '^\s*(?:Institute|S\.)', reject_near: '(?i)scandinavian'}}
+  - {id: r, name: R, category: data, aliases: [rstudio, r programming, r language, tidyverse], context: {cased: [R], list_only: true, reject_before: '(?i:\bh\s*/\s*)$|\($|\d\.?\s?$|[A-Z]\.\s?$', reject_after: '^(?:\s?&|[-''’$]|\.\s?[A-Za-z]|\s?/\s?(?i:GA)\b|\s+(?i:us)\b|\))'}}
+  - {id: python, name: Python, category: data, aliases: [python3]}
+  - {id: sql, name: SQL, category: data, aliases: [pl/sql, mysql, postgresql]}
+  - {id: excel, name: Excel, category: tool, aliases: [microsoft excel, ms excel, ms-excel, advanced excel, spreadsheets], context: {cased: [Excel, EXCEL], reject_after: '^\s+(?i:in|at|as)\b'}}
+  - {id: spss, name: SPSS, category: tool, aliases: [ibm spss]}
+  - {id: biostatistics, name: Biostatistics, category: data, aliases: [biostatistical, statistical analysis, statistical analysis plan, statistical methods, statistics]}
+  - {id: epidemiology, name: Epidemiology, category: data, aliases: [epidemiological, epidemiologic, pharmacoepidemiology]}
+
+  # --- regulatory ---
+  - {id: regulatory_submissions, name: Regulatory submissions, category: regulatory, aliases: [regulatory submission, regulatory filings, regulatory filing, regulatory dossiers, dossier preparation, dossier, dossiers, marketing authorisation, marketing authorization]}
+  - {id: ectd, name: CTD and eCTD, category: regulatory, aliases: [ectd, common technical document, ctd], context: {words: [ctd], cased: [CTD], reject_near: '(?i)connective tissue|cash to delivery'}}
+  - {id: anda, name: ANDA and NDA, category: regulatory, aliases: [anda, andas, abbreviated new drug application, new drug application, nda filing, maa, ind application, ind/nda, bla], context: {words: [anda, andas, maa, bla], cased: [ANDA, ANDAs, MAA, BLA]}}
+  - {id: dmf, name: Drug master files, category: regulatory, aliases: [dmf, drug master file, dmfs], context: {words: [dmf, dmfs], cased: [DMF, DMFs], reject_near: '(?i)dimethyl|solvent'}}
+  - {id: ich_guidelines, name: ICH guidelines, category: regulatory, aliases: [ich guideline, ich q7, ich q8, ich q9, ich q10, ich e6, ich e2, ich requirements, ich standards]}
+  - {id: usfda, name: US FDA rules, category: regulatory, aliases: [usfda, us fda, us-fda, fda regulations, fda guidelines, 21 cfr, 21 cfr part 11, 21 cfr part 211, fda requirements]}
+  - {id: ema_rules, name: EU rules, category: regulatory, aliases: [ema regulations, ema guidelines, eu gmp, eu mdr, eudralex, mhra, eudravigilance]}
+  - {id: cdsco, name: CDSCO rules, category: regulatory, aliases: [cdsco, dcgi, drugs and cosmetics act, schedule m, schedule y, new drugs and clinical trials rules]}
+  - {id: labelling, name: Drug labelling, category: regulatory, aliases: [drug labeling, product labeling, product labelling, labeling compliance, package insert, package inserts, prescribing information, smpc, artwork review]}
+  - {id: cmc, name: CMC documentation, category: regulatory, aliases: [cmc, chemistry manufacturing and controls, 'chemistry, manufacturing and controls', 'chemistry, manufacturing, and controls'], context: {words: [cmc], cased: [CMC]}}
+
+  # --- quality ---
+  - {id: gmp, name: GMP, category: quality, aliases: [cgmp, good manufacturing practice, good manufacturing practices, current good manufacturing practice, current good manufacturing practices, cgmps]}
+  - {id: glp, name: GLP, category: quality, aliases: [good laboratory practice, good laboratory practices, good lab practices, gxp, gdp documentation, good documentation practices, good documentation practice], context: {words: [glp], cased: [GLP], reject_after: '^\s?-?1'}}
+  - {id: capa, name: CAPA and deviations, category: quality, aliases: [capa, capas, corrective and preventive action, corrective and preventive actions, deviation management, deviation investigation, deviations, out of specification, oos investigation, root cause analysis, change control]}
+  - {id: qms, name: Quality management systems, category: quality, aliases: [qms, quality management system, iso 9001, iso 13485, iso 17025, iso/iec 17025]}
+  - {id: sops, name: SOP writing, category: quality, aliases: [standard operating procedure, standard operating procedures, sop, sops]}
+  - {id: quality_audits, name: Quality audits, category: quality, aliases: [internal audits, internal audit, vendor audits, supplier audits, regulatory inspections, regulatory inspection, inspection readiness, audit readiness]}
+  - {id: validation, name: Process and cleaning validation, category: quality, aliases: [process validation, cleaning validation, equipment qualification, iq/oq/pq, computer system validation, csv validation, gamp 5, gamp]}
+  - {id: data_integrity, name: Data integrity, category: quality, aliases: [alcoa, alcoa+]}
+  - {id: trackwise, name: TrackWise, category: tool, aliases: [track wise]}
+
+  # --- laboratory ---
+  - {id: hplc, name: HPLC, category: laboratory, aliases: [uplc, uhplc, rp-hplc, high performance liquid chromatography, high-performance liquid chromatography, liquid chromatography, empower software, chemstation]}
+  - {id: gas_chromatography, name: Gas chromatography, category: laboratory, aliases: [gc-ms, gcms, gc/ms, gc-fid]}
+  - {id: lcms, name: LC-MS, category: laboratory, aliases: [lcms, lc/ms, lc-ms/ms, lcms/ms, lc/ms/ms, mass spectrometry, mass spectrometer]}
+  - {id: spectroscopy, name: Spectroscopy, category: laboratory, aliases: [uv-vis, uv/vis, uv spectroscopy, uv spectrophotometer, spectrophotometry, spectrophotometer, ftir, ft-ir, nmr, infrared spectroscopy]}
+  - {id: dissolution, name: Dissolution testing, category: laboratory, aliases: [dissolution, dissolution test, dissolution studies, dissolution apparatus], context: {words: [dissolution], near: '(?i)tablet|assay|hplc|test|dosage|formulation|apparatus'}}
+  - {id: method_validation, name: Analytical method validation, category: laboratory, aliases: [method validation, analytical method development, method development, method transfer, validation of analytical methods]}
+  - {id: stability_studies, name: Stability studies, category: laboratory, aliases: [stability study, stability testing, stability samples, stability program, stability data]}
+  - {id: wet_chemistry, name: Wet chemistry, category: laboratory, aliases: [titration, titrations, karl fischer, volumetric analysis, classical chemistry]}
+  - {id: pharmacopoeia, name: Pharmacopoeia testing, category: laboratory, aliases: [pharmacopoeial, pharmacopeia, pharmacopeial, compendial, usp/ep, 'usp, ep', british pharmacopoeia, indian pharmacopoeia, compendial methods]}
+  - {id: microbiology, name: Microbiology, category: laboratory, aliases: [microbiological, sterility testing, bioburden, endotoxin, endotoxins, environmental monitoring, microbial limit test]}
+  - {id: cell_culture, name: Cell culture, category: laboratory, aliases: [mammalian cell culture, tissue culture, aseptic technique, aseptic techniques, cell-based assays, cell based assays]}
+  - {id: elisa, name: ELISA, category: laboratory, aliases: [immunoassay, immunoassays, ligand binding assay, ligand binding assays, western blot, western blotting]}
+  - {id: pcr, name: PCR, category: laboratory, aliases: [qpcr, rt-pcr, rt-qpcr, real-time pcr, ddpcr]}
+  - {id: lims, name: LIMS, category: tool, aliases: [laboratory information management system, laboratory information management systems, labware]}
+  - {id: organic_synthesis, name: Organic synthesis, category: laboratory, aliases: [organic chemistry, medicinal chemistry, synthetic chemistry, multi-step synthesis, chemical synthesis]}
+
+  # --- medicines and patients ---
+  - {id: formulation_development, name: Formulation development, category: pharmaceutics, aliases: [formulation, formulations, solid oral dosage forms, oral solid dosage, dosage forms, dosage form, drug delivery, preformulation, pre-formulation, controlled release, sustained release]}
+  - {id: qbd, name: Quality by design, category: pharmaceutics, aliases: [qbd, design of experiments, doe studies]}
+  - {id: tablet_manufacturing, name: Tablet manufacturing, category: pharmaceutics, aliases: [granulation, tablet compression, tablet coating, film coating, capsule filling, blister packaging]}
+  - {id: sterile_manufacturing, name: Sterile manufacturing, category: pharmaceutics, aliases: [aseptic processing, aseptic manufacturing, sterile compounding, clean room, cleanroom, lyophilization, lyophilisation, parenterals, injectables]}
+  - {id: tech_transfer, name: Technology transfer, category: pharmaceutics, aliases: [tech transfer, scale-up, scale up and technology transfer]}
+  - {id: bmr, name: Batch records, category: pharmaceutics, aliases: [bmr, batch manufacturing record, batch manufacturing records, batch record review, batch record, batch records]}
+  - {id: pharmacology, name: Pharmacology, category: science, aliases: [pharmacological, clinical pharmacology, pharmacotherapy, therapeutics knowledge]}
+  - {id: pkpd, name: Pharmacokinetics, category: science, aliases: [pharmacokinetic, pk/pd, pharmacodynamics, winnonlin, phoenix winnonlin, nonmem, dmpk]}
+  - {id: toxicology, name: Toxicology, category: science, aliases: [toxicological, toxicity studies, toxicity study, preclinical safety]}
+  - {id: molecular_docking, name: Molecular docking, category: science, aliases: [docking studies, autodock, autodock vina, molecular modelling, molecular modeling, computer-aided drug design, cadd, structure-based drug design]}
+  - {id: dispensing, name: Dispensing, category: practice, aliases: [dispense medications, dispense medicines, dispensing medicines, dispensing medications, prescription dispensing, prescription processing, filling prescriptions]}
+  - {id: patient_counselling, name: Patient counselling, category: practice, aliases: [patient counseling, counsel patients, counselling patients, counseling patients, patient education]}
+  - {id: prescription_review, name: Prescription review, category: practice, aliases: [prescription audit, medication review, medication reconciliation, drug interactions, drug interaction, prescription verification, drug utilization review]}
+  - {id: drug_information, name: Drug information, category: practice, aliases: [medical information, medical enquiries, medical inquiries, drug information services]}
+  - {id: pharmacy_inventory, name: Pharmacy inventory, category: practice, aliases: [inventory management, stock management, expiry management, narcotic drugs register]}
+
+  # --- writing, coding and access ---
+  - {id: medical_writing, name: Medical writing, category: writing, aliases: [scientific writing, regulatory writing, clinical study report, clinical study reports, csr writing, manuscript writing, manuscript preparation, manuscripts]}
+  - {id: literature_review, name: Literature review, category: writing, aliases: [literature search, literature searches, literature surveillance, literature screening, systematic review, systematic reviews, systematic literature review, pubmed, embase, meta-analysis]}
+  - {id: medical_coding, name: Medical coding, category: coding, aliases: [icd-10, icd-10-cm, icd 10, cpt coding, cpt codes, hcpcs, snomed, snomed ct, certified professional coder]}
+  - {id: heor, name: Health economics, category: access, aliases: [heor, health economics and outcomes research, cost-effectiveness, cost effectiveness analysis, health technology assessment, hta submissions]}
+  - {id: real_world_evidence, name: Real-world evidence, category: access, aliases: [real world evidence, real-world data, real world data, rwe, rwd, claims data]}
+  - {id: veeva_vault, name: Veeva Vault, category: tool, aliases: [veeva, veeva crm, veeva vault rim]}

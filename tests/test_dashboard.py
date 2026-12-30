@@ -31,7 +31,7 @@ def fresh_caches():
 
 def shrink_watchlist() -> None:
     """Three companies are enough, and every extra one costs a few queries on each page."""
-    path = config.home() / "config" / "companies.yaml"
+    path = config.home() / "config" / "fields" / "computing" / "companies.yaml"
     found = yaml.safe_load(path.read_text(encoding="utf-8"))
     found["companies"] = [c for c in found["companies"] if c["id"] in ("razorpay", "stripe", "tcs")]
     path.write_text(yaml.safe_dump(found), encoding="utf-8")

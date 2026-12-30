@@ -531,6 +531,12 @@ def set_level(skill: str, level: str) -> None:
     _use_new_evidence()
 
 
+def use_field() -> None:
+    """After a change of field: read my resume again with the skills of the new one."""
+    if vault.read_text(RESUME) or vault.read_json(GITHUB):
+        _use_new_evidence()
+
+
 def choose_skills(have: list[str], learning: list[str]) -> None:
     """Keep the two lists exactly as I left them. Where the evidence already says so, nothing is stored."""
     if both := set(have) & set(learning):
@@ -619,14 +625,15 @@ def questions(job_id: str, url: str, source: str, feed: str, number: str) -> lis
     return forms.greenhouse_questions(place) if place.system == "greenhouse" else None
 
 
-def better_wording(key: Stamp, job_id: str, markdown: str) -> wording.Result | None:
-    """Ask Claude about my bullets for this job. Only called from the button."""
+def better_wording(key: Stamp, job_id: str, markdown: str) -> wording.Result | str:
+    """Ask Claude about my bullets for this job, or say why there is no answer. Only for the button."""
     _refuse_public(key.public)
     llm = wording.helper()
     if llm is None:
-        return None
+        return "Claude is switched off."
     title = job(key, job_id).job["title"]
-    return wording.improve(resume.from_markdown(markdown), title, description(key, job_id), llm)
+    result = wording.improve(resume.from_markdown(markdown), title, description(key, job_id), llm)
+    return result or llm.problem or "Claude gave no answer."
 
 
 def approve_and_start(

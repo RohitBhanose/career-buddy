@@ -1,4 +1,4 @@
-"""Long work started from the app: the first jobs, or sorting the stored ones again.
+"""Long work started from the app: the first jobs, those of a new day, or sorting the stored ones again.
 
 It runs in a process of its own, so it goes on when a page is changed or the window is closed. The
 page reads how far it is from one small file.
@@ -13,7 +13,7 @@ import threading
 import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
-from datetime import datetime
+from datetime import date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -23,8 +23,8 @@ from career_buddy.speed import normal_speed
 from career_buddy.storage.rebuild import rebuild
 from career_buddy.storage.store import Store, replace_file
 
-FIRST, SORT = "first", "sort"
-AGAIN = "sort_again"  # this file exists while a sort is asked for but other work is still running
+FIRST, DAILY, SORT = "first", "daily", "sort"
+AGAIN = "again"  # this file names the work that is asked for while other work is still running
 JOB_SOURCES = (
     "Company job boards", "Student list", "Himalayas remote jobs", "Adzuna", "Job-alert emails",
 )  # fmt: skip
@@ -61,17 +61,43 @@ def is_running(found: dict[str, Any] | None = None) -> bool:
     return beat.exists() and time.time() - beat.stat().st_mtime < SILENT_SECONDS
 
 
-def start(kind: str) -> bool:
-    """Start the work. Returns False when some is running already: a wish to sort then waits for it."""
-    if kind not in (FIRST, SORT):
+def last_read(store: Store) -> date | None:
+    """The day, here and not in UTC, on which a company board last answered."""
+    read = [
+        run["finished_at"]
+        for run in store.read("runs")
+        if run["source"].startswith("board:") and run["status"] == "ok"
+    ]
+    return clock.to_local(max(read)).date() if read else None
+
+
+def waits() -> str | None:
+    """The work that starts when the present one ends."""
+    try:
+        return _file(AGAIN).read_text(encoding="utf-8") if is_running() else None
+    except FileNotFoundError:
+        return None
+
+
+def begin(kind: str) -> bool:
+    """Say that this work starts now. False when other work is running: new answers then wait for it."""
+    if kind not in (FIRST, DAILY, SORT):
         raise ValueError(f"unknown work {kind!r}")
     if is_running():
-        if kind == SORT:
-            _file(AGAIN).touch()
+        # A new field needs other posts, and those are sorted anyway, so it is never replaced by a sort.
+        if kind == FIRST or (kind == SORT and waits() != FIRST):
+            _file(AGAIN).write_text(kind, encoding="utf-8")
         return False
     _file(AGAIN).unlink(missing_ok=True)
     _write({"kind": kind, "ready": False, "finished": False, "steps": []})
     _file("beat").touch()
+    return True
+
+
+def start(kind: str) -> bool:
+    """Start the work in its own process. Returns False when some is running already."""
+    if not begin(kind):
+        return False
     flags = (
         {"creationflags": subprocess.CREATE_NO_WINDOW}
         if sys.platform == "win32"
@@ -85,13 +111,9 @@ def start(kind: str) -> bool:
     return True
 
 
-def sort_is_waiting() -> bool:
-    return _file(AGAIN).exists() and is_running()
-
-
 def _sort_if_asked(store: Store, now: datetime) -> None:
     """My answers changed while this work was going on, so what was sorted before is out of date."""
-    while _file(AGAIN).exists():
+    while waits() == SORT:
         _file(AGAIN).unlink()
         pipeline.run_step("Classify jobs", lambda: pipeline.classify(store), store, now)
         pipeline.run_step("Rebuild database", rebuild, store, now)
@@ -148,6 +170,32 @@ def run(kind: str) -> dict[str, Any]:
     return found
 
 
+def work(kind: str) -> dict[str, Any]:
+    """Do the work, and then what was asked for meanwhile."""
+    found = run(kind)
+    if _file(AGAIN).exists():
+        start(_file(AGAIN).read_text(encoding="utf-8"))
+    return found
+
+
+@contextmanager
+def alone() -> Iterator[bool]:
+    """For the daily command: keep the app from starting work of its own. False when it already does."""
+    if not begin(DAILY):
+        yield False
+        return
+    free = {"kind": DAILY, "ready": True, "finished": False, "steps": []}  # pages show the last database
+    _write(free)
+    try:
+        with _beating():
+            yield True
+            _sort_if_asked(Store(), clock.utcnow())
+    finally:
+        _write(free | {"finished": True})
+        if _file(AGAIN).exists():
+            start(_file(AGAIN).read_text(encoding="utf-8"))
+
+
 if __name__ == "__main__":
     normal_speed()  # somebody is looking at the progress
-    run(sys.argv[1])
+    work(sys.argv[1])

@@ -6,7 +6,7 @@ from datetime import date
 
 import duckdb
 
-from career_buddy import config
+from career_buddy import fields
 from career_buddy.companies.labels import CompanyLabel, company_label
 from career_buddy.text import fold
 
@@ -16,7 +16,7 @@ def find_company(name: str) -> str | None:
     wanted = fold(name)
     names = {
         c["id"]: [fold(c["id"]), fold(c["name"]), *map(fold, c.get("aliases") or [])]
-        for c in config.companies()
+        for c in fields.companies()
     }
     exact = [key for key, options in names.items() if wanted in options]
     partial = [key for key, options in names.items() if any(option.startswith(wanted) for option in options)]
@@ -43,10 +43,10 @@ def _headcount_lines(label: CompanyLabel) -> list[str]:
 
 def _openings_line(label: CompanyLabel) -> str:
     if label.open_roles_now is not None:
-        return f"Open tech roles: {label.open_roles_now} on {label.open_roles_date}"
+        return f"Open {fields.word()} roles: {label.open_roles_now} on {label.open_roles_date}"
     if label.coverage != "board":
-        return "Open tech roles: not visible to us (no public job board found)"
-    return "Open tech roles: not known yet (see Why)"
+        return f"Open {fields.word()} roles: not visible to us (no public job board found)"
+    return f"Open {fields.word()} roles: not known yet (see Why)"
 
 
 def company_text(connection: duckdb.DuckDBPyConnection, name: str, today: date) -> str | None:

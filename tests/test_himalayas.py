@@ -50,7 +50,7 @@ def test_expired_jobs_are_dropped_and_bad_rows_counted(buddy_home):
     del broken["title"]
     result = himalayas.fetch(client([[row(1), row(2, expires=1_000_000_000), broken]]), NOW)
     assert len(result.jobs) == 1
-    assert result.rejected == len(himalayas.SEARCHES), "the same broken row came back from every search"
+    assert result.rejected == len(himalayas.searches()), "the same broken row came back from every search"
 
 
 def test_failure_on_a_later_page_is_not_a_short_list(buddy_home):

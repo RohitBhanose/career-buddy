@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
 from dataclasses import dataclass, replace
 from typing import Any
 
@@ -108,17 +107,9 @@ class Result:
 
 
 def helper() -> LLM | None:
-    """The AI to ask: the one in settings.yaml, or the Claude program on this computer.
-
-    Pressing the button is the permission, so this works even when the setting is `none`. The setting
-    itself stays as it is. These calls count towards the same daily cap as the pipeline's.
-    """
-    options = dict(config.settings()["llm"])
-    if options["provider"] == "none":
-        if not shutil.which("claude"):
-            return None
-        options["provider"] = "claude_cli"
-    return LLM(options)
+    """The AI to ask, or None while Claude is off. The calls count towards the pipeline's daily cap."""
+    llm = LLM(config.settings()["llm"])
+    return llm if llm.enabled else None
 
 
 def _numbers(text: str) -> set[str]:

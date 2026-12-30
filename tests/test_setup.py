@@ -18,10 +18,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import streamlit as st
 from streamlit.testing.v1 import AppTest
 
-from career_buddy import background, clock, config, pipeline
+from career_buddy import background, clock, config, fields, llm_usage, pipeline, schedule
 from career_buddy.classify import pipeline as classifier
 from career_buddy.me import profile, skillset, vault
-from career_buddy.models import TECH_ROLES
 from career_buddy.storage.store import Store
 from dashboard import check, data, ui
 
@@ -41,7 +40,7 @@ def newcomer(buddy_home):
     """A project folder as it is after a download: no profile, no jobs, AI off."""
     profile.path().unlink()
     config.choose_setting("llm", provider="none")
-    companies = buddy_home / "config" / "companies.yaml"
+    companies = buddy_home / "config" / "fields" / "computing" / "companies.yaml"
     found = yaml.safe_load(companies.read_text(encoding="utf-8"))
     found["companies"] = [c for c in found["companies"] if c["id"] in ("razorpay", "stripe")]
     companies.write_text(yaml.safe_dump(found), encoding="utf-8")
@@ -60,11 +59,11 @@ def press(page: AppTest, label: str) -> AppTest:
 
 
 def test_every_choice_can_be_used(buddy_home):
-    known = config.load_yaml("degrees")
-    for entry in (*known["fields"], *known["specializations"]):
-        assert entry["roles"] and set(entry["roles"]) <= set(TECH_ROLES), entry["name"]
-    names = {entry["name"] for entry in known["fields"]}
-    for degree in known["degrees"]:
+    for about in fields.packs().values():
+        for roles in (*about["fields"].values(), *about["specializations"].values()):
+            assert roles and set(roles) <= set(about["roles"]), about["name"]
+    names = {name for about in fields.packs().values() for name in about["fields"]}
+    for degree in profile.degrees().values():
         assert degree["level"] in ("bachelors", "masters", "phd")
         assert degree.get("field", "Computer Science") in names
 
@@ -233,19 +232,46 @@ def test_suggested_roles_follow_the_studies_until_they_are_changed(newcomer):
     assert config.profile()["preferred_roles"] == ["mobile"]
 
 
-def test_a_key_in_the_setup_switches_claude_on_and_is_never_shown(newcomer):
+def test_a_key_in_the_setup_switches_claude_on_and_is_never_shown(newcomer, monkeypatch):
+    refused = [llm_usage.REFUSED_KEY]
+
+    def check_key(key, model):
+        if refused:
+            raise llm_usage.KeyProblem(refused.pop())
+
+    monkeypatch.setattr(llm_usage, "check_key", check_key)
     profile.save(profile.studies(*STUDIES))
     profile.go_to("claude")
     page = app()
     page.text_input[0].input("hello")
-    page = press(page, "Save the key and switch Claude on")
+    page = press(page, "Test the key and switch Claude on")
     assert "does not look like" in page.error[0].value and config.settings()["llm"]["provider"] == "none"
     page.text_input[0].input("sk-ant-made-up-key-123")
-    page = press(page, "Save the key and switch Claude on")
+    page = press(page, "Test the key and switch Claude on")
+    assert "does not accept this key" in page.error[0].value
+    assert config.secret("ANTHROPIC_API_KEY") is None and config.settings()["llm"]["provider"] == "none"
+    page.text_input[0].input("sk-ant-made-up-key-123")
+    page = press(page, "Test the key and switch Claude on")
     assert config.settings()["llm"]["provider"] == "anthropic_api"
     assert "made-up-key" not in check.rendered_text(page)
+    page = page.number_input[0].set_value(25).run()
+    assert config.settings()["llm"]["daily_call_cap"] == 25
     press(page, "Remove the key")
     assert config.secret("ANTHROPIC_API_KEY") is None and config.settings()["llm"]["provider"] == "none"
+
+
+def test_preferences_show_what_claude_used_and_why_it_failed(newcomer):
+    profile.save(profile.studies(*STUDIES))
+    config.save_secret("ANTHROPIC_API_KEY", "sk-ant-made-up")
+    config.choose_setting("llm", provider="anthropic_api")
+    today = clock.today_utc()
+    llm_usage.record(today, "anthropic_api", "claude-haiku-5-5", (400_000, 20_000))
+    page = check.open_page("views/preferences.py")
+    shown = check.rendered_text(page)
+    assert "1 question this month, 400,000 tokens read and 20,000 written" in shown
+    assert "about 5.0 us cents" in shown and not page.warning
+    llm_usage.record(today, "anthropic_api", "claude-haiku-5-5", problem=llm_usage.NO_CREDIT)
+    assert "no credit left" in check.open_page("views/preferences.py").warning[0].value
 
 
 def test_a_profile_written_by_hand_needs_no_setup_and_public_mode_never_asks(buddy_home, monkeypatch):
@@ -268,6 +294,42 @@ def test_preferences_sort_again_only_when_it_matters(newcomer, monkeypatch):
     page.multiselect[1].set_value(["Pune"]).run()
     press(page, "Save")
     assert config.profile()["onsite_cities"] == ["Pune"] and started == [background.SORT]
+
+
+def test_the_daily_choice_can_be_changed(newcomer, monkeypatch):
+    asked = []
+    monkeypatch.setattr(schedule, "_system", lambda: (asked.append, lambda: asked.append("removed")))
+    config.choose_setting("daily", collect=None)
+    profile.save(profile.studies(*STUDIES))
+    data.ensure_current()
+    page = check.open_page("views/preferences.py")
+    [choice] = page.radio
+    assert choice.value == schedule.ASK  # the careful one is only a suggestion until it is saved
+    assert asked == []
+    press(page, "Save the daily choice")
+    choice.set_value(schedule.OFF).run()
+    press(page, "Save the daily choice")
+    assert asked == ["09:00", "removed"] and schedule.chosen()["collect"] == schedule.OFF
+
+
+def test_today_offers_to_read_a_day_that_was_missed(newcomer, monkeypatch):
+    started = []
+    monkeypatch.setattr(background, "start", started.append)
+    profile.save(profile.studies(*STUDIES))
+    data.ensure_current()
+    page = check.open_page("views/today.py")
+    press(page, "Find new jobs")
+    assert started == [background.DAILY]
+    monkeypatch.setattr(background, "last_read", lambda _: clock.today_local())
+    assert "Find new jobs" not in [b.label for b in check.open_page("views/today.py").button]
+
+
+def test_a_pharmacy_student_is_told_that_the_field_is_new(newcomer):
+    page = app()
+    page.selectbox[0].select("B.Pharm").run()
+    assert "experimental" in page.info[0].value and "Adzuna" in page.info[0].value
+    page.selectbox[0].select("BCA").run()
+    assert not page.info
 
 
 def test_without_a_profile_commands_say_what_to_do(newcomer):
@@ -334,14 +396,14 @@ def test_answers_changed_during_the_work_are_sorted_before_it_ends(buddy_home, m
     def with_a_change(*given):
         def change():
             done.append("changed")
-            assert not background.start(background.SORT) and background.sort_is_waiting()
+            assert not background.start(background.SORT) and background.waits() == background.SORT
 
         return [*news(*given), ("GDELT news", change)]
 
     monkeypatch.setattr(pipeline, "collect_steps", with_a_change)
     background.run(background.FIRST)
     assert done[done.index("changed") :] == ["changed", "classify", "rebuild", "Daily digest"]
-    assert not background.sort_is_waiting()
+    assert not background.waits()
 
 
 def test_many_posts_shared_out_get_the_same_labels(buddy_home, monkeypatch):

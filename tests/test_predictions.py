@@ -121,7 +121,9 @@ def test_past_predictions_cannot_be_rewritten(buddy_home, store, clock_on):
 
 def test_board_predictions_resolve_from_new_postings(buddy_home, store):
     company = {"id": "acme", "name": "Acme", "type": "product", "coverage": "board"}
-    (buddy_home / "config" / "companies.yaml").write_text(yaml.safe_dump({"companies": [company]}), "utf-8")
+    (buddy_home / "config" / "fields" / "computing" / "companies.yaml").write_text(
+        yaml.safe_dump({"companies": [company]}), "utf-8"
+    )
     log_predictions(store, [trend(source=COMPANY_BOARDS)], MADE_ON)
     [pending] = resolve_due(store, date(2027, 3, 27))
     assert pending.outcome == "pending"

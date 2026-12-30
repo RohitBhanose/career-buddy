@@ -6,7 +6,7 @@ from collections.abc import Callable
 
 import streamlit as st
 
-from career_buddy import background, config
+from career_buddy import background, config, fields
 from career_buddy.me import profile
 from dashboard import data, evidence, progress, questions, shell, ui
 
@@ -52,14 +52,16 @@ def studies() -> None:
     )
     before = mine()
     answers = questions.studies(before)
-    st.caption("Computer science and IT are covered today. Pharmacy is planned next.")
 
     def save() -> None:
         values = answers()
         old = profile.suggested_roles(before.get("field"), before.get("specialization"))
         if before.get("preferred_roles") == old:  # never touched, so the suggestion follows the studies
             values["preferred_roles"] = profile.suggested_roles(values["field"], values["specialization"])
+        field = fields.active()
         profile.save(values)
+        if fields.active() != field:
+            data.use_field()
 
     buttons("studies", save)
 
@@ -153,16 +155,23 @@ def done(found: dict) -> None:
             background.start(background.FIRST)
             st.rerun()
         return
-    ui.header(f"{now:,} {'job' if now == 1 else 'jobs'} you can apply for today")
+    ui.header(
+        f"{now:,} {'job' if now == 1 else 'jobs'} you can apply for today"
+        if now
+        else "Nothing to apply for yet"
+    )
     st.markdown(
-        f"Found among {stored:,} open posts. {later:,} more are open to you later, when you are further in your "
+        f"{stored:,} open posts were read. {later:,}{' more' if now else ''} are open to you later, when you are further in your "
         "studies or have finished."
     )
     progress.steps(found)
-    st.caption(
-        "Company news is still being collected and appears by itself. To get new jobs, run `uv run buddy daily` once a day."
-    )
-    if st.button("Open Career Buddy", type="primary", icon=":material/arrow_forward:"):
+    st.caption("Company news is still being collected and appears by itself.")
+    with st.expander("Get more jobs in India with a free Adzuna key"):
+        questions.more_jobs()
+    st.subheader("New jobs every day")
+    choose = questions.daily()
+    opened = st.button("Open Career Buddy", type="primary", icon=":material/arrow_forward:")
+    if opened and ui.save(choose, "Career Buddy is ready."):
         go(None)
 
 

@@ -1,0 +1,222 @@
+# One study plan per skill, sized for about 8 hours, as in config/fields/computing/learning.yaml.
+# docs_url is the page of the authority, standards body or maker itself. Each was opened once on the date in
+# `checked_at` and its title was read, because a page that has moved can still answer 200.
+# "Build" never needs a laboratory job or a real patient's data. Made-up values must be called made up.
+skills:
+  pharmacovigilance:
+    docs_url: https://www.who.int/teams/regulation-prequalification/regulation-and-safety/pharmacovigilance
+    status: 200
+    checked_at: 2026-12-31
+    learn: Adverse events, adverse reactions, seriousness, expectedness and who reports what.
+    build: A two-page guide for a pharmacy counter on how to report a suspected adverse reaction in India.
+    done: It names the official form, the four facts a valid report needs, and a source for each rule.
+  gvp:
+    docs_url: https://www.ema.europa.eu/en/human-regulatory-overview/post-authorisation/pharmacovigilance-post-authorisation/good-pharmacovigilance-practices-gvp
+    status: 200
+    checked_at: 2026-12-31
+    learn: What the GVP modules cover, above all Module VI on case reports.
+    build: "A one-page table: GVP module, its purpose, and who in a drug safety team uses it."
+    done: Every row links to the module and you can explain Module VI without notes.
+  icsr:
+    docs_url: https://www.ema.europa.eu/en/human-regulatory-overview/post-authorisation/pharmacovigilance-post-authorisation/good-pharmacovigilance-practices-gvp
+    status: 200
+    checked_at: 2026-12-31
+    learn: "The parts of a case report: patient, reporter, suspect drug, event, seriousness, causality, narrative."
+    build: Write three case narratives from published case reports, with the source of each.
+    done: Each narrative has the four minimum facts, a time line and a stated seriousness reason.
+  signal_detection:
+    docs_url: https://www.fda.gov/drugs/surveillance-post-drug-approval-activities/fda-adverse-event-monitoring-system-aems
+    status: 200
+    checked_at: 2026-12-31
+    learn: What public safety data contains, its limits, and how a reporting ratio works.
+    build: Compute a reporting odds ratio for one drug and one event from the public FDA data.
+    done: The two-by-two table is shown and you list three reasons why the ratio does not prove a cause.
+  gcp:
+    docs_url: https://ich.org/guidelines-products/
+    status: 200
+    checked_at: 2026-12-31
+    learn: "The principles of ICH E6: ethics, consent, investigator and sponsor duties, records."
+    build: A checklist that a site could use before its first patient visit.
+    done: Every line names the section of ICH E6 that it comes from.
+  clinical_trials:
+    docs_url: https://clinicaltrials.gov/study-basics/learn-about-studies
+    status: 200
+    checked_at: 2026-12-31
+    learn: Phases, arms, blinding, endpoints and how trials are registered.
+    build: "Compare five registered trials of one disease in a table: phase, size, endpoint, status."
+    done: Each row links to its registry entry and you can say why the endpoints differ.
+  study_protocols:
+    docs_url: https://equator-network.org/reporting-guidelines/consort/
+    status: 200
+    checked_at: 2026-12-31
+    learn: The CONSORT 2025 items and what each protects against.
+    build: Check one published open-access trial against the CONSORT list.
+    done: Each item is marked reported or missing, with the page where you looked.
+  cdisc:
+    docs_url: https://www.cdisc.org/standards/foundational/sdtm
+    status: 200
+    checked_at: 2026-12-31
+    learn: What SDTM domains are and how raw trial data is mapped to them.
+    build: Map a small made-up demographics and adverse event table to the DM and AE domains.
+    done: Every column has its SDTM variable name and a reason, and the file says that the data is made up.
+  sas:
+    docs_url: https://support.sas.com/en/documentation.html
+    status: 200
+    checked_at: 2026-12-31
+    learn: The DATA step, PROC SORT, PROC MEANS, PROC FREQ and a simple macro.
+    build: A program that turns a public health dataset into a summary table.
+    done: It runs without warnings and a second person can rerun it from your notes.
+  r:
+    docs_url: https://cran.r-project.org/doc/manuals/r-release/R-intro.html
+    status: 200
+    checked_at: 2026-12-31
+    learn: Vectors, data frames, functions, summaries and plots.
+    build: A script that analyses one public health dataset and saves two labelled plots.
+    done: It runs from top to bottom in a new session and states where the data came from.
+  python:
+    docs_url: https://docs.python.org/3/tutorial/
+    status: 200
+    checked_at: 2026-12-31
+    learn: Functions, files, lists, dictionaries and errors.
+    build: A tool that reads a CSV of assay results and flags those outside their limits.
+    done: It handles a missing value and a bad row, and three tests pass.
+  sql:
+    docs_url: https://www.postgresql.org/docs/current/tutorial-sql.html
+    status: 200
+    checked_at: 2026-12-31
+    learn: SELECT, joins, GROUP BY and subqueries.
+    build: Load a public drug dataset into a database and answer ten questions about it in one file.
+    done: At least three answers use a join and you can explain each line.
+  excel:
+    docs_url: https://support.microsoft.com/en-us/excel/
+    status: 200
+    checked_at: 2026-12-31
+    learn: Tables, lookups, pivot tables, conditional formatting and data validation.
+    build: A stability results sheet that marks any value outside its limits, with made-up values.
+    done: Limits are in one place, wrong entries are refused, and the sheet says that the values are made up.
+  regulatory_submissions:
+    docs_url: https://www.fda.gov/drugs/types-applications/abbreviated-new-drug-application-anda
+    status: 200
+    checked_at: 2026-12-31
+    learn: How a generic is approved and what an application must show.
+    build: A flow chart from development to approval for a generic tablet, for the US and for India.
+    done: Each step names the authority and links to its own page.
+  anda:
+    docs_url: https://www.fda.gov/drugs/types-applications/abbreviated-new-drug-application-anda
+    status: 200
+    checked_at: 2026-12-31
+    learn: What an ANDA contains and how it differs from an NDA.
+    build: A one-page comparison of ANDA and NDA for a classmate.
+    done: It covers bioequivalence, patents and labelling, with a link for each.
+  ectd:
+    docs_url: https://ich.org/ctd/
+    status: 200
+    checked_at: 2026-12-31
+    learn: The five modules of the CTD and what belongs in each.
+    build: Sort thirty typical dossier documents into the right CTD module and section.
+    done: Each has a section number and you can explain the difference between Modules 2 and 3.
+  dmf:
+    docs_url: https://www.fda.gov/drugs/forms-submission-requirements/drug-master-files-dmfs
+    status: 200
+    checked_at: 2026-12-31
+    learn: The types of drug master file and how one is referred to.
+    build: A one-page guide on when a supplier should file a DMF.
+    done: It names the types in use and the letter that allows a reference, with sources.
+  ich_guidelines:
+    docs_url: https://ich.org/guidelines-products/
+    status: 200
+    checked_at: 2026-12-31
+    learn: How the Q, S, E and M families are organised, and what Q7 to Q10 ask for.
+    build: "A map of ten guidelines: number, subject, and the job that uses it."
+    done: Every entry links to the guideline and you have read the scope of each.
+  cdsco:
+    docs_url: https://cdsco.gov.in/opencms/opencms/en/Home/
+    status: 200
+    checked_at: 2026-12-31
+    learn: What CDSCO and the state authorities each approve.
+    build: A table of five approvals a company needs in India and who gives each one.
+    done: Every row links to an official page or form.
+  gmp:
+    docs_url: https://www.fda.gov/drugs/pharmaceutical-quality-resources/current-good-manufacturing-practice-cgmp-regulations
+    status: 200
+    checked_at: 2026-12-31
+    learn: "The main parts of the CGMP rules: people, buildings, equipment, records and laboratory controls."
+    build: Read three public FDA warning letters and sort each finding under a CGMP rule.
+    done: Each finding has its rule number and what you would have done to prevent it.
+  glp:
+    docs_url: https://www.oecd.org/en/topics/sub-issues/testing-of-chemicals/good-laboratory-practice-and-compliance-monitoring.html
+    status: 200
+    checked_at: 2026-12-31
+    learn: "The OECD principles: study director, quality assurance, raw data and archives."
+    build: A laboratory notebook template that follows the principles.
+    done: It shows who wrote what and when, and how a correction is made.
+  capa:
+    docs_url: https://www.fda.gov/drugs/pharmaceutical-quality-resources/current-good-manufacturing-practice-cgmp-regulations
+    status: 200
+    checked_at: 2026-12-31
+    learn: Deviation, root cause, correction, corrective action and preventive action.
+    build: A complete CAPA report for an invented tablet weight failure.
+    done: It has a root cause analysis, an owner and date per action, a check that it worked, and says that it is invented.
+  sops:
+    docs_url: https://www.fda.gov/drugs/pharmaceutical-quality-resources/current-good-manufacturing-practice-cgmp-regulations
+    status: 200
+    checked_at: 2026-12-31
+    learn: What a procedure must contain and how versions are controlled.
+    build: Write a procedure for calibrating a balance or a pH meter that you have used.
+    done: Someone else can follow it without asking you anything.
+  hplc:
+    docs_url: https://www.waters.com/nextgen/us/en/education/primers/beginner-s-guide-to-liquid-chromatography.html
+    status: 200
+    checked_at: 2026-12-31
+    learn: Mobile and stationary phases, retention, resolution, detectors and system suitability.
+    build: A troubleshooting guide for five common chromatogram faults.
+    done: Each fault has a likely cause and a check, and you can read a chromatogram aloud.
+  method_validation:
+    docs_url: https://ich.org/guidelines-products/
+    status: 200
+    checked_at: 2026-12-31
+    learn: Accuracy, precision, linearity, range, specificity and robustness in ICH Q2.
+    build: A validation protocol for a UV or HPLC assay from your own course work.
+    done: Each parameter has its number of samples and an acceptance limit with a source.
+  stability_studies:
+    docs_url: https://ich.org/guidelines-products/
+    status: 200
+    checked_at: 2026-12-31
+    learn: Long-term, intermediate and accelerated conditions, and climatic zones.
+    build: A stability plan for one tablet sold in India.
+    done: Conditions, time points and tests are given, with the guideline section for each.
+  molecular_docking:
+    docs_url: https://autodock-vina.readthedocs.io/en/latest/
+    status: 200
+    checked_at: 2026-12-31
+    learn: Preparing a protein and a ligand, choosing the box, and reading a score.
+    build: Redock a known ligand into its own published structure.
+    done: You report how far the pose is from the published one and what the score does not tell you.
+  medical_writing:
+    docs_url: https://www.icmje.org/recommendations/
+    status: 200
+    checked_at: 2026-12-31
+    learn: Authorship, structure, disclosure and responsible reporting.
+    build: A 600-word plain-language summary of one open-access trial.
+    done: Every number matches the paper and a reader outside pharmacy understands it.
+  literature_review:
+    docs_url: https://pubmed.ncbi.nlm.nih.gov/help/
+    status: 200
+    checked_at: 2026-12-31
+    learn: Search fields, MeSH terms, filters and saving a search.
+    build: A documented search on one drug safety question.
+    done: The exact search, its date and the number of results are written down, so it can be repeated.
+  heor:
+    docs_url: https://www.ispor.org/heor-explained
+    status: 200
+    checked_at: 2026-12-31
+    learn: Cost-effectiveness, quality-adjusted life years and budget impact.
+    build: Explain one published cost-effectiveness study on a single page.
+    done: It states the comparison, the ratio, the threshold and one weakness.
+  medical_coding:
+    docs_url: https://www.cms.gov/medicare/coding-billing/icd-10-codes
+    status: 200
+    checked_at: 2026-12-31
+    learn: How ICD-10 codes are built and the order of coding rules.
+    build: Code twenty short practice cases that you wrote yourself.
+    done: Each code comes with the guideline that supports it.

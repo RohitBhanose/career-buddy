@@ -14,6 +14,7 @@ from statistics import median
 
 import duckdb
 
+from career_buddy import fields as packs
 from career_buddy.companies import headcount
 
 
@@ -305,12 +306,12 @@ def _reason(
         return f"{_missing(days, history, now, today)} {news}"
     if before < MIN_OPENINGS_BEFORE:
         return (
-            f"Only {before:g} tech roles were open at the start; "
+            f"Only {before:g} {packs.word()} roles were open at the start; "
             f"at least {MIN_OPENINGS_BEFORE} are needed for a trend. {news}"
         )
     change = 100 * (now - before) / before
     return (
-        f"{label}: median open tech roles went from {before:g} to {now:g} ({change:+.1f}%) "
+        f"{label}: median open {packs.word()} roles went from {before:g} to {now:g} ({change:+.1f}%) "
         f"between the week ending {today - timedelta(days=COMPARE_GAP_DAYS)} and the week ending {today}. {news}"
     )
 

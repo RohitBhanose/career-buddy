@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 import httpx
 import pytest
 
-from career_buddy.http import PoliteClient
+from career_buddy.http import FetchError, PoliteClient
 from career_buddy.sources import adzuna
 
 NOW = datetime(2026, 12, 27, 6, 0)
@@ -110,3 +110,35 @@ def test_the_key_never_reaches_logs_or_data(store, keys, caplog, status):
     assert "HTTP Request" in caplog.text  # httpx did log the call, with the key hidden
     assert APP_KEY not in everything
     assert APP_ID not in everything
+
+
+# --- Adding a key in the app ----------------------------------------------------------------------
+
+
+class Answers:
+    """Stands in for the client: one status, and what it was asked."""
+
+    def __init__(self, status: int | None):
+        self.status, self.asked = status, []
+
+    def get_json(self, url, params, attempts):
+        self.asked.append((url, params, attempts))
+        if self.status != 200:
+            raise FetchError(f"{url}?app_key={params['app_key']}", self.status, "refused")
+        return {"results": []}
+
+
+@pytest.mark.parametrize(
+    ("status", "words"), [(401, "Copy both"), (500, "did not answer"), (None, "did not answer")]
+)
+def test_a_wrong_key_is_refused_without_repeating_it(store, status, words):
+    now = datetime(2027, 1, 5, 6, 0)
+    with pytest.raises(ValueError, match=words) as problem:
+        adzuna.check_key("id123", "secret456", store, Answers(status), now)
+    assert "secret456" not in str(problem.value) and problem.value.__suppress_context__
+
+
+def test_testing_a_key_is_one_counted_request(store):
+    now, client = datetime(2027, 1, 5, 6, 0), Answers(200)
+    adzuna.check_key("id123", "secret456", store, client, now)
+    assert len(client.asked) == 1 and adzuna.calls_made(store, now) == 1

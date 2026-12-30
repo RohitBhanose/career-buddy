@@ -38,3 +38,8 @@ llm:
   provider: none           # none | anthropic_api
   model: claude-haiku-5-5
   daily_call_cap: 10
+
+# New jobs every day: ask (a small window with Start), automatic, or off. The app sets this for you.
+daily:
+  collect: null
+  at: "09:00"

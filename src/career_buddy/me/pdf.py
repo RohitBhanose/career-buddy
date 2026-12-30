@@ -7,13 +7,15 @@ layout. The browser runs in its own process: Streamlit's threads cannot host one
 from __future__ import annotations
 
 import base64
+import contextlib
 import html
 import io
 import json
 import re
 import subprocess
 import sys
-from collections.abc import Sequence
+import threading
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -131,13 +133,24 @@ def to_html(resume: Resume) -> str:
 
 def print_first_that_fits(versions: Sequence[Resume]) -> Printed:
     """Print the first version that fits on one page, or the last one when none does."""
-    done = subprocess.run(
+    printer = subprocess.Popen(
         [sys.executable, "-m", "career_buddy.me.pdf"],
-        input=json.dumps([to_html(version) for version in versions]),
-        capture_output=True, text=True, encoding="utf-8", timeout=TIMEOUT_SECONDS, cwd=config.home(),
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        text=True, encoding="utf-8", cwd=config.home(),
     )  # fmt: skip
+    too_long = threading.Timer(TIMEOUT_SECONDS, printer.kill)
+    too_long.start()
     try:
-        answer = json.loads(done.stdout)
+        with contextlib.suppress(OSError):  # it ended early, so there is no answer to read either
+            printer.stdin.write(json.dumps([to_html(version) for version in versions]))
+            printer.stdin.close()
+        answered = printer.stdout.readline()
+    finally:
+        too_long.cancel()
+    # Edge sometimes needs half a minute to close. Nobody has to wait for that.
+    threading.Thread(target=_let_it_close, args=(printer,), daemon=True).start()
+    try:
+        answer = json.loads(answered)
     except ValueError as exc:
         raise PrintingFailed("The PDF could not be made. Close the browser windows and try again.") from exc
     if "error" in answer:
@@ -150,7 +163,16 @@ def print_first_that_fits(versions: Sequence[Resume]) -> Printed:
     )
 
 
-def _print(pages: list[str]) -> dict[str, Any]:
+def _let_it_close(printer: subprocess.Popen) -> None:
+    try:
+        printer.wait(TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired:
+        printer.kill()
+    printer.stdout.close()
+
+
+def _print(pages: list[str], answer: Callable[[dict[str, Any]], None]) -> None:
+    """Print, hand over the result, and only then close the browser."""
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as playwright:
@@ -171,20 +193,23 @@ def _print(pages: list[str]) -> dict[str, Any]:
             pdf = page.pdf(prefer_css_page_size=True, print_background=True)
             count = len(pypdf.PdfReader(io.BytesIO(pdf)).pages)
         picture = page.screenshot(full_page=True, type="png")
+        answer({
+            "pdf": base64.b64encode(pdf).decode(), "picture": base64.b64encode(picture).decode(),
+            "pages": count, "version": version,
+        })  # fmt: skip
         browser.close()
-    return {
-        "pdf": base64.b64encode(pdf).decode(), "picture": base64.b64encode(picture).decode(),
-        "pages": count, "version": version,
-    }  # fmt: skip
 
 
 def main() -> None:
     sys.stdin.reconfigure(encoding="utf-8")
     try:
-        answer = _print(json.loads(sys.stdin.read()))
+        _print(json.loads(sys.stdin.read()), _say)
     except PrintingFailed as exc:
-        answer = {"error": str(exc)}
-    print(json.dumps(answer))
+        _say({"error": str(exc)})
+
+
+def _say(answer: dict[str, Any]) -> None:
+    print(json.dumps(answer), flush=True)
 
 
 if __name__ == "__main__":

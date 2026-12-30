@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import streamlit as st
 
+from career_buddy import fields
 from career_buddy.coach import match
 from dashboard import data, ui
 
@@ -124,7 +125,7 @@ def render() -> None:
         ui.header("Jobs")
         ui.empty(ui.UNCLASSIFIED if facts["open"] else ui.NO_POSTINGS, "jobs")
         return
-    note = f"{len(found):,} tech roles in {facts['open']:,} open postings, collected {facts['collected']}."
+    note = f"{len(found):,} {fields.word()} roles in {facts['open']:,} open postings, collected {facts['collected']}."
     if facts["unclassified"]:
         note += f" {facts['unclassified']:,} are not sorted yet and are not listed."
     ui.header("Jobs", note)

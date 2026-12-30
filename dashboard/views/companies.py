@@ -7,6 +7,7 @@ from collections import Counter
 import pandas as pd
 import streamlit as st
 
+from career_buddy import fields
 from career_buddy.coach import match
 from career_buddy.companies import labels
 from career_buddy.reports import common
@@ -41,8 +42,8 @@ def openings_chart(found: list[labels.CompanyLabel]) -> None:
     top = counted[:CHART_ROWS]
     days = sorted(c.open_roles_date for c in counted)
     about = charts.About(
-        title="Most open tech roles right now",
-        units="open tech postings",
+        title=f"Most open {fields.word()} roles right now",
+        units=f"open {fields.word()} postings",
         source="each company's public job board",
         dates=common.day(days[0])
         if days[0] == days[-1]
@@ -54,7 +55,7 @@ def openings_chart(found: list[labels.CompanyLabel]) -> None:
     table = pd.DataFrame(
         {
             "Company": [c.name for c in counted],
-            "Open tech roles": [c.open_roles_now for c in counted],
+            f"Open {fields.word()} roles": [c.open_roles_now for c in counted],
             "Fetched on": [c.open_roles_date for c in counted],
         }
     )
@@ -161,7 +162,9 @@ def evidence(company: labels.CompanyLabel) -> None:
 
 def open_roles(company: labels.CompanyLabel) -> str:
     if company.open_roles_now is not None:
-        return f"{company.open_roles_now:,} open tech roles on {common.day(company.open_roles_date)}"
+        return (
+            f"{company.open_roles_now:,} open {fields.word()} roles on {common.day(company.open_roles_date)}"
+        )
     if company.coverage != "board":
         return "No public job board, so open roles cannot be counted"
     return "Open roles not counted yet"
@@ -184,13 +187,13 @@ def history_chart(company: labels.CompanyLabel, history: list[dict]) -> None:
     days = [row["date"] for row in history]
     values = [row["open_tech"] for row in history]
     about = charts.About(
-        title="Open tech roles over time",
-        units="open tech postings",
+        title=f"Open {fields.word()} roles over time",
+        units=f"open {fields.word()} postings",
         source="the company's public job board",
         dates=f"{common.day(days[0])} to {common.day(days[-1])}",
         sample=f"{len(days)} successful daily fetches",
     )
-    table = pd.DataFrame({"Date": days, "Open tech roles": values})
+    table = pd.DataFrame({"Date": days, f"Open {fields.word()} roles": values})
     figure = charts.line(days, values, form=",.0f", date_form="%-d %b %Y")
     charts.show(about, figure, table, f"history_{company.company_id}")
 
@@ -221,7 +224,7 @@ def company_table(shown: list[labels.CompanyLabel]) -> int:
     table = pd.DataFrame(
         {
             "Company": [c.name for c in shown],
-            "Open tech roles": [c.open_roles_now for c in shown],
+            f"Open {fields.word()} roles": [c.open_roles_now for c in shown],
             "Label": [str(c.label) for c in shown],
             "Events, 90 days": [len(c.evidence) for c in shown],
         }
@@ -235,10 +238,12 @@ def company_table(shown: list[labels.CompanyLabel]) -> int:
         on_select="rerun",
         selection_mode="single-row",
         column_config={
-            "Open tech roles": st.column_config.ProgressColumn(format="%d", min_value=0, max_value=most),
+            f"Open {fields.word()} roles": st.column_config.ProgressColumn(
+                format="%d", min_value=0, max_value=most
+            ),
         },
     )
-    st.caption("Tick a row to read the reason, the evidence and the headcount.")
+    st.caption("Tick a row to read the reason and the evidence.")
     rows = event.selection.rows
     return rows[0] if rows and rows[0] < len(shown) else 0
 
@@ -248,14 +253,17 @@ def render() -> None:
     ui.header("Companies", "A label says what a company's job board and reported layoffs show, and no more.")
     found = data.company_labels(key)
     if not found:
-        ui.empty("The watchlist in `config/companies.yaml` is empty.", "companies")
+        ui.empty("The watchlist of your field is empty.", "companies")
         return
     trend_notice(found)
-    left, right = st.columns(2, gap="large")
-    with left:
+    if "Headcount" in fields.about()["left_out"]:  # the stored figures are of IT companies
         openings_chart(found)
-    with right:
-        headcount_section(key)
+    else:
+        left, right = st.columns(2, gap="large")
+        with left:
+            openings_chart(found)
+        with right:
+            headcount_section(key)
     watchlist(key, found)
 
 

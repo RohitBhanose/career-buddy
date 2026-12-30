@@ -11,7 +11,7 @@ from datetime import datetime
 from typing import Any
 from urllib.parse import urlsplit
 
-from career_buddy import clock
+from career_buddy import clock, fields
 from career_buddy.http import FetchError, PoliteClient
 from career_buddy.ingest import Ingest, Saved
 from career_buddy.models import FetchResult, Job
@@ -25,11 +25,13 @@ CREDIT = "Himalayas (https://himalayas.app)"
 SEARCH = "https://himalayas.app/jobs/api/search"
 FEED = "himalayas_india"
 _ENTRY = {"seniority": "Entry-level", "country": "IN", "employment_type": "Full Time"}
-SEARCHES: tuple[dict[str, str], ...] = (
-    {"employment_type": "Intern", "country": "IN"},
-    *(_ENTRY | {"q": words} for words in ("engineer", "developer", "data", "machine learning")),
-)
 MAX_PAGES = 40
+
+
+def searches() -> list[dict[str, str]]:
+    """Every internship, and entry-level jobs that match the words of my field."""
+    words = fields.about()["searches"]["himalayas"]
+    return [{"employment_type": "Intern", "country": "IN"}, *(_ENTRY | {"q": word} for word in words)]
 
 
 def place(countries: list[str]) -> tuple[str, str | None]:
@@ -105,7 +107,7 @@ def fetch(client: PoliteClient, now: datetime, known: set[str] = frozenset()) ->
     jobs: dict[str, Job] = {}
     unread: set[str] = set()
     try:
-        rejected = sum(_search(client, search, now, jobs, unread) for search in SEARCHES)
+        rejected = sum(_search(client, search, now, jobs, unread) for search in searches())
     except FetchError as exc:
         return FetchResult(ok=False, status=exc.status, error=f"page failed: {exc}")
     except (LookupError, TypeError) as exc:

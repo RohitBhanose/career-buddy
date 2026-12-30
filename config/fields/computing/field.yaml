@@ -1,0 +1,61 @@
+# Computer science and IT. This pack was the whole app before there were packs.
+#
+# word:            used as "open tech roles"
+# fields:          the fields of study this pack covers, with suggested roles, best fit first
+# specializations: narrower suggestions
+# roles:           role id from roles.yaml -> name shown to people. Every other posting is outside the field.
+# searches:        words for the sources that must be searched
+# left_out:        steps of the daily run that say nothing about this field
+# experimental:    true until 120 real postings were checked by hand; `note` is shown with it
+
+name: Computer science and IT
+word: tech
+
+fields:
+  Computer Science: [software, backend, full_stack, data_engineer, ml_engineer]
+  Information Technology: [software, full_stack, backend, devops_sre_platform, data_analyst, qa]
+  Computer Applications: [software, full_stack, frontend, backend, mobile, qa]
+
+specializations:
+  AI and Machine Learning: [ml_engineer, ai_llm_engineer, data_scientist, mlops, research_scientist]
+  AI and Data Science: [ml_engineer, data_scientist, ai_llm_engineer, data_engineer, data_analyst]
+  Data Science: [data_scientist, data_analyst, data_engineer, ml_engineer]
+  Cyber Security: [security, devops_sre_platform, backend, software]
+  Cloud Computing: [devops_sre_platform, backend, mlops, security]
+  Software Engineering: [software, backend, full_stack, frontend, qa]
+  Web and Mobile Development: [full_stack, frontend, mobile, backend]
+  IoT and Embedded Systems: [embedded, software, other_tech]
+
+roles:
+  software: software
+  backend: backend
+  frontend: frontend
+  full_stack: full stack
+  mobile: mobile
+  data_engineer: data engineer
+  data_analyst: data analyst
+  data_scientist: data scientist
+  ml_engineer: ML engineer
+  ai_llm_engineer: AI/LLM engineer
+  research_scientist: research scientist
+  mlops: MLOps
+  devops_sre_platform: DevOps/SRE/platform
+  security: security
+  qa: QA
+  embedded: embedded
+  other_tech: other tech
+
+searches:
+  adzuna:
+    - software engineer intern
+    - data engineer intern
+    - machine learning intern
+    - data analyst intern
+    - data scientist intern
+    - backend developer intern
+    - AI engineer fresher
+    - software engineer fresher
+  himalayas: [engineer, developer, data, machine learning]
+  gdelt: "(technology OR software OR startup)"
+
+left_out: []

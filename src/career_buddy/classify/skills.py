@@ -1,4 +1,4 @@
-"""Find skills in job text using the dictionary in `config/skills.yaml`.
+"""Find skills in job text using the dictionary in the `skills.yaml` of my field.
 
 Every spelling goes into one compiled pattern, so a description is scanned once. Ambiguous names
 (R, C, Go, Spark, Excel, ...) then have to pass the context rules written next to them in the YAML.
@@ -17,8 +17,9 @@ import json
 import re
 from dataclasses import dataclass, field
 from functools import cache
+from pathlib import Path
 
-from career_buddy import config
+from career_buddy import fields
 
 # Words that make a neighbouring short name read as a programming language.
 _LIST_BEFORE = re.compile(
@@ -138,10 +139,14 @@ def _make_rule(name: str, context: dict) -> _Rule:
     )
 
 
-@cache
 def _dictionary() -> _Dictionary:
+    return _compiled(fields.path("skills"))
+
+
+@cache
+def _compiled(path: Path) -> _Dictionary:
     """Read once per process: this is called for every description."""
-    skills = {entry["id"]: entry for entry in config.load_yaml("skills")["skills"]}
+    skills = {entry["id"]: entry for entry in fields.load("skills", path.parent.name)["skills"]}
     ids: dict[str, str] = {}
     rules: dict[str, _Rule] = {}
     names: dict[str, str] = {}

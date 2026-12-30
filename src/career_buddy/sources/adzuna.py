@@ -11,7 +11,7 @@ import re
 from datetime import datetime
 from urllib.parse import urlsplit, urlunsplit
 
-from career_buddy import clock, config
+from career_buddy import clock, config, fields
 from career_buddy.geo import parse_location
 from career_buddy.http import FetchError
 from career_buddy.ingest import Ingest, Saved
@@ -23,16 +23,6 @@ from career_buddy.text import html_to_text, safe_url
 SOURCE = "adzuna"
 CALL_COUNTER = "adzuna_calls"  # its `runs` row holds how many requests were sent that day
 SEARCH_URL = "https://api.adzuna.com/v1/api/jobs/in/search/{page}"
-QUERIES = (
-    "software engineer intern",
-    "data engineer intern",
-    "machine learning intern",
-    "data analyst intern",
-    "data scientist intern",
-    "backend developer intern",
-    "AI engineer fresher",
-    "software engineer fresher",
-)
 PAGE_SIZE = 50
 MAX_PAGES = 3
 MAX_AGE_DAYS = 30
@@ -163,7 +153,7 @@ def collect(store, client, now: datetime, queries: list[str] | None = None) -> l
             run.status, run.error = "skipped", "today's Adzuna call allowance is used up"
             return []
         with Ingest(store, now) as ingest:
-            result = _search(ingest.store, client, now, queries or QUERIES, keys)
+            result = _search(ingest.store, client, now, queries or fields.about()["searches"]["adzuna"], keys)
             # A search never lists every open job, so it must not be able to close one.
             saved = ingest.save(SOURCE, SOURCE, result, snapshot=False)
         run.rows = saved.open_jobs
@@ -173,3 +163,18 @@ def collect(store, client, now: datetime, queries: list[str] | None = None) -> l
             run.status, run.error = "partial", result.error
         return [saved]
     return []
+
+
+def check_key(app_id: str, app_key: str, store, client, now: datetime) -> None:
+    """One small search with a new key. Raises ValueError with a message for the person who typed it."""
+    _count_call(store, now, calls_made(store, now) + 1)
+    params = {"app_id": app_id, "app_key": app_key, "what": "intern", "results_per_page": 1}
+    try:
+        client.get_json(SEARCH_URL.format(page=1), params=params, attempts=1)
+    except FetchError as exc:
+        # The error itself is not shown: its address would hold the key.
+        if exc.status in (400, 401, 403):
+            raise ValueError("Adzuna does not know this ID and key. Copy both again.") from None
+        raise ValueError(
+            "Adzuna did not answer. Check your internet connection and try again later."
+        ) from None

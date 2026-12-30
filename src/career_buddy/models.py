@@ -9,12 +9,6 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from career_buddy.text import short_hash
 
-ROLES = (
-    "software", "backend", "frontend", "full_stack", "mobile", "data_engineer", "data_analyst",
-    "data_scientist", "ml_engineer", "ai_llm_engineer", "research_scientist", "mlops",
-    "devops_sre_platform", "security", "qa", "embedded", "other_tech", "not_tech",
-)  # fmt: skip
-TECH_ROLES = tuple(role for role in ROLES if role != "not_tech")
 ELIGIBILITY = ("eligible_now", "eligible_later", "not_eligible", "unclear")
 EVENT_TYPES = ("layoff", "hiring_drive", "hiring_freeze", "funding", "office_opening", "office_closing")
 CONFIDENCE = ("confirmed", "reported", "unconfirmed")

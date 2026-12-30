@@ -68,16 +68,20 @@ The daily run asks for the last three days only and gives up after two refusals.
 
 | Source | Address | Terms and limits |
 |---|---|---|
-| Greenhouse, Lever, Ashby, SmartRecruiters, Workable | see `config/companies.yaml` | Public posting APIs. Lever at most one request a second, Workable one every six seconds |
+| Greenhouse, Lever, Ashby, SmartRecruiters, Workable | see `companies.yaml` in `config/fields/*/` | Public posting APIs. Lever at most one request a second, Workable one every six seconds |
 | Himalayas | `https://himalayas.app/jobs/api/search` | Documented API without a key. Credit, unchanged link, no passing on. Private |
 | Student list | `speedyapply/2027-AI-College-Jobs`: `INTERN_INTL.md`, `NEW_GRAD_INTL.md` | No licence file. Private |
 | Adzuna | `https://api.adzuna.com/v1/api/jobs/in/search/{page}` | Skipped: no key was provided. At most 25 calls a day. Private |
 | GDELT DOC API | `https://api.gdeltproject.org/api/v2/doc/doc` | At least 6 seconds between calls |
-| News and company feeds | `config/news.yaml` | Public RSS or Atom; robots.txt is checked before each fetch; headline and link only |
+| News and company feeds | `news.yaml` in `config/fields/*/` | Public RSS or Atom; robots.txt is checked before each fetch; headline and link only |
 | US layoff notices | `CanaryWhistle/us-warn-layoffs` on Hugging Face | CC BY 4.0. US only, some states missing. The data ended on 3 July 2026 when read |
 | Hacker News | `https://hn.algolia.com/api/v1/` | Monthly counts only are stored |
 | Indeed Hiring Lab | `hiring-lab/job_postings_tracker`, `hiring-lab/ai-tracker` | CC BY 4.0. India is not included |
 | Headcount | `data/curated/headcount.yaml` | Company fact sheets first, named news reports second, one link per number |
+
+**Pharmacy, checked on 31 December 2026.** About 550 names were tried on the public Greenhouse, Lever, Ashby and SmartRecruiters APIs. 23
+boards belong to a pharma employer and are used; 13 of them had a posting in India. Most large Indian drug makers use systems without a
+public API, so they are followed in the news only. Fierce Pharma, Fierce Biotech and Endpoints refuse unknown clients and are not used.
 
 Not used: LinkedIn, Naukri, Internshala, Indeed and Glassdoor (their terms), Recruitee (needs a company token from February 2027),
 The Register (its robots.txt refuses unknown clients).

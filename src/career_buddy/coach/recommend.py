@@ -1,6 +1,6 @@
 """The weekly plan: one skill to work on and three jobs to apply to.
 
-Study plans and documentation links live in config/learning.yaml. A skill is only recommended when
+Study plans and documentation links live in the `learning.yaml` of each field. A skill is only recommended when
 its link answered 200 on the date recorded there; nothing is invented.
 """
 
@@ -10,7 +10,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from career_buddy import config
+from career_buddy import fields
 from career_buddy.coach.gaps import Gap
 from career_buddy.coach.match import ScoredJob, group_openings, opening_key
 from career_buddy.text import fold, normalise_title
@@ -34,8 +34,8 @@ class Recommendation:
 
 
 def learning_plans() -> dict[str, dict[str, Any]]:
-    """skill id -> study plan from config/learning.yaml."""
-    return config.load_yaml("learning")["skills"]
+    """skill id -> study plan from the `learning.yaml` of my field."""
+    return fields.load("learning")["skills"]
 
 
 def weekly_skill(gaps: list[Gap], profile: dict) -> Recommendation | None:

@@ -34,11 +34,22 @@ def no_network(monkeypatch):
     def no_claude(*_question):
         raise NetworkBlocked("tests must not start the claude program")
 
+    def no_schedule():
+        raise AssertionError("tests must not change the schedule of this computer")
+
     real_getaddrinfo = socket.getaddrinfo
     monkeypatch.setattr(socket.socket, "connect", guarded)
     monkeypatch.setattr(socket, "getaddrinfo", no_dns)
     # A separate program is not stopped by the two lines above, and the real settings switch it on.
     monkeypatch.setattr("career_buddy.llm._ask_cli", no_claude)
+    monkeypatch.setattr("career_buddy.schedule._system", no_schedule)
+
+
+@pytest.fixture(autouse=True)
+def default_field(request, monkeypatch):
+    """The rules are tested for computing, whatever the person running the tests studies."""
+    if "buddy_home" not in request.fixturenames:
+        monkeypatch.setattr("career_buddy.fields.active", lambda: "computing")
 
 
 @pytest.fixture

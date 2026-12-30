@@ -5,6 +5,7 @@ from __future__ import annotations
 import pandas as pd
 import streamlit as st
 
+from career_buddy import fields
 from career_buddy.coach import match
 from career_buddy.radar import forecast
 from career_buddy.radar import trends as radar
@@ -335,15 +336,22 @@ def render() -> None:
         "Shares of postings, never raw counts. Each source is shown on its own, because each is biased in "
         "its own way.",
     )
-    verdict()
-    growth_forecast()
-    first, second, third = st.tabs(["Hacker News", "Company boards", "Indeed Hiring Lab"])
-    with first:
-        hackernews_panel(key)
-    with second:
+    if "Hacker News" in fields.about()["left_out"]:
+        st.subheader("Company boards")
         boards_panel(key)
-    with third:
-        indeed_panel(key)
+        st.caption(
+            "The other two sources of this page, Hacker News and Indeed Hiring Lab, are read for software jobs only."
+        )
+    else:
+        verdict()
+        growth_forecast()
+        first, second, third = st.tabs(["Hacker News", "Company boards", "Indeed Hiring Lab"])
+        with first:
+            hackernews_panel(key)
+        with second:
+            boards_panel(key)
+        with third:
+            indeed_panel(key)
     left, right = st.columns(2, gap="large")
     with left:
         fresher_section(key)

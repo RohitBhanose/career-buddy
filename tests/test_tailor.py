@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import io
 from datetime import date
+from functools import cache
 
 import pypdf
 import pytest
@@ -19,7 +20,6 @@ PROFILE = {
     "skills_learning": [],
 }
 MASTER = resume.from_markdown(RESUME)
-MINE = skillset.evaluate(MASTER, GITHUB, PROFILE)
 DATA_JOB = {
     "job_id": "x", "title": "Data Engineer Intern", "skills": ["python", "sql", "airflow", "docker", "kafka"],
     "skills_required": ["python", "sql", "airflow"], "skills_nice": ["kafka"],
@@ -33,8 +33,14 @@ JAVA_JOB = {
 }
 
 
+@cache
+def mine() -> list:
+    """My skills, worked out inside a test, so that the rules of the default field are used."""
+    return skillset.evaluate(MASTER, GITHUB, PROFILE)
+
+
 def fit(job: dict, master: resume.Resume = MASTER, **over) -> tailor.Tailored:
-    return tailor.tailor(master, job, "", MINE, GITHUB["repos"], PROFILE, **over)
+    return tailor.tailor(master, job, "", mine(), GITHUB["repos"], PROFILE, **over)
 
 
 def test_the_most_relevant_project_comes_first():
@@ -55,7 +61,7 @@ def test_a_github_project_is_added_only_when_it_fits_and_is_described():
 
 
 def test_nothing_is_claimed_that_my_files_do_not_show():
-    known = {s.id for s in MINE}
+    known = {s.id for s in mine()}
     for job in (DATA_JOB, JAVA_JOB):
         result = fit(job)
         assert set(find_skills(tailor.resume_text(result.resume))) <= known

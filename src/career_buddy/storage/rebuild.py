@@ -10,7 +10,7 @@ from typing import Any
 import duckdb
 import pyarrow as pa
 
-from career_buddy import config
+from career_buddy import config, fields
 from career_buddy.storage.schema import TABLES
 from career_buddy.storage.store import Store, replace_file
 
@@ -124,8 +124,8 @@ def _company_rows() -> pa.Table:
         ("active", pa.bool_()),
     ])  # fmt: skip
     rows: list[dict[str, Any]] = []
-    if (config.home() / "config" / "companies.yaml").exists():
-        for company in config.companies():
+    if fields.path("companies").exists():
+        for company in fields.companies():
             board = company.get("board") or {}
             rows.append({
                 "id": company["id"], "name": company["name"], "aliases": company.get("aliases") or [],
@@ -204,7 +204,7 @@ def memory_db(store: Store | None = None) -> duckdb.DuckDBPyConnection:
 
 def _newest_input() -> int:
     """Modification time of the newest file the database is built from."""
-    files = [*config.data_dir().glob("*/*.parquet"), config.home() / "config" / "companies.yaml"]
+    files = [*config.data_dir().glob("*/*.parquet"), fields.path("companies")]
     return max((path.stat().st_mtime_ns for path in files if path.exists()), default=0)
 
 

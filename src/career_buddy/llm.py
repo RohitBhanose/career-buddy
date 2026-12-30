@@ -15,7 +15,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from career_buddy import clock, config
+from career_buddy import clock, config, llm_usage
 from career_buddy.text import short_hash
 
 log = logging.getLogger(__name__)
@@ -23,6 +23,7 @@ PROVIDERS = ("none", "claude_cli", "anthropic_api")
 MAX_TEXT = 12_000
 # After this many failures in a row the connection or the sign-in is broken, and each try can take minutes.
 MAX_FAILURES = 3
+Reply = tuple[dict[str, Any] | None, tuple[int, int]]  # the answer, and the tokens (in, out) it took
 
 
 class LLM:
@@ -38,6 +39,7 @@ class LLM:
         self.today = today or clock.today_utc()
         self.folder: Path = config.cache_dir() / "llm"
         self.failures = 0  # in a row
+        self.problem: str | None = None  # why the newest question got no answer, for a person to read
 
     @property
     def enabled(self) -> bool:
@@ -62,6 +64,7 @@ class LLM:
             return json.loads(cached.read_text(encoding="utf-8"))
         if self.calls_today() >= self.cap:
             log.info("daily AI call cap of %s reached", self.cap)
+            self.problem = f"The limit of {self.cap} questions for today is reached."
             return None
         if self.failures >= MAX_FAILURES:
             return None
@@ -75,21 +78,30 @@ class LLM:
         prompt = f"<posting>\n{text.replace('</posting>', '')}\n</posting>"
         try:
             send = _ask_api if self.provider == "anthropic_api" else _ask_cli
-            answer = send(self.model, system, prompt, schema)
+            answer, tokens = send(self.model, system, prompt, schema)
         except Exception as exc:  # any failure means "no AI answer"; the rules' answer stands
             self.failures += 1
+            self.problem = (
+                llm_usage.explain(exc, self.model)
+                if self.provider == "anthropic_api"
+                else "The claude program gave no answer. Open it once and check that you are signed in."
+            )
+            llm_usage.record(self.today, self.provider, self.model, problem=self.problem)
             log.warning("AI call failed: %s", type(exc).__name__)
             if self.failures == MAX_FAILURES:
                 log.warning("no more AI calls in this run after %s failures in a row", MAX_FAILURES)
             return None
         self.failures = 0
-        if not isinstance(answer, dict) or set(schema["required"]) - set(answer):
+        usable = isinstance(answer, dict) and not set(schema["required"]) - set(answer)
+        self.problem = None if usable else llm_usage.UNKNOWN
+        llm_usage.record(self.today, self.provider, self.model, tokens, self.problem)
+        if not usable:
             return None
         cached.write_text(json.dumps(answer), encoding="utf-8")
         return answer
 
 
-def _ask_api(model: str, system: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any] | None:
+def _ask_api(model: str, system: str, prompt: str, schema: dict[str, Any]) -> Reply:
     """Messages API through the official SDK. No tools are passed."""
     import anthropic
 
@@ -101,10 +113,14 @@ def _ask_api(model: str, system: str, prompt: str, schema: dict[str, Any]) -> di
         messages=[{"role": "user", "content": prompt}],
         output_config={"effort": "low", "format": {"type": "json_schema", "schema": schema}},
     )
+    used = (response.usage.input_tokens, response.usage.output_tokens)
     if response.stop_reason != "end_turn":  # refused, cut off, or did not match the schema
-        return None
+        return None, used
     text = next((block.text for block in reversed(response.content) if block.type == "text"), "")
-    return json.loads(text)
+    try:
+        return json.loads(text), used
+    except ValueError:  # an answer that cannot be read was paid for all the same
+        return None, used
 
 
 def cli_command(program: str, model: str, system: str, schema: dict[str, Any]) -> list[str]:
@@ -119,7 +135,7 @@ def cli_command(program: str, model: str, system: str, schema: dict[str, Any]) -
     ]  # fmt: skip
 
 
-def _ask_cli(model: str, system: str, prompt: str, schema: dict[str, Any]) -> dict[str, Any] | None:
+def _ask_cli(model: str, system: str, prompt: str, schema: dict[str, Any]) -> Reply:
     """The locally installed `claude` program, run without a shell in the empty cache folder."""
     program = shutil.which("claude")
     if not program:
@@ -130,4 +146,4 @@ def _ask_cli(model: str, system: str, prompt: str, schema: dict[str, Any]) -> di
         cwd=config.cache_dir() / "llm",
     )  # fmt: skip
     result = json.loads(done.stdout)
-    return None if result.get("is_error") else result.get("structured_output")
+    return None if result.get("is_error") else result.get("structured_output"), (0, 0)

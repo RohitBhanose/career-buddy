@@ -6,9 +6,11 @@ from datetime import timedelta
 
 import streamlit as st
 
+from career_buddy import background, fields
 from career_buddy.coach import match
 from career_buddy.reports import common
-from dashboard import data, ui
+from career_buddy.storage.store import Store
+from dashboard import data, progress, ui
 
 TOP = 5
 DEADLINES_SHOWN = 6
@@ -16,7 +18,7 @@ DEADLINES_SHOWN = 6
 
 def headline(key: data.Stamp, openings: int, tech: int) -> str:
     if key.public and tech:
-        return f"{tech:,} open tech jobs on public company boards"
+        return f"{tech:,} open {fields.word()} jobs on public company boards"
     if openings:
         return f"{openings:,} {'job' if openings == 1 else 'jobs'} you can apply for today"
     return "Today"
@@ -29,7 +31,7 @@ def narrowing(key: data.Stamp, facts: dict) -> None:
         return
     steps = [
         (facts["open"], "open postings collected"),
-        (len(data.jobs(key)), "are tech roles"),
+        (len(data.jobs(key)), f"are {fields.word()} roles"),
         (now + len(data.ranked(key, "eligible_later")), "are open to you, now or later"),
         (now, "you can apply for today"),
     ]
@@ -52,6 +54,7 @@ def best_matches(key: data.Stamp, groups: list, facts: dict) -> None:
                 f"you can apply for later, and {unclear:,} do not say who can apply.",
                 "matches",
             )
+            open_later(key)
             st.page_link("views/jobs.py", label="Read them on the Jobs page", icon=":material/list:")
         return
     top_match(key, groups[0][0])
@@ -64,6 +67,17 @@ def best_matches(key: data.Stamp, groups: list, facts: dict) -> None:
                 note = f"The same title is also open in {others} other places" if others else ""
                 ui.job_row(key, best.job, best, "today", note)
     st.page_link("views/jobs.py", label="See every job and filter them", icon=":material/list:")
+
+
+def open_later(key: data.Stamp) -> None:
+    """Something to aim for on a day without a job to apply for."""
+    found = match.group_openings(data.ranked(key, "eligible_later"))[:TOP]
+    if not found:
+        return
+    st.subheader("Open to you later")
+    with st.container(key="list_later"):
+        for group in found:
+            ui.job_row(key, group[0].job, group[0], "today")
 
 
 def top_match(key: data.Stamp, best: match.ScoredJob) -> None:
@@ -187,6 +201,28 @@ def digest(key: data.Stamp) -> None:
             st.markdown(ui.md(found[1]))
 
 
+def new_day(key: data.Stamp) -> None:
+    """A button for the days on which nothing has been read yet, and how far the reading is."""
+    if key.public:
+        return
+    found = background.state()
+    if background.is_running(found):
+        if found["kind"] == background.DAILY and not found["ready"]:
+            with st.container(key="card_new_day"):
+                st.markdown("**Reading today's jobs.** This list stays as it is until that is done.")
+                progress.watch()
+        return
+    if background.last_read(Store()) == key.today:
+        return
+    with st.container(key="card_new_day", horizontal=True, vertical_alignment="center"):
+        st.markdown(
+            "**Today's jobs have not been read yet.** It takes a few minutes, and you can go on meanwhile."
+        )
+        if st.button("Find new jobs", type="primary", icon=":material/refresh:"):
+            background.start(background.DAILY)
+            st.rerun()
+
+
 def render() -> None:
     key = data.stamp()
     facts = data.overview(key)
@@ -195,6 +231,7 @@ def render() -> None:
         headline(key, len(groups), len(data.jobs(key))),
         f"{key.today:%A}, {common.day(key.today)}. Job boards last collected: {facts['collected']}.",
     )
+    new_day(key)
     narrowing(key, facts)
     main, side = st.columns([2.4, 1], gap="large")
     with main:

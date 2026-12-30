@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 from typing import Any
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from career_buddy import config, runlog
+from career_buddy import fields, runlog
 from career_buddy.http import FetchError, PoliteClient
 from career_buddy.storage.store import Store
 from career_buddy.text import safe_url, short_hash
@@ -29,7 +29,6 @@ EVENT_TERMS = (
     '(layoffs OR "job cuts" OR "hiring freeze" OR "hiring plans" OR "campus hiring" '
     'OR funding OR "new office")'
 )
-SECTOR_TERMS = "(technology OR software OR startup)"
 _COUNTRY_CODES = {"india": "IN", "united states": "US", "united kingdom": "GB", "canada": "CA",
                   "germany": "DE", "ireland": "IE", "israel": "IL", "singapore": "SG", "japan": "JP"}  # fmt: skip
 _TRACKING = ("utm_", "fbclid", "gclid", "ocid", "cmpid", "ref_src", "guccounter")
@@ -122,10 +121,11 @@ def build_queries(companies: list[dict[str, Any]]) -> list[Query]:
         else:
             batches.append([name])
     queries = [Query(f"watch_{i:02}", _company_query(batch)) for i, batch in enumerate(batches, 1)]
+    sector = fields.about()["searches"]["gdelt"]
     wide = '(layoffs OR "job cuts" OR "hiring freeze" OR "campus hiring" OR funding)'
-    queries.append(Query("india_tech", f"{wide} {SECTOR_TERMS} sourcecountry:IN sourcelang:english"))
+    queries.append(Query("india_tech", f"{wide} {sector} sourcecountry:IN sourcelang:english"))
     queries.append(
-        Query("global_tech", f'(layoffs OR "job cuts" OR "hiring freeze") {SECTOR_TERMS} sourcelang:english')
+        Query("global_tech", f'(layoffs OR "job cuts" OR "hiring freeze") {sector} sourcelang:english')
     )
     return queries
 
@@ -186,7 +186,7 @@ def collect(
     timer: Callable[[], float] = time.monotonic,
 ) -> list[Fetched]:
     """Search GDELT for the last three days, or `months` back, within the time budget."""
-    queries, deadline = build_queries(config.companies()), timer() + budget_minutes * 60
+    queries, deadline = build_queries(fields.companies()), timer() + budget_minutes * 60
     results: list[Fetched] = []
     failures_in_a_row = 0
     with runlog.record("gdelt", store) as run:

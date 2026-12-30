@@ -89,10 +89,6 @@ def profile() -> dict[str, Any]:
         ) from None
 
 
-def companies() -> list[dict[str, Any]]:
-    return load_yaml("companies")["companies"]
-
-
 def secret(name: str) -> str | None:
     """Return a key from the environment or `.env`. Callers must never print or log it."""
     if name not in SECRET_NAMES:
