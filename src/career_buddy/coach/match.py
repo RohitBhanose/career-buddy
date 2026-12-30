@@ -128,8 +128,9 @@ def _freshness_part(job: dict, today: date) -> float:
     return points if posted else min(points, FIRST_SEEN_ONLY_CAP)
 
 
-def _why(job: dict, profile: dict, matched: list[str], place: str, today: date) -> str:
-    distances = skill_distances(profile)
+def _why(
+    job: dict, profile: dict, distances: dict[str, float], matched: list[str], place: str, today: date
+) -> str:
     known = [skill_name(skill) for skill in matched if distances.get(skill) == 0.0]
     learning = [skill_name(skill) for skill in matched if distances.get(skill) == 0.5]
     reasons = []
@@ -150,9 +151,16 @@ def _why(job: dict, profile: dict, matched: list[str], place: str, today: date) 
     return "; ".join(reasons)
 
 
-def score_job(job: dict, profile: dict, label_points: int, today: date) -> Score:
-    """Score one job. `label_points` is the company label's share (0 to 10)."""
-    skills, matched, missing = _skill_part(job, skill_distances(profile))
+def score_job(
+    job: dict, profile: dict, label_points: int, today: date, distances: dict[str, float] | None = None
+) -> Score:
+    """Score one job. `label_points` is the company label's share (0 to 10).
+
+    `distances` is `skill_distances(profile)`. Pass it when scoring many jobs: working it out for each
+    of 7,000 postings took longer than the scoring.
+    """
+    distances = skill_distances(profile) if distances is None else distances
+    skills, matched, missing = _skill_part(job, distances)
     location, place = _location_part(job)
     parts = {
         "skills": round(skills, 1),
@@ -161,7 +169,7 @@ def score_job(job: dict, profile: dict, label_points: int, today: date) -> Score
         "freshness": _freshness_part(job, today),
         "company": float(label_points),
     }
-    why = _why(job, profile, matched, place, today)
+    why = _why(job, profile, distances, matched, place, today)
     return Score(round(sum(parts.values()), 1), parts, matched, missing, why)
 
 
@@ -208,14 +216,14 @@ def score_jobs(
     profile = profile or config.profile()
     jobs = list(jobs)
     watched = {row[0] for row in connection.execute("SELECT id FROM companies").fetchall()}
-    label_of = {
-        company_id: labels.company_label(connection, company_id, today).label
-        for company_id in sorted({job["company_id"] for job in jobs} & watched)
-    }
+    known = labels.labels_for(connection, sorted({job["company_id"] for job in jobs} & watched), today)
+    distances = skill_distances(profile)
     scored = []
     for job in jobs:
-        label = label_of.get(job.get("company_id"))
-        scored.append(ScoredJob(job, score_job(job, profile, labels.label_points(label), today), label))
+        company = known.get(job.get("company_id"))
+        label = company.label if company else None
+        score = score_job(job, profile, labels.label_points(label), today, distances)
+        scored.append(ScoredJob(job, score, label))
     return sorted(scored, key=lambda s: (not s.skills_read, -s.score.total, s.job["job_id"]))
 
 

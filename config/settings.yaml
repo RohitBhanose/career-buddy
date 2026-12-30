@@ -19,6 +19,10 @@ http:
     api.adzuna.com: 2.5
     himalayas.app: 2.0          # no key, so stay well below their limit
 
+# What the browser helper does once an application is approved and every question is answered.
+apply:
+  press_send: false  # false: it fills in the form and you press send. true: it presses send on Greenhouse and Lever
+
 adzuna:
   daily_call_cap: 25
 
@@ -28,8 +32,9 @@ jobs:
   repost_window_days: 60
   suspicious_zero_after_more_than: 10
 
-# Optional AI help. The whole pipeline works with `none`.
+# Optional AI help for posts the rules leave as `unclear`. Everything else works without it.
+# To use it, put your own Anthropic API key in `.env` and choose anthropic_api. Your account pays for the calls.
 llm:
-  provider: none        # none | claude_cli | anthropic_api
-  model: claude-opus-5-6   # claude-haiku-5-5 costs far less, if its answers are good enough for you
-  daily_call_cap: 50
+  provider: none           # none | anthropic_api
+  model: claude-haiku-5-5
+  daily_call_cap: 10

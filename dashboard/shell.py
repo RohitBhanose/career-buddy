@@ -1,0 +1,70 @@
+"""The frame around every page: the side menu, with counts of what is waiting."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import streamlit as st
+
+from career_buddy import config
+from career_buddy.coach import match
+from dashboard import data, ui
+
+ICON = Path(__file__).with_name("assets") / "icon.png"
+ICONS = {
+    "today": ":material/today:",
+    "jobs": ":material/work:",
+    "apply": ":material/draft:",
+    "applications": ":material/checklist:",
+    "my-resume": ":material/badge:",
+    "coach": ":material/school:",
+    "companies": ":material/apartment:",
+    "layoffs-and-hiring": ":material/swap_vert:",
+    "radar": ":material/trending_up:",
+    "data-health": ":material/monitor_heart:",
+}
+GROUPS = (
+    ("", ("today", "jobs", "apply", "applications")),
+    ("You", ("my-resume", "coach")),
+    ("Market", ("companies", "layoffs-and-hiring", "radar")),
+)
+
+
+def counts(key: data.Stamp) -> dict[str, str]:
+    """Menu address -> a label for what is waiting there. Both are about me, so not in public mode."""
+    if key.public:
+        return {}
+    now = len(match.group_openings(data.ranked(key)))
+    due = len(data.tracked_applications(key)[1])
+    found = {"jobs": ui.badge(str(now), "yellow") if now else "", "applications": ""}
+    if due:
+        found["applications"] = ui.badge(f"{due} due", "orange")
+    return found
+
+
+def entry(address: str, waiting: dict[str, str], here: str) -> None:
+    """One line of the menu. The open page has its own key, so that the stylesheet can mark it."""
+    path, title, _, private = next(page for page in ui.PAGES if page[2] == address)
+    if private and config.is_public_mode():
+        return
+    with st.container(key=f"{'navhere' if title == here else 'nav'}_{address}"):
+        label = f"{title} {waiting.get(address, '')}".strip()
+        st.page_link(path, label=label, icon=ICONS[address], width="stretch")
+
+
+def side_menu(key: data.Stamp, here: str) -> None:
+    """`here` is the title of the open page."""
+    waiting = counts(key)
+    with st.sidebar, st.container(key="menu"):
+        with st.container(key="brand", horizontal=True, vertical_alignment="center"):
+            st.image(str(ICON), width=30)
+            st.markdown("**Career Buddy**", width="content")
+        for number, (name, addresses) in enumerate(GROUPS):
+            with st.container(key=f"menu_group_{number}"):
+                if name:
+                    st.caption(name)
+                for address in addresses:
+                    entry(address, waiting, here)
+        with st.container(key="menu_foot"):
+            entry("data-health", waiting, here)
+            st.caption(f"Jobs collected {data.overview(key)['collected']}")

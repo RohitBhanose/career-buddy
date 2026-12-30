@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-from datetime import datetime
-
 import httpx
 import yaml
 
+from career_buddy import clock
 from career_buddy.collect import collect_boards
 from career_buddy.http import PoliteClient
 
-NOW = datetime(2026, 12, 27, 3, 0)
+NOW = clock.utcnow().replace(hour=3, minute=0)  # past snapshot files are frozen, so start today
 
 
 def watchlist(home, *ids: str) -> None:

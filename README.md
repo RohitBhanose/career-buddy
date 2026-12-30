@@ -1,109 +1,100 @@
 # Career Buddy
 
-A personal career tool for a computer science student in India. It runs once a day and does four jobs:
+A free tool that helps students find jobs and internships they can really apply for. It runs on your own computer.
 
-1. **Job finder.** Collects internships and fresher roles, decides which ones I can really apply for, and says why.
-2. **Company tracker.** Follows openings, layoffs, hiring news and headcount for a watchlist of about 100 tech companies.
-3. **Radar.** Shows which roles and skills are rising, steady or fading, with sample sizes and a public check of its own
-   past calls.
-4. **Coach.** Compares my skills with real postings, then picks one skill to work on and three jobs to apply to each week.
+1. **Job finder.** Collects internships and fresher roles, decides which ones fit your year, city and skills, and says why.
+2. **Resume.** Reads your resume (PDF, Word or text) and your public GitHub, and fits the resume to a job without inventing anything.
+3. **Company tracker.** Follows openings, layoffs, hiring news and headcount for about 100 tech companies.
+4. **Radar.** Shows which roles and skills are rising or fading, and tests its own past calls in the open.
+5. **Coach.** Picks one skill to learn and up to three jobs to apply to each week.
 
-It uses official APIs, open datasets and public feeds only, works without any AI calls, and prints "Not enough data yet"
-instead of guessing.
-
-> **This public copy has the code only.** Some sources may not be republished (the student list, Himalayas, Adzuna), so the
-> collected data, the reports, the labelled job postings, my profile, some working notes and the daily GitHub workflow are left
-> out. The documents still mention them. If you store your own data in a copy of this project, keep that copy private.
+> **Early version.** It covers **Computer Science and IT** jobs for students **in India**, and its rules were written for a
+> **second-year undergraduate**. In another year, some internships are sorted wrongly: ones for final-year students are shown as "later",
+> for example. Every year of study, Pharmacy and a guided setup come next: see the [roadmap](docs/ROADMAP.md).
 
 ## Set up
 
-Needs [uv](https://docs.astral.sh/uv/) and git. uv installs the right Python by itself. The commands are the same on Windows, macOS
-and Linux.
+You need [uv](https://docs.astral.sh/uv/) and git. uv installs the right Python by itself.
 
 ```
+git clone https://github.com/RohitBhanose/career-buddy.git
+cd career-buddy
 uv sync
 cp config/profile.example.yaml config/profile.yaml
-uv run buddy db rebuild
+```
+
+Open `config/profile.yaml` and put in your own graduation year, cities, skills and preferred roles. They decide which jobs you see. Then:
+
+```
+uv run buddy daily
 uv run streamlit run dashboard/app.py
 ```
 
-The example profile is a made-up student. Put your own details in `config/profile.yaml`: graduation year, cities, skills and
-preferred roles decide everything else. The dashboard starts empty; `uv run buddy daily` collects the first data.
+The first command collects the jobs. Run it once a day. The second opens the app. On Windows, `uv run buddy app install` adds
+Career Buddy to the Start menu. Add your resume on the **My resume** page.
 
-With the example profile, every test passes except one, which checks headcount figures that are left out of this copy. Some
-tests depend on the profile, so expect more failures after you change it.
+## Your data stays with you
 
-**Keys are optional.** Copy `.env.example` to `.env` and fill in what you have. `.env` is ignored by git.
-Free Adzuna keys come from [developer.adzuna.com](https://developer.adzuna.com/).
+- Your resume, contact details, answers and applications are kept in the `private/` folder on your computer.
+- There is no account and no server of ours. The tool contacts the job boards and news sources listed below, and GitHub if you enter
+  a user name there.
+- Git ignores `private/`, your profile, collected jobs and reports. Keep it that way if you publish your own copy.
 
-## Commands
+## AI is optional, with your own key
 
-| Command | What it does |
-|---|---|
-| `uv run buddy daily` | The whole daily pipeline. Ends with a table of what worked and what failed |
-| `uv run buddy digest` | Writes `reports/daily/<date>.md`: jobs I can apply for, deadlines, company news |
-| `uv run buddy weekly` | Writes `reports/weekly/<week>.md`: trends, companies, one skill, three jobs |
-| `uv run buddy company TCS` | One company: label, evidence, openings, headcount, news |
-| `uv run buddy radar` | Rising, steady and fading roles and skills |
-| `uv run buddy gaps` | Skills that suitable jobs ask for and I do not have |
-| `uv run buddy apply add <job_id>` | Track an application; `apply update` and `apply list` too. It never contacts anyone |
-| `uv run buddy doctor` | Warns about stale sources, falling row counts and changed formats |
-| `uv run buddy collect`, `classify`, `db rebuild` | Single steps of the pipeline |
-| `uv run pytest` | Offline tests; the network is blocked |
-| `uv run python scripts/verify.py` | The final checks, one line each |
+Everything above works without AI. If you want Claude to read unclear job posts and suggest clearer resume wording:
 
-## How it works
+1. Run `uv sync --extra ai`.
+2. Copy `.env.example` to `.env` and put your own Anthropic API key in it.
+3. In `config/settings.yaml`, set `llm.provider` to `anthropic_api`.
 
-```
-sources ──> Parquet files in data/ ──> DuckDB cache ──> rules ──> reports, dashboard
-            (the truth, in git)        (rebuilt)
-```
+Your Anthropic account pays for the calls, at most 10 a day unless you change the limit. Claude gets the text of an unclear post. When
+you press the wording button it also gets your resume's summary and bullet points, but not your contact details.
 
-- **Storage.** Each posting version and each day's list of open jobs is written once and never changed. When a job opened, closed
-  or came back is worked out from those lists.
-- **Rules, not a black box.** Every eligibility decision keeps the sentence from the posting that caused it.
-- **Automation.** `.github/workflows/daily.yml` runs the pipeline at 01:17 UTC (06:47 in India) and commits `data/` and `reports/`.
+**Known limit:** the question about unclear posts is still written for a second-year computer science student in India who graduates
+in 2029. Until that is fixed, leave AI off if that is not you.
 
-More detail: [docs/METHODS.md](docs/METHODS.md) (formulas, thresholds, weaknesses), [docs/EXPLAIN.md](docs/EXPLAIN.md) (a guided tour with
-interview questions), [docs/SOURCES.md](docs/SOURCES.md) (every source, its terms and its failures),
-[docs/DECISIONS.md](docs/DECISIONS.md).
+## Applying
 
-## Dashboard
+The app fits your resume to a job and shows every change. After you approve, it opens the form in a browser window and can fill it in.
+**You check it and press send.** It never solves robot checks, signs in or creates accounts. On LinkedIn, Naukri, Internshala, Indeed
+and Glassdoor you apply by hand.
 
-Eight pages: Today, Jobs, Companies, Layoffs and hiring, Radar, Coach, Applications, Data health. Setting `PUBLIC_MODE=1` hides private
-sources, the profile, applications and full job descriptions:
+A setting, `apply.press_send`, lets the helper press send on Greenhouse and Lever forms. It is off, and has not been proven on real
+applications.
 
-```
-# Windows PowerShell
-$env:PUBLIC_MODE = "1"; uv run streamlit run dashboard/app.py
-
-# macOS and Linux
-PUBLIC_MODE=1 uv run streamlit run dashboard/app.py
-```
-
-`PUBLIC_MODE` protects what the dashboard shows. It does not make the files in `data/` safe to publish.
-
-## Data sources and credits
+## Where the jobs and news come from
 
 | Source | Used for | Terms |
 |---|---|---|
-| Greenhouse, Lever, Ashby, SmartRecruiters and Workable public job-board APIs | Openings of watchlist companies | Public posting APIs; links go to the original post |
-| [Himalayas](https://himalayas.app) remote jobs API | Remote roles open to India | Credit and link back; private use |
-| [speedyapply/2027-AI-College-Jobs](https://github.com/speedyapply/2027-AI-College-Jobs) | International internships and new-grad roles | No licence file found, so private use only and never republished |
-| [Adzuna](https://www.adzuna.in) (optional key) | More jobs in India | Private use only, labelled |
-| [GDELT](https://www.gdeltproject.org/) and public RSS feeds of news sites and company newsrooms | Layoffs, hiring, funding | Headline and link only |
+| Greenhouse, Lever, Ashby, SmartRecruiters and Workable public job-board APIs | Openings of about 80 companies | Public posting APIs; links go to the original post |
+| [Himalayas](https://himalayas.app) remote jobs API | Remote roles open to India | Credit and link back; do not pass the data on |
+| [speedyapply/2027-AI-College-Jobs](https://github.com/speedyapply/2027-AI-College-Jobs) | International internships and new-grad roles | No licence file; do not pass the data on |
+| [Adzuna](https://www.adzuna.in) (optional, needs a free key) | More jobs in India | Private use only |
+| [GDELT](https://www.gdeltproject.org/) and public RSS feeds | Layoffs, hiring, funding | Headline and link only |
 | [CanaryWhistle/us-warn-layoffs](https://huggingface.co/datasets/CanaryWhistle/us-warn-layoffs) | US layoff notices | CC BY 4.0 |
-| [Hacker News "Who is hiring?"](https://news.ycombinator.com/submitted?id=whoishiring) through the [Algolia API](https://hn.algolia.com/api) | Role and skill history | Monthly counts only |
+| [Hacker News](https://news.ycombinator.com/submitted?id=whoishiring) through the [Algolia API](https://hn.algolia.com/api) | Role and skill history | Monthly counts only |
 | [Indeed Hiring Lab](https://github.com/hiring-lab) | Job posting trends abroad | CC BY 4.0 |
 | Company fact sheets and named news reports | Headcount of five Indian IT companies | Each number links to its page |
 
-LinkedIn, Naukri, Internshala, Indeed and Glassdoor are not scraped, directly or through anyone else.
+LinkedIn, Naukri, Internshala, Indeed and Glassdoor are not scraped.
 
 ## Limits
 
 - It sees only companies with a public job-board API, plus the lists above. Most Indian campus hiring happens elsewhere.
-- Eligibility is decided by rules that read English wording. Open the post before applying.
-- Company labels need about a month of daily runs before the first one appears.
-- The radar describes the present. Its backtest did worse than assuming nothing changes, and it says so.
-- Job-alert email import is experimental: it was written without a real sample.
-- The GitHub workflow has been run locally command by command, but is **not yet proven on GitHub**.
+- Rules decide who can apply, and they can be wrong. Open the post before you apply. Your year (apart from the graduation year)
+  and field of study are not checked yet.
+- Company trends need about a month of daily runs.
+- The radar describes the present. Its tests did not beat simple guesses about the future, and it says so.
+
+More: [how it works](docs/METHODS.md), [a guided tour of the code](docs/EXPLAIN.md), [every source](docs/SOURCES.md),
+[decisions](docs/DECISIONS.md). These started as one student's notes, so they say "I" and mention files that are not in this copy.
+
+## Help out
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). You do not need to code: checking whether jobs were sorted correctly helps a lot.
+
+## Licence
+
+[GNU AGPL, version 3 or later](LICENSE). You may use, change and share Career Buddy. If you pass on a changed version, or let people use
+one over a network, you must offer them its source code under the same licence.

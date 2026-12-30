@@ -81,7 +81,7 @@ def progress(tracked: list[dict]) -> None:
 def overview(tracked: list[dict], due: list[dict]) -> None:
     if not tracked:
         ui.empty(
-            "Nothing tracked yet. Press **Track this job** under Details on any posting, or fill in the form.",
+            "Nothing tracked yet. Press **Track this job** on any job, or fill in the form.",
             "applications",
         )
         st.page_link("views/jobs.py", label="Find a job to track", icon=":material/list:")
@@ -118,7 +118,7 @@ def render() -> None:
         return
     ui.header(
         "Applications",
-        "A record of what you did, and what needs a follow-up. It never applies or messages anyone.",
+        "What you sent, and what needs a follow-up. Applications sent from the Apply page appear here by themselves.",
     )
     # Filled after the forms, so that a change made just now already shows.
     current, forms = st.columns([1.7, 1], gap="large")

@@ -15,6 +15,8 @@ INSTRUCTIONS = (
     "one year of experience, a senior title, or work outside India. unclear: the text does not say. "
     "Quote the sentence that decided it."
 )
+# `seniority` values a student can hold. In the first full run nearly every other post was a "no".
+STUDENT_LEVELS = ("intern", "entry")
 SCHEMA: dict[str, Any] = {
     "type": "object",
     "properties": {
@@ -42,8 +44,17 @@ def apply_answer(
     }
 
 
+def worth_asking(label: dict[str, Any]) -> bool:
+    """Each question uses some of my Claude plan, so ask only about unclear tech posts at student level."""
+    return (
+        label["eligibility"] == "unclear"
+        and label["role"] != "not_tech"
+        and bool(label["internship"] or label["seniority"] in STUDENT_LEVELS)
+    )
+
+
 def resolve_unclear(store: Store | None = None, llm: LLM | None = None) -> int:
-    """Re-label unclear jobs in a workable location, up to the daily cap. Returns how many changed."""
+    """Re-label the jobs that are `worth_asking` about, up to the daily cap. Returns how many changed."""
     llm = llm or LLM()
     if not llm.enabled:
         return 0
@@ -53,7 +64,9 @@ def resolve_unclear(store: Store | None = None, llm: LLM | None = None) -> int:
         labels = store.read("job_labels", partition)
         for index, label in enumerate(labels):
             posting = postings.get((label["job_id"], label["content_hash"]))
-            if label["eligibility"] != "unclear" or not posting or not posting["description"]:
+            if not worth_asking(label):
+                continue
+            if not posting or not posting["description"]:
                 continue
             text = f"{posting['title']}\n{posting['location']}\n{posting['description']}"
             updated = apply_answer(label, llm.ask(INSTRUCTIONS, text, SCHEMA), text, llm.model)

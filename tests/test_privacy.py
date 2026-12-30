@@ -6,6 +6,7 @@ import json
 
 import pytest
 import yaml
+from made_up_me import ONE_PIXEL
 from test_dashboard import (  # noqa: F401
     PAGE,
     fresh_caches,
@@ -18,6 +19,9 @@ from test_dashboard import (  # noqa: F401
 )
 
 from career_buddy import clock, config
+from career_buddy.apply import forms
+from career_buddy.me import vault
+from career_buddy.me.pdf import Printed
 from dashboard import check, data
 
 # Each marker must show up somewhere in the private view and nowhere in the public one.
@@ -46,9 +50,16 @@ MARKERS = {
     "remote company": "Zzremoteco",
     "remote url": "https://zzremoteurl.example.com/1",
     "unlisted source company": "Zzunlistedco",
+    "resume name": "Zzresumeperson Testname",
+    "resume line": "Zzresumeline built a parser in Python",
+    "email address": "zzmyemail@example.com",
+    "phone": "+91 98765 00000",
+    "kept answer": "Zzkeptanswer, I am a student",
+    "repository": "zzrepository",
 }
 # Kept only in snapshot rows, posting ids and parts of the profile that no page draws.
 ID_MARKERS = ("zzremoteslug", "zzunlistedslug", "zzprofilecity", "zzprofiledegree", "zzprofilegraduation")
+PRINTED = Printed(b"%PDF-1.4", ONE_PIXEL, 1, 0)  # no browser is needed to look for leaks
 FULL_POSTS = ("g0", "a1")  # one public and one private posting whose text the test opens
 
 
@@ -67,9 +78,27 @@ def private_job(source: str, feed: str, job_id: str, key: str, **over) -> dict:
     )
 
 
+def plant_my_files() -> None:
+    """A resume, contact details, an answer and a repository, as the My resume page leaves them."""
+    vault.write_text(
+        data.RESUME,
+        f"# {MARKERS['resume name']}\n{MARKERS['email address']} | {MARKERS['phone']}\n\n"
+        f"## Projects\n### Parser | Python | 2026\n- {MARKERS['resume line']}\n",
+    )
+    forms.save_details({"email": MARKERS["email address"], "phone": MARKERS["phone"]})
+    forms.remember(forms.Question("k", "Notice period?", "text", True), MARKERS["kept answer"])
+    repository = {"name": MARKERS["repository"], "proof": {"python": "90% of the code"}, "mentioned": []}
+    repository |= {"url": "https://github.com/zz/zz", "description": "", "pushed_at": "2026-01-01T00:00:00Z"}
+    read_at = clock.utcnow().isoformat()
+    code = {"user": "zzgithubuser", "read_at": read_at, "own": 1, "forks": 0, "unread": []}
+    vault.write_json(data.GITHUB, code | {"repos": [repository]})
+
+
 @pytest.fixture
-def planted(store):
+def planted(store, monkeypatch):
     shrink_watchlist()
+    plant_my_files()
+    monkeypatch.setattr(data.pdf, "print_first_that_fits", lambda versions: PRINTED)
     jobs, labels = made_up_jobs()
     jobs[0]["description"] = f"{MARKERS['public description']} " * 80
     labels[0]["reasons"] = [f'open: "{MARKERS["eligibility reason"]}"']
@@ -156,8 +185,7 @@ def everything_private_shows() -> str:
     with check.public_mode(False):
         app = check.open_page(PAGE["Jobs"])
         for job_id in FULL_POSTS:
-            app.toggle(key=f"post_{job_id}").set_value(True)
-        pieces.append(check.rendered_text(app.run()))
+            pieces.append(check.rendered_text(check.open_job(app, job_id)))
     return "\n".join(pieces)
 
 
@@ -186,7 +214,7 @@ def test_public_mode_hides_private_rows_from_counts_filters_and_search(planted):
         assert "Stripe" in options
         assert not [option for option in options if option.startswith("Zz")]
         # 15 public postings; the three private ones are not even counted.
-        assert any("15 open postings stored" in element.value for element in app.caption)
+        assert "15 tech roles in 15 open postings" in check.rendered_text(app)
         app.text_input[0].set_value(MARKERS["public description"]).run()
         assert any("0 postings match" in element.value for element in app.markdown)
         assert not app.toggle
@@ -203,7 +231,16 @@ def test_public_mode_explains_what_is_hidden(planted):
 def test_the_scanner_finds_the_real_private_values(planted):
     found = check.private_strings()
     assert any(ID_MARKERS[0] in text for text in found)
-    for name in ("adzuna title", "student company", "email url", "application note", "profile name"):
+    for name in (
+        "adzuna title",
+        "student company",
+        "email url",
+        "application note",
+        "profile name",
+        "email address",
+        "resume line",
+        "kept answer",
+    ):
         assert check.normalise(MARKERS[name]) in found
     assert check.leaks() == {}
 

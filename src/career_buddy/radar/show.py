@@ -9,6 +9,7 @@ import duckdb
 from rich.table import Table
 
 from career_buddy import config
+from career_buddy.radar import forecast
 from career_buddy.radar import trends as radar
 from career_buddy.sources import hackernews
 
@@ -71,6 +72,27 @@ def _verdict() -> str:
     )
 
 
+def _forecast() -> list[Table | str]:
+    """The trained model's own test, and its forecasts only if it passed."""
+    result = forecast.load(config.data_dir())
+    lines: list[Table | str] = [f"Growth forecast. {line}" for line in forecast.summary(result)]
+    items = forecast.shown(result)
+    if items:
+        table = Table(title="Chance of growing over the next months")
+        for heading in ("Source", "Name", "Chance", "Usual chance", "Known by"):
+            table.add_column(heading)
+        for source, item in items:
+            table.add_row(
+                source,
+                item["entity"],
+                f"{item['probability']:.0%}",
+                f"{item['usual']:.0%}",
+                item["outcome_by"],
+            )
+        lines.append(table)
+    return lines
+
+
 def _openness(connection: duckdb.DuckDBPyConnection) -> Table | str:
     rows = radar.fresher_openness(connection)
     if not rows:
@@ -105,6 +127,7 @@ def radar_tables(connection: duckdb.DuckDBPyConnection, today: date, limit: int)
         _hackernews(connection, today, "role", limit),
         _hackernews(connection, today, "skill", limit),
         _verdict(),
+        *_forecast(),
         f"Watchlist job boards: {boards.message}" if boards.status != "ok"
         else _trend_table("Watchlist job boards: roles", "28 days before", boards.message, boards.trends, limit),
         _openness(connection),

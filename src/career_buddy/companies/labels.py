@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass, field, fields
 from datetime import date, timedelta
 from enum import StrEnum
@@ -121,23 +122,59 @@ def label_points(label: Label | str | None) -> int:
     return LABEL_POINTS.get(label, LABEL_POINTS[Label.NOT_ENOUGH])
 
 
-def company_label(connection: duckdb.DuckDBPyConnection, company_id: str, today: date) -> CompanyLabel:
-    """Gather openings, events and headcount for one company and apply `decide`."""
-    company = connection.execute("SELECT name, coverage FROM companies WHERE id = ?", [company_id]).fetchone()
-    if company is None:
-        raise KeyError(f"unknown company {company_id}")
-    name, coverage = company
+@dataclass(frozen=True)
+class _Facts:
+    """What the slow queries return, for every company at once. Asking them per company took seconds."""
 
-    history = _openings_history(connection, company_id, today)
+    companies: dict[str, tuple[str, str]]  # name and coverage
+    openings: dict[str, dict[date, tuple[int, int]]]
+    events: dict[str, list[Evidence]]
+    headcounts: dict[str, Headcount]
+    classified: set[str]  # boards with at least one posting sorted into a role
+
+
+def _facts(connection: duckdb.DuckDBPyConnection, today: date) -> _Facts:
+    companies = connection.execute("SELECT id, name, coverage FROM companies").fetchall()
+    return _Facts(
+        companies={company_id: (name, coverage) for company_id, name, coverage in companies},
+        openings=_openings_history(connection, today),
+        events=_recent_events(connection, today),
+        headcounts=_headcounts(connection),
+        classified=_classified(connection),
+    )
+
+
+def company_label(connection: duckdb.DuckDBPyConnection, company_id: str, today: date) -> CompanyLabel:
+    """The label of one company. Raises KeyError when it is not on the watchlist."""
+    return _label(connection, company_id, today, _facts(connection, today))
+
+
+def labels_for(
+    connection: duckdb.DuckDBPyConnection, company_ids: Iterable[str], today: date
+) -> dict[str, CompanyLabel]:
+    """Company id -> its label, reading the shared facts only once."""
+    facts = _facts(connection, today)
+    return {company_id: _label(connection, company_id, today, facts) for company_id in company_ids}
+
+
+def _label(
+    connection: duckdb.DuckDBPyConnection, company_id: str, today: date, facts: _Facts
+) -> CompanyLabel:
+    """Gather openings, events and headcount for one company and apply `decide`."""
+    if company_id not in facts.companies:
+        raise KeyError(f"unknown company {company_id}")
+    name, coverage = facts.companies[company_id]
+
+    history = facts.openings.get(company_id, {})
     days = (today - min(history)).days + 1 if history else 0
     before_end = today - timedelta(days=COMPARE_GAP_DAYS)
     now = _window_median(history, today)
     before = _window_median(history, before_end)
-    evidence = _recent_events(connection, company_id, today)
+    evidence = facts.events.get(company_id, [])
     cuts = [e for e in evidence if e.type == "layoff" and e.confidence in ("confirmed", "reported")]
     label = decide(now, before, bool(cuts), coverage, days)
 
-    unclassified = coverage == "board" and _not_classified(connection, company_id, history)
+    unclassified = coverage == "board" and _not_classified(company_id, history, facts.classified)
     if unclassified:
         now = before = None
         label = decide(None, None, bool(cuts), coverage, days)
@@ -157,7 +194,7 @@ def company_label(connection: duckdb.DuckDBPyConnection, company_id: str, today:
         openings_now=now,
         openings_before=before,
         evidence=evidence,
-        headcount=_latest_headcount(connection, company_id),
+        headcount=facts.headcounts.get(company_id),
         roles_opening=_roles_opening(connection, company_id, today) if shifting else [],
         teams_cut=_teams_cut(connection, company_id, today) if shifting else [],
     )
@@ -166,18 +203,20 @@ def company_label(connection: duckdb.DuckDBPyConnection, company_id: str, today:
 def all_labels(connection: duckdb.DuckDBPyConnection, today: date) -> list[CompanyLabel]:
     """A label, or a clear reason for not having one, for every active watchlist company."""
     ids = connection.execute("SELECT id FROM companies WHERE active ORDER BY lower(name), id").fetchall()
-    return [company_label(connection, company_id, today) for (company_id,) in ids]
+    return list(labels_for(connection, [company_id for (company_id,) in ids], today).values())
 
 
 def _openings_history(
-    connection: duckdb.DuckDBPyConnection, company_id: str, today: date
-) -> dict[date, tuple[int, int]]:
-    """(all open roles, open tech roles) for each successful fetch up to today."""
+    connection: duckdb.DuckDBPyConnection, today: date
+) -> dict[str, dict[date, tuple[int, int]]]:
+    """Company id -> (all open roles, open tech roles) for each successful fetch up to today."""
     rows = connection.execute(
-        "SELECT date, open_total, open_tech FROM daily_openings WHERE company_id = ? AND date <= ?",
-        [company_id, today],
+        "SELECT company_id, date, open_total, open_tech FROM daily_openings WHERE date <= ?", [today]
     ).fetchall()
-    return {day: (total, tech) for day, total, tech in rows}
+    found: dict[str, dict[date, tuple[int, int]]] = {}
+    for company_id, day, total, tech in rows:
+        found.setdefault(company_id, {})[day] = (total, tech)
+    return found
 
 
 def _window_median(history: dict[date, tuple[int, int]], end: date) -> float | None:
@@ -187,32 +226,34 @@ def _window_median(history: dict[date, tuple[int, int]], end: date) -> float | N
     return float(median(values)) if len(values) >= MIN_FETCHES else None
 
 
-def _not_classified(
-    connection: duckdb.DuckDBPyConnection, company_id: str, history: dict[date, tuple[int, int]]
-) -> bool:
+def _classified(connection: duckdb.DuckDBPyConnection) -> set[str]:
+    rows = connection.execute("SELECT DISTINCT j.feed_id FROM job_labels l JOIN jobs j USING (job_id)")
+    return {feed_id for (feed_id,) in rows.fetchall()}
+
+
+def _not_classified(company_id: str, history: dict[date, tuple[int, int]], classified: set[str]) -> bool:
     """True when the board lists jobs but none has a role yet, so "0 tech roles" would be false."""
-    if not any(total for total, _ in history.values()):
-        return False
-    labelled = connection.execute(
-        "SELECT count(*) FROM job_labels l JOIN jobs j USING (job_id) WHERE j.feed_id = ?", [company_id]
-    ).fetchone()[0]
-    return labelled == 0
+    return any(total for total, _ in history.values()) and company_id not in classified
 
 
-def _recent_events(connection: duckdb.DuckDBPyConnection, company_id: str, today: date) -> list[Evidence]:
+def _recent_events(connection: duckdb.DuckDBPyConnection, today: date) -> dict[str, list[Evidence]]:
+    """Company id -> its events of the last 90 days, newest first."""
     rows = connection.execute(
-        "SELECT type, date, confidence, headline, source_url FROM company_events "
-        "WHERE company_id = ? AND date BETWEEN ? AND ? ORDER BY date DESC, event_id",
-        [company_id, today - timedelta(days=CUTS_WITHIN_DAYS), today],
+        "SELECT company_id, type, date, confidence, headline, source_url FROM company_events "
+        "WHERE company_id IS NOT NULL AND date BETWEEN ? AND ? ORDER BY date DESC, event_id",
+        [today - timedelta(days=CUTS_WITHIN_DAYS), today],
     ).fetchall()
-    return [Evidence(*row) for row in rows]
+    found: dict[str, list[Evidence]] = {}
+    for company_id, *event in rows:
+        found.setdefault(company_id, []).append(Evidence(*event))
+    return found
 
 
-def _latest_headcount(connection: duckdb.DuckDBPyConnection, company_id: str) -> Headcount | None:
-    for row in headcount.latest(connection):
-        if row["company_id"] == company_id:
-            return Headcount(**{item.name: row[item.name] for item in fields(Headcount)})
-    return None
+def _headcounts(connection: duckdb.DuckDBPyConnection) -> dict[str, Headcount]:
+    return {
+        row["company_id"]: Headcount(**{item.name: row[item.name] for item in fields(Headcount)})
+        for row in headcount.latest(connection)
+    }
 
 
 def _roles_opening(

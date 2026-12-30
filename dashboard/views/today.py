@@ -54,14 +54,35 @@ def best_matches(key: data.Stamp, groups: list, facts: dict) -> None:
             )
             st.page_link("views/jobs.py", label="Read them on the Jobs page", icon=":material/list:")
         return
-    ui.skill_key()
-    with st.container(key="list_matches"):
-        for group in groups[:TOP]:
-            best = group[0]
-            others = len(group) - 1
-            note = f"The same title is also open in {others} other places" if others else ""
-            ui.job_row(key, best.job, best, best.label, "today", note)
+    top_match(key, groups[0][0])
+    if len(groups) > 1:
+        ui.skill_key()
+        with st.container(key="list_matches"):
+            for group in groups[1:TOP]:
+                best = group[0]
+                others = len(group) - 1
+                note = f"The same title is also open in {others} other places" if others else ""
+                ui.job_row(key, best.job, best, "today", note)
     st.page_link("views/jobs.py", label="See every job and filter them", icon=":material/list:")
+
+
+def top_match(key: data.Stamp, best: match.ScoredJob) -> None:
+    """The one posting to look at first, with what to do about it right there."""
+    job = best.job
+    with st.container(key="feature"):
+        with st.container(key="feature_score"):
+            st.markdown(f"**{best.score.total:.0f}**  \nof 100")
+            st.progress(min(best.score.total / 100, 1.0))
+        with st.container(key="feature_body"):
+            st.header(ui.esc(job["title"], 120), anchor=False)
+            st.markdown(ui.md(ui.place_line(job)))
+            st.markdown(ui.state(job, key.today).replace("  \n", " "))
+            st.markdown(ui.skill_line(best, data.skill_distances(key)))
+            with st.container(horizontal=True, vertical_alignment="center"):
+                if st.button("Read about this job", type="primary", icon=":material/arrow_forward:"):
+                    ui.open_job(job["job_id"])
+                if st.button("Fit my resume to it", icon=":material/draft:"):
+                    ui.open_application(job["job_id"])
 
 
 def newest(key: data.Stamp, facts: dict) -> None:
@@ -72,7 +93,7 @@ def newest(key: data.Stamp, facts: dict) -> None:
         return
     with st.container(key="list_newest"):
         for job in found:
-            ui.job_row(key, job, None, None, "today")
+            ui.job_row(key, job, None, "today")
     st.page_link("views/jobs.py", label="See every job and filter them", icon=":material/list:")
 
 
@@ -87,6 +108,17 @@ def this_week(key: data.Stamp) -> None:
             f"{plan.gap.postings} of {plan.gap.total} postings open to you ask for it."
         )
         st.page_link("views/coach.py", label="See the plan", icon=":material/school:")
+
+
+def make_it_mine() -> None:
+    """Until a resume is read, the matches rest on three skills typed into a file."""
+    if data.me().resume:
+        return
+    with ui.side("Make this yours", "make_it_mine"):
+        st.markdown(
+            "These matches use only the skills in your profile file. Add your resume and GitHub to improve them."
+        )
+        st.page_link("views/me.py", label="Add my resume", icon=":material/upload_file:")
 
 
 def deadlines(key: data.Stamp) -> None:
@@ -173,6 +205,7 @@ def render() -> None:
         digest(key)
     with side:
         if not key.public:
+            make_it_mine()
             follow_ups(key)
             this_week(key)
         deadlines(key)

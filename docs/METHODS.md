@@ -162,6 +162,29 @@ Both readers were AI agents and saw headlines only. Numbers, countries and misse
 **The rule is worse than the baseline, so the radar describes the present and does not predict.** Most changes over a year partly
 reverse in the next three months. The full record is `data/evaluations/backtest.json`.
 
+### The trained growth model
+
+- **Question:** will a role's or skill's share of Hacker News postings be at least 20% higher (months M+2 to M+4 against M-2 to M)?
+  For Indeed: will the software or data postings index of a country be at least 5% higher in three months?
+- **Model:** a strongly regularised logistic regression on recent changes, size and the state of the whole market
+  (`radar/forecast.py`). At each past month it is trained only on examples whose outcome was already known.
+- **Baselines:** nothing grows; the usual rate; the gap to a smoothed level; pure counting noise around an unchanging share
+  (*steady*); and the last two together (*bounce back*). The model must beat all of them, and a 90% interval for the gain over the
+  best one must lie above zero.
+
+| Result with data to November 2026 | Hacker News | Indeed |
+|---|---|---|
+| Past forecasts checked | 1,190 over 17 months | 530 over 53 months |
+| Brier score of the model | 0.147 | 0.109 |
+| Best baseline | 0.148, bounce back | 0.077, nothing grows |
+| 90% interval of the gain | -0.0005 to 0.0019 | -0.068 to -0.003 |
+
+**Neither passes, so no forecast is shown.** Most apparent growth on Hacker News is a small count bouncing back from a chance dip.
+
+**How the test itself was checked:** on made-up data without a predictable trend it passed 2 of 24 times (0 of 8 with constant
+shares, 2 of 16 with random drift). With real momentum built in it passed 3 of 6 times, so it can miss a weak trend. The noise
+baselines were added after the first results were seen. They only make passing harder.
+
 ## 8. Skill gap
 
 `score = share of suitable postings asking for the skill × distance × boost`
@@ -174,7 +197,24 @@ reverse in the next three months. The full record is `data/evaluations/backtest.
 - The weekly skill is the biggest gap that has a study plan in `config/learning.yaml` whose documentation link answered when it was
   checked. The three weekly jobs are the best scores not yet applied to, at most two from one company.
 
-## 9. Known weaknesses
+## 9. My skills and the fitted resume
+
+**Where a skill is looked for.** Jobs, projects and skill lists on the resume; and for up to 20 of my own public repositories
+(no forks): languages, imports, dependency files and files such as `Dockerfile`. A repository's description counts as a mention.
+
+**Level.** *Have* = at least two places, one of which is a job, a project or code. *Learning* = anything less. A skill found nowhere keeps
+the level my profile gave it. My own choice overrules all of this.
+
+**Where I stand.** For each preferred role, the eight skills its open postings ask for most, counted once per company and title, from at least
+5 postings I can apply to now or later. Fewer than that: "Not enough data yet".
+
+**Fitting the resume.** Projects, bullets and skills that match the post move up. A project from GitHub is added only when its code shows a
+skill the post asks for, at most two. When the text does not fit one page, the least relevant lines go first. Nothing is reworded unless I ask.
+
+**Weak points.** The reader follows headings and layout, so an unusual resume needs correcting on the *Resume text* tab. Using a library is not
+the same as knowing it well: the level says that there is evidence, not how good I am.
+
+## 10. Known weaknesses
 
 **Eligibility**
 - The labels were made by AI readers following a written guide, not by me. That is why `MORNING.md` lists twenty to check by hand.

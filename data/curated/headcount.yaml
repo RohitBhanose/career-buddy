@@ -1,0 +1,414 @@
+# Quarterly headcount of the five large Indian IT companies, read from the pages listed.
+# One entry per company, quarter and source. null means the source did not state the value.
+# Quarters are calendar quarter ends: 2025-12-31 is Q3 FY26, 2026-09-30 is Q2 FY27.
+# `quote` is shortened text from the source; table rows are written as label then value.
+- company_id: tcs
+  period_end: 2025-12-31
+  headcount: 582163
+  net_change: null
+  freshers_hired: null
+  source_url: "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2025-26/q3/Presentations/Q3%202025-26%20Fact%20Sheet.pdf"
+  source_type: "fact_sheet"
+  quote: "Closing headcount: 582,163"
+  checked_at: 2026-12-26T21:54:06Z
+  note: null
+- company_id: tcs
+  period_end: 2025-12-31
+  headcount: 582163
+  net_change: -11151
+  freshers_hired: null
+  source_url: "https://www.peoplematters.in/news/business/tcs-headcount-falls-by-11151-in-q3-fy26-extending-workforce-decline-47995"
+  source_type: "news"
+  quote: "TCS's total headcount stood at 582,163, down 11,151 employees from 593,314"
+  checked_at: 2026-12-26T21:54:07Z
+  note: "11,151 matches 582,163 minus 593,314 (30 September 2025). No quarterly fresher number is given."
+- company_id: tcs
+  period_end: 2026-03-31
+  headcount: 584519
+  net_change: null
+  freshers_hired: null
+  source_url: "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2025-26/q4/Presentations/Q4%202025-26%20Fact%20Sheet.pdf"
+  source_type: "fact_sheet"
+  quote: "Closing headcount: 584,519"
+  checked_at: 2026-12-26T21:54:07Z
+  note: null
+- company_id: tcs
+  period_end: 2026-03-31
+  headcount: 584519
+  net_change: 2356
+  freshers_hired: null
+  source_url: "https://www.angelone.in/news/stocks/tcs-adds-2-356-employees-in-q4fy26-amid-restructuring"
+  source_type: "news"
+  quote: "The company added 2,356 employees on a net basis during Q4FY26"
+  checked_at: 2026-12-26T21:54:07Z
+  note: null
+- company_id: tcs
+  period_end: 2026-06-30
+  headcount: 593798
+  net_change: null
+  freshers_hired: null
+  source_url: "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2026-27/q1/Presentations/Q1%202026-27%20Fact%20Sheet.pdf"
+  source_type: "fact_sheet"
+  quote: "Closing headcount: 593,798"
+  checked_at: 2026-12-26T21:54:07Z
+  note: null
+- company_id: tcs
+  period_end: 2026-06-30
+  headcount: 593798
+  net_change: null
+  freshers_hired: 14000
+  source_url: "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2026-27/q1/Management%20Commentary/Transcript%20of%20the%20Q1%202026-27%20Earnings%20Conference%20Call%20held%20on%20Jul%209,%202026.pdf"
+  source_type: "filing"
+  quote: "Last quarter, we onboarded 14,000 campus graduates"
+  checked_at: 2026-12-26T21:54:07Z
+  note: "Earnings call transcript of 9 July 2026; 'last quarter' is April to June 2026."
+- company_id: tcs
+  period_end: 2026-06-30
+  headcount: null
+  net_change: 9279
+  freshers_hired: null
+  source_url: "https://www.businesstoday.in/latest/trends/photo/indias-top-5-it-firms-now-employ-15-49-lakh-people-who-hired-and-who-cut-over-the-past-year-573987-2026-12-17"
+  source_type: "news"
+  quote: "It then added 9,279 people in April-June and 4,258 in July-September"
+  checked_at: 2026-12-26T21:54:07Z
+  note: null
+- company_id: tcs
+  period_end: 2026-09-30
+  headcount: 598056
+  net_change: null
+  freshers_hired: null
+  source_url: "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2026-27/q2/Presentations/Q2%202026-27%20Fact%20Sheet.pdf"
+  source_type: "fact_sheet"
+  quote: "Closing headcount: 598,056"
+  checked_at: 2026-12-26T21:54:08Z
+  note: null
+- company_id: tcs
+  period_end: 2026-09-30
+  headcount: 598056
+  net_change: null
+  freshers_hired: 10000
+  source_url: "https://www.tcs.com/content/dam/tcs/investor-relations/financial-statements/2026-27/q2/Management%20Commentary/Transcript%20of%20the%20Q2%202026-27%20Earnings%20Conference%20Call%20held%20on%20Oct%208,%202026.pdf"
+  source_type: "filing"
+  quote: "We onboarded 10,000 graduates from the University"
+  checked_at: 2026-12-26T21:54:08Z
+  note: "Earnings call transcript of 8 October 2026."
+- company_id: tcs
+  period_end: 2026-09-30
+  headcount: null
+  net_change: 4258
+  freshers_hired: null
+  source_url: "https://www.freepressjournal.in/business/indian-it-giants-add-14000-employees-in-q2"
+  source_type: "news"
+  quote: "Infosys added 4,480 employees, while TCS reported an increase of 4,258."
+  checked_at: 2026-12-26T21:54:08Z
+  note: null
+- company_id: infosys
+  period_end: 2025-12-31
+  headcount: 337034
+  net_change: null
+  freshers_hired: null
+  source_url: "https://www.infosys.com/investors/reports-filings/quarterly-results/2025-2026/q3/documents/fact-sheet.pdf"
+  source_type: "fact_sheet"
+  quote: "Total employees 337,034"
+  checked_at: 2026-12-26T21:54:08Z
+  note: null
+- company_id: infosys
+  period_end: 2025-12-31
+  headcount: 337034
+  net_change: 5043
+  freshers_hired: null
+  source_url: "https://www.angelone.in/news/stocks/infosys-share-price-in-focus-adds-5-043-employees-in-q3fy26-headcount-rises-to-337-034"
+  source_type: "news"
+  quote: "Infosys reported a net addition of 5,043 employees during the October-December quarter"
+  checked_at: 2026-12-26T21:54:08Z
+  note: "The article also says around 18,000 freshers were hired 'during the quarter'. People Matters (https://www.peoplematters.in/news/business/infosys-hiring-holds-steady-as-workforce-crosses-337000-48043) gives 18,000 as hired 'so far' in the year, so it is not stored as a quarterly figure."
+- company_id: infosys
+  period_end: 2026-03-31
+  headcount: 328594
+  net_change: null
+  freshers_hired: null
+  source_url: "https://www.infosys.com/investors/reports-filings/quarterly-results/2025-2026/q4/documents/fact-sheet.pdf"
+  source_type: "fact_sheet"
+  quote: "Total employees 328,594"
+  checked_at: 2026-12-26T21:54:08Z
+  note: null
+- company_id: infosys
+  period_end: 2026-03-31
+  headcount: 328594
+  net_change: -8440
+  freshers_hired: null
+  source_url: "https://www.outlookbusiness.com/corporate/infosys-plans-to-hire-20000-freshers-in-fy27-even-as-quarterly-headcount-dips"
+  source_type: "news"
+  quote: "headcount fell by 8,440 in the March quarter to 3,28,594"
+  checked_at: 2026-12-26T21:54:08Z
+  note: "Only a full-year fresher count (more than 20,000 in FY26) is given, so none is stored for the quarter."
+- company_id: infosys
+  period_end: 2026-06-30
+  headcount: 328062
+  net_change: null
+  freshers_hired: null
+  source_url: "https://www.infosys.com/investors/reports-filings/quarterly-results/2026-2027/q1/documents/fact-sheet.pdf"
+  source_type: "fact_sheet"
+  quote: "Total employees 328,062"
+  checked_at: 2026-12-26T21:54:09Z
+  note: null
+- company_id: infosys
+  period_end: 2026-06-30
+  headcount: null
+  net_change: null
+  freshers_hired: 4000
+  source_url: "https://www.infosys.com/investors/reports-filings/quarterly-results/2026-2027/q1/documents/transcripts/earningscall.pdf"
+  source_type: "filing"
+  quote: "In the first quarter, we have recruited over 4,000 already."
+  checked_at: 2026-12-26T21:54:09Z
+  note: "Freshers are approximate: the company said 'over 4,000'."
+- company_id: infosys
+  period_end: 2026-06-30
+  headcount: 328062
+  net_change: -532
+  freshers_hired: null
+  source_url: "https://www.outlookbusiness.com/news/infosys-headcount-falls-by-532-employees-in-jun-quarter"
+  source_type: "news"
+  quote: "employee count drop sequentially by 532 in the first quarter"
+  checked_at: 2026-12-26T21:54:09Z
+  note: null
+- company_id: infosys
+  period_end: 2026-09-30
+  headcount: 332542
+  net_change: null
+  freshers_hired: null
+  source_url: "https://www.infosys.com/investors/reports-filings/quarterly-results/2026-2027/q2/documents/fact-sheet.pdf"
+  source_type: "fact_sheet"
+  quote: "Total employees 332,542"
+  checked_at: 2026-12-26T21:54:10Z
+  note: null
+- company_id: infosys
+  period_end: 2026-09-30
+  headcount: null
+  net_change: null
+  freshers_hired: 8000
+  source_url: "https://www.infosys.com/investors/reports-filings/quarterly-results/2026-2027/q2/documents/transcripts/earningscall.pdf"
+  source_type: "filing"
+  quote: "continued focus on recruitment at college, 8,000 in the quarter"
+  checked_at: 2026-12-26T21:54:10Z
+  note: "The same call says net headcount rose 'by about 4,400' (the fact sheets give 4,480) and 'about 13,000 freshers in H1', more than the 'over 4,000' plus 8,000 reported for the two quarters."
+- company_id: infosys
+  period_end: 2026-09-30
+  headcount: null
+  net_change: 4480
+  freshers_hired: 8000
+  source_url: "https://www.freepressjournal.in/business/indian-it-giants-add-14000-employees-in-q2"
+  source_type: "news"
+  quote: "Infosys added 4,480 employees, while TCS reported an increase of 4,258."
+  checked_at: 2026-12-26T21:54:08Z
+  note: null
+- company_id: hcltech
+  period_end: 2025-12-31
+  headcount: 226379
+  net_change: -261
+  freshers_hired: 2852
+  source_url: "https://www.hcltech.com/sites/default/files/document/open/quarter-results/2026-01/HCLTech_Q3_FY26_Investor_Release.pdf"
+  source_type: "press_release"
+  quote: "Total People Count at 226,379; Net addition: (261)"
+  checked_at: 2026-12-26T21:54:10Z
+  note: null
+- company_id: hcltech
+  period_end: 2026-03-31
+  headcount: 227181
+  net_change: 802
+  freshers_hired: 1712
+  source_url: "https://www.hcltech.com/sites/default/files/document/open/quarter-results/2026-04/hcltech-q4-fy26-investor-release.pdf"
+  source_type: "press_release"
+  quote: "Total People Count at 227,181; Net addition: 802"
+  checked_at: 2026-12-26T21:54:11Z
+  note: null
+- company_id: hcltech
+  period_end: 2026-06-30
+  headcount: 223889
+  net_change: -3292
+  freshers_hired: 1056
+  source_url: "https://www.hcltech.com/sites/default/files/document/open/quarter-results/2026-07/InvestorRelease.pdf"
+  source_type: "press_release"
+  quote: "Total People Count 223,151 226,640 226,379 227,181 223,889"
+  checked_at: 2026-12-26T21:54:11Z
+  note: null
+- company_id: hcltech
+  period_end: 2026-09-30
+  headcount: 230339
+  net_change: 6450
+  freshers_hired: 6136
+  source_url: "https://www.hcltech.com/sites/default/files/document/open/quarter-results/2026-10/hcltech-Q2-fy27-Investor-release.pdf"
+  source_type: "press_release"
+  quote: "Total People Count 226,640 226,379 227,181 223,889 230,339"
+  checked_at: 2026-12-26T21:54:11Z
+  note: null
+- company_id: hcltech
+  period_end: 2026-09-30
+  headcount: null
+  net_change: 6450
+  freshers_hired: 6136
+  source_url: "https://www.freepressjournal.in/business/indian-it-giants-add-14000-employees-in-q2"
+  source_type: "news"
+  quote: "HCLTech recruited 6,136 freshers"
+  checked_at: 2026-12-26T21:54:08Z
+  note: null
+- company_id: wipro
+  period_end: 2025-12-31
+  headcount: 242021
+  net_change: null
+  freshers_hired: null
+  source_url: "https://www.wipro.com/content/dam/nexus/en/investor/quarterly-results/2025-2026/q3fy26/datasheet-q3fy26.pdf"
+  source_type: "fact_sheet"
+  quote: "Closing Employee Count 242,021"
+  checked_at: 2026-12-26T21:54:11Z
+  note: null
+- company_id: wipro
+  period_end: 2025-12-31
+  headcount: 242021
+  net_change: 6529
+  freshers_hired: 400
+  source_url: "https://www.outlookbusiness.com/corporate/wipro-cuts-fy26-fresher-intake-target-to-75008000-ramps-up-ai-focused-hiring"
+  source_type: "news"
+  quote: "we had only about 400-odd freshers join"
+  checked_at: 2026-12-26T21:54:13Z
+  note: "Freshers are approximate: 'about 400-odd'. The company's earnings call says the rise comes from the DTS acquisition and rebadging in a large deal (https://www.wipro.com/content/dam/nexus/en/investor/quarterly-results/2025-2026/q3fy26/q3fy26-earnings-transcript.pdf)."
+- company_id: wipro
+  period_end: 2026-03-31
+  headcount: 242156
+  net_change: null
+  freshers_hired: null
+  source_url: "https://www.wipro.com/content/dam/nexus/en/investor/quarterly-results/2025-2026/q4fy26/datasheet-q4fy26.pdf"
+  source_type: "fact_sheet"
+  quote: "Closing Employee Count 242,156"
+  checked_at: 2026-12-26T21:54:13Z
+  note: null
+- company_id: wipro
+  period_end: 2026-03-31
+  headcount: 242156
+  net_change: 135
+  freshers_hired: 3000
+  source_url: "https://www.deccanherald.com/business/companies/ai-impact-wipros-campus-hiring-gradually-comes-down-in-4-years-3970729"
+  source_type: "news"
+  quote: "in the fourth quarter alone, it recruited over 3,000 freshers"
+  checked_at: 2026-12-26T21:54:15Z
+  note: "Freshers are approximate ('over 3,000') and sit uneasily with the year's total of 7,500: after December the year-to-date figure was already reported as above 5,000."
+- company_id: wipro
+  period_end: 2026-06-30
+  headcount: 243044
+  net_change: null
+  freshers_hired: null
+  source_url: "https://www.wipro.com/content/dam/nexus/en/investor/quarterly-results/2026-2027/q1fy27/datasheet-q1fy27.pdf"
+  source_type: "fact_sheet"
+  quote: "Closing Employee Count 243,044"
+  checked_at: 2026-12-26T21:54:15Z
+  note: null
+- company_id: wipro
+  period_end: 2026-06-30
+  headcount: 243044
+  net_change: 888
+  freshers_hired: 0
+  source_url: "https://www.dqindia.com/news/wipros-q1-fy-27-strengthens-deal-momentum-as-recovery-remains-a-work-in-progress-12172061"
+  source_type: "news"
+  quote: "Management said Wipro did not onboard any freshers during Q1."
+  checked_at: 2026-12-26T21:54:17Z
+  note: "Includes people who joined from Mindsprint; on the 16 July 2026 call (https://www.wipro.com/content/dam/nexus/en/investor/quarterly-results/2026-2027/q1fy27/q1fy27-earnings-transcript.pdf) the company said headcount fell by 2,500 without them."
+- company_id: wipro
+  period_end: 2026-09-30
+  headcount: 236328
+  net_change: null
+  freshers_hired: null
+  source_url: "https://www.wipro.com/content/dam/nexus/en/investor/quarterly-results/2026-2027/q2fy27/datasheet-q2fy27.pdf"
+  source_type: "fact_sheet"
+  quote: "Closing Employee Count 236,328"
+  checked_at: 2026-12-26T21:54:17Z
+  note: null
+- company_id: wipro
+  period_end: 2026-09-30
+  headcount: null
+  net_change: -6716
+  freshers_hired: null
+  source_url: "https://www.freepressjournal.in/business/indian-it-giants-add-14000-employees-in-q2"
+  source_type: "news"
+  quote: "reporting a decline of 6,716 employees"
+  checked_at: 2026-12-26T21:54:08Z
+  note: "Deccan Herald (https://www.deccanherald.com/business/wipro-headcount-falls-by-6716-in-q2-biggest-decline-in-recent-quarters-4184455) says about 1,000 freshers were onboarded 'so far'; the period is unclear, so no quarterly figure is stored."
+- company_id: techmahindra
+  period_end: 2025-12-31
+  headcount: 149616
+  net_change: null
+  freshers_hired: null
+  source_url: "https://insights.techmahindra.com/investors/tml-q3-fy-26-press-release.pdf"
+  source_type: "press_release"
+  quote: "Total headcount at 149,616; down 872 YoY"
+  checked_at: 2026-12-26T21:54:18Z
+  note: null
+- company_id: techmahindra
+  period_end: 2025-12-31
+  headcount: 149616
+  net_change: -3098
+  freshers_hired: null
+  source_url: "https://www.peoplematters.in/news/business/tech-mahindras-headcount-falls-by-3098-in-q3-as-it-peers-cut-jobs-48073"
+  source_type: "news"
+  quote: "Tech Mahindra reported a net decline of 3,098 employees in the December quarter"
+  checked_at: 2026-12-26T21:54:18Z
+  note: null
+- company_id: techmahindra
+  period_end: 2026-03-31
+  headcount: 147623
+  net_change: null
+  freshers_hired: null
+  source_url: "https://insights.techmahindra.com/investors/tml-q4-fy-26-press-release.pdf"
+  source_type: "press_release"
+  quote: "Total headcount at 147,623; down 1,108 YoY"
+  checked_at: 2026-12-26T21:54:18Z
+  note: null
+- company_id: techmahindra
+  period_end: 2026-03-31
+  headcount: 147623
+  net_change: -1993
+  freshers_hired: null
+  source_url: "https://www.angelone.in/news/stocks/tech-mahindra-share-price-in-focus-headcount-falls-by-1-993-in-q4fy26-attrition-rate-eases"
+  source_type: "news"
+  quote: "Tech Mahindra reported a 1,993 drop in Q4 headcount"
+  checked_at: 2026-12-26T21:54:18Z
+  note: null
+- company_id: techmahindra
+  period_end: 2026-06-30
+  headcount: 146760
+  net_change: -863
+  freshers_hired: null
+  source_url: "https://insights.techmahindra.com/investors/tml-q1-fy-27-press-release.pdf"
+  source_type: "press_release"
+  quote: "Total headcount at 146,760; down 863 QoQ"
+  checked_at: 2026-12-26T21:54:18Z
+  note: null
+- company_id: techmahindra
+  period_end: 2026-06-30
+  headcount: null
+  net_change: -4200
+  freshers_hired: null
+  source_url: "https://www.businesstoday.in/latest/trends/photo/indias-top-5-it-firms-now-employ-15-49-lakh-people-who-hired-and-who-cut-over-the-past-year-573987-2026-12-17"
+  source_type: "news"
+  quote: "Tech Mahindra's headcount fell by about 4,200 in April-June, by our calculation"
+  checked_at: 2026-12-26T21:54:07Z
+  note: "Conflicts with the company release (down 863). Business Today's figure is approximate and its own calculation; it looks wrong."
+- company_id: techmahindra
+  period_end: 2026-09-30
+  headcount: 152206
+  net_change: null
+  freshers_hired: null
+  source_url: "https://insights.techmahindra.com/investors/tml-q2-fy-27-press-release.pdf"
+  source_type: "press_release"
+  quote: "Total headcount at 152,206"
+  checked_at: 2026-12-26T21:54:19Z
+  note: null
+- company_id: techmahindra
+  period_end: 2026-09-30
+  headcount: null
+  net_change: 5446
+  freshers_hired: null
+  source_url: "https://www.freepressjournal.in/business/indian-it-giants-add-14000-employees-in-q2"
+  source_type: "news"
+  quote: "HCLTech recorded the highest quarterly headcount increase of 6,450 employees, followed by Tech Mahindra with 5,446."
+  checked_at: 2026-12-26T21:54:08Z
+  note: "The article says Tech Mahindra did not disclose fresher numbers."

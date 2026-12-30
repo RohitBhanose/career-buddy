@@ -12,7 +12,8 @@ from career_buddy.reports import weekly
 from career_buddy.storage import rebuild as rb
 
 SECTIONS = [
-    "## Rising and fading", "## Does the radar predict anything?", "## Company changes",
+    "## Rising and fading", "## Does the radar predict anything?",
+    "## Can a trained model predict growth?", "## Company changes",
     "## Layoffs and hiring", "## Headcount at the large Indian IT companies", "## Skill gaps",
     "## This week's skill", "## Three jobs to apply to", "## Predictions that came due", "## Data limits",
 ]  # fmt: skip

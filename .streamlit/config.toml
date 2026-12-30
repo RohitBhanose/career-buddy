@@ -1,4 +1,4 @@
-# Chalkboard green with one highlighter yellow. The rest of the look is in dashboard/style.css.
+# A white sheet on a chalkboard-green desk, with one highlighter yellow. The rest is in dashboard/style.css.
 # Fonts are the ones already on the computer, so no page load asks another site for anything.
 
 [server]
@@ -13,48 +13,63 @@ gatherUsageStats = false
 
 [theme]
 font = "'Segoe UI Variable Text', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif"
-# A DIN face, as on road signs and timetables: Bahnschrift on Windows, DIN Alternate on a Mac.
-headingFont = "Bahnschrift, 'DIN Alternate', 'Segoe UI Variable Display', system-ui, sans-serif"
-baseRadius = "0.3rem"
-baseFontSize = 15
-headingFontSizes = ["2.4rem", "1.5rem", "1.25rem"]
-headingFontWeights = [600, 600, 600]
+headingFont = "'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif"
+baseRadius = "0.4rem"
+baseFontSize = 14
+headingFontSizes = ["1.7rem", "1.35rem", "1.07rem"]
+headingFontWeights = [650, 650, 650]
 showWidgetBorder = true
 
 [theme.light]
-primaryColor = "#0e5f4b"
-backgroundColor = "#f6f9f7"
-secondaryBackgroundColor = "#ffffff"
-textColor = "#15241e"
-linkColor = "#0e5f4b"
-borderColor = "#d5dfd9"
-dataframeHeaderBackgroundColor = "#ecf2ee"
-greenBackgroundColor = "#dcefe7"
-greenTextColor = "#0b5a46"
+primaryColor = "#0b6b52"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f7f5"
+textColor = "#17211c"
+linkColor = "#0b6b52"
+borderColor = "#dfe6e2"
+dataframeHeaderBackgroundColor = "#f4f7f5"
+greenBackgroundColor = "#dff1e9"
+greenTextColor = "#0a5a45"
 orangeBackgroundColor = "#fbe6da"
 orangeTextColor = "#8f3509"
 yellowBackgroundColor = "#ffe066"
 yellowTextColor = "#2b2400"
-grayBackgroundColor = "#e7ede9"
-grayTextColor = "#51625b"
-blueBackgroundColor = "#e7ede9"
-blueTextColor = "#15241e"
+grayBackgroundColor = "#ebf0ed"
+grayTextColor = "#55645d"
+blueBackgroundColor = "#ebf0ed"
+blueTextColor = "#17211c"
+
+[theme.light.sidebar]
+primaryColor = "#ffe066"
+backgroundColor = "#12382d"
+secondaryBackgroundColor = "#1b4a3c"
+textColor = "#e4efe9"
+linkColor = "#e4efe9"
+borderColor = "#2a5a4a"
 
 [theme.dark]
 primaryColor = "#2c8a70"
-backgroundColor = "#12211c"
-secondaryBackgroundColor = "#182a24"
-textColor = "#ebf2ed"
+backgroundColor = "#18201c"
+secondaryBackgroundColor = "#202a25"
+textColor = "#e8eeea"
 linkColor = "#7fd6ba"
-borderColor = "#2f463d"
-dataframeHeaderBackgroundColor = "#1e332b"
+borderColor = "#2e3a34"
+dataframeHeaderBackgroundColor = "#202a25"
 greenBackgroundColor = "#1f4539"
 greenTextColor = "#9fe3cc"
 orangeBackgroundColor = "#4a2a18"
 orangeTextColor = "#f7b691"
 yellowBackgroundColor = "#f4d35e"
 yellowTextColor = "#2b2400"
-grayBackgroundColor = "#263a32"
-grayTextColor = "#a3b8ae"
-blueBackgroundColor = "#263a32"
-blueTextColor = "#ebf2ed"
+grayBackgroundColor = "#2a3530"
+grayTextColor = "#a3b2aa"
+blueBackgroundColor = "#2a3530"
+blueTextColor = "#e8eeea"
+
+[theme.dark.sidebar]
+primaryColor = "#f4d35e"
+backgroundColor = "#0c1a15"
+secondaryBackgroundColor = "#16291f"
+textColor = "#d5e2db"
+linkColor = "#d5e2db"
+borderColor = "#1f342a"

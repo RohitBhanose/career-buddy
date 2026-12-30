@@ -161,7 +161,7 @@ def collect(store: Store | None = None, now: datetime | None = None) -> list[Ste
 
 
 def classify(store: Store | None = None) -> dict[str, int]:
-    """Label new postings, then let the optional AI look at unclear ones (off by default)."""
+    """Label new postings, then let the optional AI look at unclear ones, if it is switched on."""
     from career_buddy.classify.assist import resolve_unclear
     from career_buddy.classify.pipeline import classify_all
 
@@ -188,6 +188,14 @@ def update_predictions(store: Store | None = None) -> tuple[int, int]:
     return sum(item.outcome != "pending" for item in judged), new
 
 
+def update_forecast(store: Store | None = None) -> str:
+    """Retrain and test the growth model when a new month is complete. Returns the newest month used."""
+    from career_buddy.radar import forecast
+
+    result = forecast.run(store or Store(), clock.today_utc())
+    return f"tested with data to {result['data_through'][forecast.radar.HACKERNEWS] or 'no month yet'}"
+
+
 def write_digest(store: Store | None = None):
     from career_buddy.reports.daily import write_daily
 
@@ -210,6 +218,7 @@ def daily(store: Store | None = None) -> list[StepResult]:
         ("Classify jobs", lambda: classify(store)),
         ("Rebuild database", rebuild),
         ("Predictions", lambda: update_predictions(store)),
+        ("Growth forecast", lambda: update_forecast(store)),
         ("Rebuild with predictions", rebuild),
         ("Daily digest", lambda: write_digest(store)),
         ("Rebuild after digest", rebuild),

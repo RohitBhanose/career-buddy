@@ -1,0 +1,37 @@
+# A made-up student for the tests, so that a change to my own config/profile.yaml can never break one.
+name: Student
+degree: B.Tech Computer Science Engineering, AI and Data Science
+degree_level: bachelors
+current_year: 2
+graduation_year: 2029
+expected_graduation: mid 2029
+city: null            # India, no city set
+country: IN
+open_to_remote: true
+onsite_cities: [Bengaluru, Hyderabad, Pune, Chennai, Mumbai, Delhi NCR]
+work_authorisation: [IN]
+needs_visa_sponsorship_abroad: true
+skills_known: [python]
+skills_learning: [sql, machine learning]
+preferred_roles:      # most liked first
+  - data_engineer
+  - ml_engineer
+  - ai_llm_engineer
+  - data_analyst
+  - data_scientist
+  - backend
+study_hours_per_week: 8
+internship_months: [5, 6, 7]
+must_watch_companies: []
+defaults_to_confirm:
+  - name
+  - expected_graduation
+  - city
+  - onsite_cities
+  - work_authorisation
+  - skills_known
+  - skills_learning
+  - preferred_roles
+  - study_hours_per_week
+  - internship_months
+  - must_watch_companies

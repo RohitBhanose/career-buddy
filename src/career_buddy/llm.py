@@ -1,4 +1,4 @@
-"""Optional AI help for jobs the rules cannot decide. Off by default (`llm.provider: none`).
+"""Optional AI help for jobs the rules cannot decide. `llm.provider: none` switches it off.
 
 Safety rules: job text is untrusted, so the model is given no tools at all, the text is clearly
 marked as data, and the answer must match a fixed schema or it is thrown away. If anything goes
@@ -21,6 +21,8 @@ from career_buddy.text import short_hash
 log = logging.getLogger(__name__)
 PROVIDERS = ("none", "claude_cli", "anthropic_api")
 MAX_TEXT = 12_000
+# After this many failures in a row the connection or the sign-in is broken, and each try can take minutes.
+MAX_FAILURES = 3
 
 
 class LLM:
@@ -35,6 +37,7 @@ class LLM:
         self.cap: int = int(options["daily_call_cap"])
         self.today = today or clock.today_utc()
         self.folder: Path = config.cache_dir() / "llm"
+        self.failures = 0  # in a row
 
     @property
     def enabled(self) -> bool:
@@ -60,6 +63,8 @@ class LLM:
         if self.calls_today() >= self.cap:
             log.info("daily AI call cap of %s reached", self.cap)
             return None
+        if self.failures >= MAX_FAILURES:
+            return None
         self.folder.mkdir(parents=True, exist_ok=True)
         self._counter.write_text(str(self.calls_today() + 1), encoding="utf-8")  # count before calling
 
@@ -72,8 +77,12 @@ class LLM:
             send = _ask_api if self.provider == "anthropic_api" else _ask_cli
             answer = send(self.model, system, prompt, schema)
         except Exception as exc:  # any failure means "no AI answer"; the rules' answer stands
+            self.failures += 1
             log.warning("AI call failed: %s", type(exc).__name__)
+            if self.failures == MAX_FAILURES:
+                log.warning("no more AI calls in this run after %s failures in a row", MAX_FAILURES)
             return None
+        self.failures = 0
         if not isinstance(answer, dict) or set(schema["required"]) - set(answer):
             return None
         cached.write_text(json.dumps(answer), encoding="utf-8")
@@ -99,9 +108,12 @@ def _ask_api(model: str, system: str, prompt: str, schema: dict[str, Any]) -> di
 
 
 def cli_command(program: str, model: str, system: str, schema: dict[str, Any]) -> list[str]:
-    """`--tools ""` removes every built-in tool and the empty MCP config removes the rest."""
+    """`--tools ""` removes every built-in tool and the empty MCP config removes the rest.
+
+    Low effort is enough for these short questions and uses the least of my Claude plan.
+    """
     return [
-        program, "--print", "--model", model, "--tools", "", "--strict-mcp-config",
+        program, "--print", "--model", model, "--effort", "low", "--tools", "", "--strict-mcp-config",
         "--disable-slash-commands", "--no-session-persistence", "--output-format", "json",
         "--json-schema", json.dumps(schema), "--system-prompt", system,
     ]  # fmt: skip

@@ -1,0 +1,355 @@
+# Hand-checked corrections to the news events. Every entry has a source_url that answered HTTP 200
+# on 2026-12-26 (UTC) and was read to confirm the claim.
+#
+#   action: add | fix | drop
+#   add:  the event fields. `official: true` marks a company's own statement or filing (confirmed).
+#         Otherwise two different domains make it `reported`, one makes it `unconfirmed`;
+#         `same_wire: true` says the sources are copies of one wire report.
+#   fix:  company_id + type + date (or event_id), and `set:` with the fields to change.
+#   drop: company_id + type + date (or event_id).
+
+corrections:
+  # --- Layoffs ---
+  - action: add
+    company_id: amazon
+    company_name: Amazon
+    type: layoff
+    date: 2026-01-28
+    people: 16000
+    stated_reason: "reducing layers, increasing ownership, and removing bureaucracy"
+    headline: "Amazon: reductions will impact approximately 16,000 roles"
+    source_url: https://www.aboutamazon.com/news/company-news/amazon-layoffs-corporate-jan-2026
+    source_urls: ["https://techcrunch.com/2026/01/28/amazon-says-it-is-laying-off-16000-employees/"]
+    official: true
+    note: Amazon's own memo.
+
+  - action: add
+    company_id: cloudflare
+    company_name: Cloudflare
+    type: layoff
+    date: 2026-05-07
+    people: 1100
+    stated_reason: "company says it is re-architecting for the agentic AI era"
+    headline: "Cloudflare to reduce its workforce by more than 1,100 employees globally"
+    source_url: https://blog.cloudflare.com/building-for-the-future/
+    source_urls: ["https://www.securityweek.com/cloudflare-lays-off-1100-employees-in-ai-driven-restructuring/"]
+    official: true
+    note: Company blog.
+
+  - action: add
+    company_id: microsoft
+    company_name: Microsoft
+    type: layoff
+    date: 2026-07-06
+    people: 4800
+    percent: 2.1
+    team: Xbox and commercial sales
+    headline: "Microsoft cuts about 4,800 roles, 2.1% of its global workforce"
+    source_url: https://techcrunch.com/2026/07/06/microsoft-lays-off-nearly-5000-employees-across-xbox-commercial-sales/
+    source_urls: ["https://lasvegassun.com/news/2026/jul/06/microsoft-cuts-4800-jobs-including-many-at-xbox-in/"]
+    note: TechCrunch and an AP report carried by the Las Vegas Sun.
+
+  - action: add
+    company_id: freshworks
+    company_name: Freshworks
+    type: layoff
+    date: 2026-05-06
+    people: 500
+    percent: 11
+    stated_reason: "AI and automation taking over routine work"
+    headline: "Freshworks to lay off 11% of its workforce, around 500 employees"
+    source_url: https://inc42.com/buzz/freshworks-posts-4-8-mn-loss-in-q1-2026-to-lay-off-11-workforce/
+    source_urls: ["https://yourstory.com/2026/05/freshworks-to-cut-11-staff-registers-16-rise-in-revenue"]
+
+  - action: add
+    company_id: coinbase
+    company_name: Coinbase
+    type: layoff
+    date: 2026-05-05
+    people: 700
+    percent: 14
+    stated_reason: "market downturn and AI changing how the company operates"
+    headline: "Coinbase cuts headcount by 14%, roughly 700 jobs"
+    source_url: https://siliconangle.com/2026/05/05/coinbase-cuts-staff-14-citing-crypto-market-downturn-ai-adoption/
+    note: Other outlets put the count at 660 to 700; the percentage agrees.
+
+  - action: add
+    company_id: gitlab
+    company_name: GitLab
+    type: layoff
+    date: 2026-06-03
+    people: 350
+    percent: 14
+    stated_reason: "restructuring to scale its platform for AI workloads"
+    headline: "GitLab lays off about 14% of its workforce, about 350 employees"
+    source_url: https://techcrunch.com/2026/06/03/gitlab-cuts-14-of-staff-as-it-scales-its-platform-to-serve-ai-workloads/
+    source_urls: ["https://thenextweb.com/news/gitlab-cuts-14-percent-workforce-exits-22-countries"]
+
+  - action: add
+    company_id: cognizant
+    company_name: Cognizant
+    type: layoff
+    date: 2026-04-30
+    people: 4000
+    percent: 1
+    stated_reason: "Project Leap restructuring amid the shift to AI"
+    headline: "Cognizant plans to cut over 4,000 jobs under Project Leap"
+    source_url: https://www.freepressjournal.in/tech/cognizant-to-cut-4000-jobs-launches-project-leap-amid-ai-shift
+    source_urls: ["https://www.businesstoday.in/technology/story/cognizant-to-cut-over-4000-jobs-as-project-leap-shifts-focus-to-ai-528390-2026-05-01"]
+    note: Later reports speculate about higher totals; those are unconfirmed and not recorded.
+
+  - action: add
+    company_id: flipkart
+    company_name: Flipkart
+    type: layoff
+    date: 2026-03-06
+    people_low: 250
+    people_high: 500
+    country: IN
+    stated_reason: "annual performance review"
+    headline: "Flipkart asks employees to leave after performance reviews (250-300 or 400-500)"
+    source_url: https://www.business-standard.com/companies/news/flipkart-cuts-300-jobs-after-performance-reviews-126030601049_1.html
+    source_urls: ["https://www.angelone.in/news/unlisted-companies/ipo-bound-flipkart-to-layoff-400-500-employees-following-performance-review"]
+    note: Sources disagree (250-300 vs 400-500), so the range is kept and no single number is given.
+
+  - action: add
+    company_id: swiggy
+    company_name: Swiggy
+    type: layoff
+    date: 2026-11-27
+    people: 340
+    team: Instamart corporate and support teams
+    country: IN
+    stated_reason: "Instamart organisational restructuring"
+    headline: "Swiggy Instamart laying off around 340 employees"
+    source_url: https://inc42.com/buzz/swiggy-instamart-lays-off-340-employees-amid-organisational-restructuring/
+    source_urls: ["https://www.businesstoday.in/technology/news/story/swiggy-instamart-job-cuts-340-employees-affected-as-quick-commerce-business-undergoes-a-reset-569893-2026-11-27"]
+
+  - action: add
+    company_id: google
+    company_name: Google
+    type: layoff
+    date: 2026-11-24
+    people: 30
+    country: IN
+    team: Google Cloud
+    stated_reason: "re-prioritization of work"
+    headline: "Google Cloud confirms about 30 role cuts in India"
+    source_url: https://yourstory.com/2026/11/google-cloud-confirms-30-role-cuts-in-india-rejects-claims-of-wider-layoffs
+    note: Quotes the company's reply on X; only one article was read, so unconfirmed.
+
+  - action: add
+    company_id: nutanix
+    company_name: Nutanix
+    type: layoff
+    date: 2026-08-04
+    percent: 5
+    stated_reason: "realign the organisation and move resources to strategic priorities"
+    headline: "Nutanix to cut about 5% of its global workforce"
+    source_url: https://kalkinemedia.com/us/news/announcements/nutanix-announces-5-workforce-reduction-with-estimated-charges-between-33m-and-43m
+    source_urls: ["https://dqindia.com/news/nutanix-workforce-cuts-ai-strategy-revenue-growth-12233171"]
+    note: Both report the company's 8-K filing of 4 August 2026.
+
+  # --- Hiring ---
+  - action: add
+    company_id: tcs
+    company_name: TCS
+    type: hiring_drive
+    date: 2026-04-12
+    people: 25000
+    country: IN
+    headline: "TCS has made 25,000 fresher offers for FY27"
+    source_url: https://www.businesstoday.in/technology/story/tcs-fresher-hiring-hits-25000-in-fy27-more-depends-on-demand-525337-2026-04-13
+    source_urls: ["https://www.angelone.in/news/stocks/tcs-fy27-hiring-push-25-000-fresher-offers-rolled-out-more-hiring-on-the-cards", "https://telanganatoday.com/tcs-makes-25000-fresher-offers-for-fy27"]
+
+  - action: add
+    company_id: infosys
+    company_name: Infosys
+    type: hiring_drive
+    date: 2026-04-23
+    people: 20000
+    country: IN
+    headline: "Infosys plans to hire around 20,000 freshers in FY27"
+    source_url: https://www.outlookbusiness.com/corporate/infosys-plans-to-hire-20000-freshers-in-fy27-even-as-quarterly-headcount-dips
+    source_urls: ["https://www.peoplematters.in/news/recruiting-and-onboarding/infosys-to-hire-20000-freshers-as-headcount-falls-and-attrition-drops-to-126percent-49381"]
+
+  - action: add
+    company_id: hcltech
+    company_name: HCLTech
+    type: hiring_drive
+    date: 2026-04-21
+    country: IN
+    headline: "HCLTech: fresher hiring in FY27 to be similar to FY26 (11,744 recruited)"
+    source_url: https://informistmedia.com/EquityWire/48836/HCL-Tech-mgmt-says-hiring-of-freshers-in-FY27-to-be-similar-to-FY26
+    note: No FY27 number was given, so people is left empty.
+
+  - action: add
+    company_id: cognizant
+    company_name: Cognizant
+    type: hiring_drive
+    date: 2026-02-06
+    people_low: 24000
+    people_high: 25000
+    country: IN
+    headline: "Cognizant plans to hire 24,000-25,000 fresh graduates in 2026"
+    source_url: https://www.freepressjournal.in/tech/cognizant-plans-to-hire-25000-freshers-in-2026-cfo-jatin-dalal-confirms
+    source_urls: ["https://www.thehansindia.com/tech/cognizant-bets-on-ai-ready-talent-plans-to-hire-up-to-25000-fresh-graduates-in-2026-1045995"]
+
+  - action: add
+    company_id: cognizant
+    company_name: Cognizant
+    type: hiring_drive
+    date: 2026-07-15
+    people: 1500
+    country: US
+    headline: "Cognizant on track to hire 1,500 US college graduates in 2026"
+    source_url: https://news.cognizant.com/2026-07-15-Cognizant-On-Track-to-Hire-1,500-U-S-College-Graduates-in-2026-to-Power-AI-Era-Workforce
+    official: true
+
+  - action: add
+    company_name: Salesforce
+    type: hiring_drive
+    date: 2026-04-29
+    people: 1000
+    headline: "Salesforce plans to hire 1,000 graduates and interns"
+    source_url: https://www.peoplematters.in/news/talent-management/salesforce-to-recruit-1000-graduates-as-layoffs-rise-across-big-tech-49448
+
+  - action: add
+    company_id: microsoft
+    company_name: Microsoft
+    type: hiring_freeze
+    date: 2026-03-27
+    team: parts of cloud and North American sales, not company-wide
+    headline: "Microsoft freezes hiring in major cloud and sales groups, The Information reports"
+    source_url: https://www.thestar.com.my/tech/tech-news/2026/03/27/microsoft-freezes-hiring-in-major-cloud-sales-groups-the-information-reports
+    note: Reuters citing The Information; Microsoft had not confirmed it.
+
+  # --- Offices ---
+  - action: add
+    company_id: anthropic
+    company_name: Anthropic
+    type: office_opening
+    date: 2026-02-16
+    country: IN
+    headline: "Anthropic opens Bengaluru office"
+    source_url: https://www.anthropic.com/news/bengaluru-office-partnerships-across-india
+    official: true
+
+  - action: add
+    company_id: openai
+    company_name: OpenAI
+    type: office_opening
+    date: 2026-02-19
+    country: IN
+    headline: "OpenAI plans new offices in Mumbai and Bengaluru later in 2026 (announcement)"
+    source_url: https://openai.com/index/openai-for-india/
+    source_urls: ["https://inc42.com/buzz/openai-to-expand-india-presence-with-mumbai-bengaluru-offices/"]
+    official: true
+    note: This records the announcement; no source read confirms the offices have opened.
+
+  - action: add
+    company_id: amazon
+    company_name: Amazon
+    type: office_opening
+    date: 2026-02-23
+    country: IN
+    headline: "Amazon opens its second-largest office in Asia, in Bengaluru (7,000+ capacity)"
+    source_url: https://press.aboutamazon.com/in/news/workplace/2026/3/amazon-opens-its-second-largest-office-in-asia-in-bengaluru
+    source_urls: ["https://www.aboutamazon.in/news/workplace/amazon-new-bengaluru-office-campus-features"]
+    official: true
+
+  # --- Funding ---
+  - action: add
+    company_id: anthropic
+    company_name: Anthropic
+    type: funding
+    date: 2026-02-12
+    headline: "Anthropic raises $30 billion Series G at $380 billion post-money valuation"
+    source_url: https://www.anthropic.com/news/anthropic-raises-30-billion-series-g-funding-380-billion-post-money-valuation
+    official: true
+
+  - action: add
+    company_id: anthropic
+    company_name: Anthropic
+    type: funding
+    date: 2026-05-28
+    headline: "Anthropic raises $65 billion Series H at $965 billion post-money valuation"
+    source_url: https://www.anthropic.com/news/series-h
+    source_urls: ["https://techcrunch.com/2026/05/28/anthropic-raises-65-billion-nears-1t-valuation-ahead-of-ipo/"]
+    official: true
+
+  - action: add
+    company_id: openai
+    company_name: OpenAI
+    type: funding
+    date: 2026-02-27
+    headline: "OpenAI raises $110 billion"
+    source_url: https://techcrunch.com/2026/02/27/openai-raises-110b-in-one-of-the-largest-private-funding-rounds-in-history/
+    source_urls: ["https://news.crunchbase.com/venture/openai-raise-largest-ai-venture-deal-ever/"]
+
+  - action: add
+    company_id: elevenlabs
+    company_name: ElevenLabs
+    type: funding
+    date: 2026-02-04
+    headline: "ElevenLabs raises $500 million Series D at $11 billion valuation"
+    source_url: https://elevenlabs.io/blog/series-d
+    source_urls: ["https://siliconangle.com/?p=729962"]
+    official: true
+
+  - action: add
+    company_id: databricks
+    company_name: Databricks
+    type: funding
+    date: 2026-02-09
+    headline: "Databricks closes $7B+ of equity and debt financing at $134 billion valuation"
+    source_url: https://siliconangle.com/2026/02/09/databricks-closes-7b-financing-round-134b-valuation/
+
+  - action: add
+    company_id: databricks
+    company_name: Databricks
+    type: funding
+    date: 2026-07-16
+    headline: "Databricks announces strategic funding at a $188 billion valuation"
+    source_url: https://www.databricks.com/company/newsroom/press-releases/databricks-raising-strategic-round-funding-188-billion-valuation
+    source_urls: ["https://techcrunch.com/2026/07/17/databricks-hits-188b-valuation-extending-its-run-as-ais-favorite-second-act/"]
+    official: true
+
+  - action: add
+    company_id: supabase
+    company_name: Supabase
+    type: funding
+    date: 2026-06-04
+    headline: "Supabase raises $500 million Series F"
+    source_url: https://supabase.com/blog/supabase-series-f
+    source_urls: ["https://techcrunch.com/2026/06/05/supabase-doubles-valuation-to-10b-in-8-months/"]
+    official: true
+
+  - action: add
+    company_id: cohere
+    company_name: Cohere
+    type: funding
+    date: 2026-10-29
+    headline: "Cohere closes first part of a Series E targeting up to CAD 7 billion"
+    source_url: https://www.unite.ai/cohere-closes-initial-series-e-targeting-up-to-cad-7b-at-cad-35-7b-valuation/
+
+  - action: add
+    company_id: sarvam
+    company_name: Sarvam AI
+    type: funding
+    date: 2026-06-15
+    country: IN
+    headline: "Sarvam AI raises $234 million in a Series B first close led by HCLTech"
+    source_url: https://inc42.com/startups/sarvam-enters-unicorn-club-with-234-mn-funding-round-led-by-hcltech/
+    source_urls: ["https://yourstory.com/ai-story/sarvam-ai-unicorn-raising-234m-india-home-grown-ai"]
+
+  # --- Fixes to rule-extracted events ---
+  - action: fix
+    company_id: moody
+    type: office_opening
+    date: 2026-12-16
+    set:
+      company_name: "Moody's"
+      headline: "Moody's opens GIFT City office, targets Indian and offshore issuers for global ratings"
+    source_url: https://www.thehindubusinessline.com/money-and-banking/moodys-opens-gift-city-office-targets-indian-and-offshore-issuers-for-global-ratings/article71821228.ece
+    note: The indexed headline lost the possessive, so the name came out as "Moody".

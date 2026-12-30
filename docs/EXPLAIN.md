@@ -277,7 +277,7 @@ that the failure is written to `runs`, the other sources continue, and the diges
 
 **12. Job text comes from the internet. What can go wrong?**
 It can contain HTML or scripts, so everything is escaped before display and only http(s) links are allowed. It can also
-contain instructions aimed at an AI. AI is off by default; if switched on, the model gets no tools and its answer is
+contain instructions aimed at an AI. Claude reads the internships and entry-level tech posts that the rules leave as `unclear`; it gets no tools and its answer is
 accepted only if it quotes a sentence that is really in the posting.
 
 **13. Why are sources never combined into one score?**

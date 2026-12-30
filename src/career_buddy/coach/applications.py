@@ -1,4 +1,4 @@
-"""The application tracker. It only records what I did; it never applies or messages anyone.
+"""The application tracker. It only keeps records: sending is done in `career_buddy.apply`, after I approve.
 
 Every change appends a row to `application_log`; the newest row of an application is its state.
 """
@@ -25,6 +25,11 @@ def _history(store: Store) -> dict[str, dict[str, Any]]:
     for row in sorted(store.read(_TABLE, _PARTITION), key=lambda r: r["updated_at"]):
         latest[row["app_id"]] = row
     return latest
+
+
+def latest(store: Store) -> list[dict[str, Any]]:
+    """Current state of every application, read from the files instead of the database."""
+    return list(_history(store).values())
 
 
 def _check_status(status: str) -> None:

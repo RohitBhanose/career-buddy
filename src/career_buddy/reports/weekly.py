@@ -16,6 +16,7 @@ import duckdb
 from career_buddy import config
 from career_buddy.coach import applications, gaps, match, recommend
 from career_buddy.companies import headcount, labels
+from career_buddy.radar import forecast
 from career_buddy.radar import trends as radar
 from career_buddy.reports import common
 from career_buddy.storage.store import Store
@@ -195,6 +196,19 @@ def _backtest_part(store: Store) -> list[str]:
         "",
     ]
     return lines
+
+
+def _forecast_part(store: Store) -> list[str]:
+    """The trained model's test, and its likeliest growers only where it passed."""
+    result = forecast.load(store.root)
+    lines = ["## Can a trained model predict growth?", ""]
+    lines += [f"- {md_escape(line)}" for line in forecast.summary(result)]
+    for source, item in forecast.shown(result)[:10]:
+        lines.append(
+            f"- {md_escape(item['entity'])}: {item['probability']:.0%} chance of growing, usually "
+            f"{item['usual']:.0%}, known by {item['outcome_by']} ({md_escape(source)})"
+        )
+    return [*lines, ""]
 
 
 # --- Companies -----------------------------------------------------------------------------------
@@ -554,7 +568,7 @@ def write_weekly(connection: duckdb.DuckDBPyConnection, store: Store, today: dat
     lines += _hackernews_part(connection, today) + _board_part(connection, today)
     lines += _openness_part(connection, profile) if not public else []
     lines += _series_part(connection)
-    lines += _backtest_part(store)
+    lines += _backtest_part(store) + _forecast_part(store)
     lines += _company_section(connection, today)
     lines += _event_section(connection, today)
     lines += _headcount_section(connection)

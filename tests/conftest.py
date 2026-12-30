@@ -31,15 +31,21 @@ def no_network(monkeypatch):
             return real_getaddrinfo(host, *args, **kwargs)
         raise NetworkBlocked(f"tests must not use the network (looked up {host})")
 
+    def no_claude(*_question):
+        raise NetworkBlocked("tests must not start the claude program")
+
     real_getaddrinfo = socket.getaddrinfo
     monkeypatch.setattr(socket.socket, "connect", guarded)
     monkeypatch.setattr(socket, "getaddrinfo", no_dns)
+    # A separate program is not stopped by the two lines above, and the real settings switch it on.
+    monkeypatch.setattr("career_buddy.llm._ask_cli", no_claude)
 
 
 @pytest.fixture
 def buddy_home(tmp_path, monkeypatch) -> Path:
-    """A throwaway project folder with the real config files and no data."""
+    """A throwaway project folder with the real config files, a made-up profile and no data."""
     shutil.copytree(REPO / "config", tmp_path / "config")
+    shutil.copy(REPO / "tests" / "fixtures" / "profile.yaml", tmp_path / "config" / "profile.yaml")
     (tmp_path / "data").mkdir()
     (tmp_path / "reports").mkdir()
     monkeypatch.setenv("BUDDY_HOME", str(tmp_path))

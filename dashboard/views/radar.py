@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from career_buddy.coach import match
+from career_buddy.radar import forecast
 from career_buddy.radar import trends as radar
 from career_buddy.reports import common
 from career_buddy.sources import hackernews, hiring_lab
@@ -45,6 +46,40 @@ def verdict() -> None:
         )
         with st.expander("How this was tested", type="compact"):
             st.markdown(ui.esc(result.get("method")))
+
+
+def growth_forecast() -> None:
+    """The trained model's test. Its forecasts appear only for a source where it passed."""
+    result = data.growth_forecast()
+    if not result:
+        ui.empty(f"{common.NOT_ENOUGH}: the growth model has not been trained yet.", "forecast")
+        return
+    with st.container(key="card_forecast"):
+        st.subheader("Can a trained model predict growth?")
+        for line in forecast.summary(result):
+            st.markdown(ui.esc(line))
+        items = forecast.shown(result)
+        if items:
+            st.dataframe(
+                pd.DataFrame(
+                    {
+                        "Name": [_forecast_name(item) for _, item in items],
+                        "Chance %": [round(100 * item["probability"]) for _, item in items],
+                        "Usual chance %": [round(100 * item["usual"]) for _, item in items],
+                        "Known by": [item["outcome_by"] for _, item in items],
+                        "Source": [source for source, _ in items],
+                    }
+                ),
+                hide_index=True,
+                width="stretch",
+            )
+        with st.expander("How the model was tested", type="compact"):
+            st.markdown(ui.esc(result["method"]))
+
+
+def _forecast_name(item: dict) -> str:
+    names = {"skill": match.skill_name, "role": match.role_name}
+    return names.get(item["entity_type"], str)(item["entity"])
 
 
 def trend_table(found: list[radar.Trend]) -> pd.DataFrame:
@@ -301,6 +336,7 @@ def render() -> None:
         "its own way.",
     )
     verdict()
+    growth_forecast()
     first, second, third = st.tabs(["Hacker News", "Company boards", "Indeed Hiring Lab"])
     with first:
         hackernews_panel(key)

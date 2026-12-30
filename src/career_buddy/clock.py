@@ -44,8 +44,9 @@ def to_utc_naive(value: datetime | str | int | float | None) -> datetime | None:
     return value.replace(microsecond=0)
 
 
-def to_local(value: datetime) -> datetime:
-    return value.replace(tzinfo=UTC).astimezone(display_tz())
+def to_local(value: datetime, zone: ZoneInfo | None = None) -> datetime:
+    """`zone` saves looking up the setting again when many times are converted."""
+    return value.replace(tzinfo=UTC).astimezone(zone or display_tz())
 
 
 def show(value: datetime | None) -> str:

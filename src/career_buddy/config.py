@@ -9,13 +9,16 @@ from typing import Any
 
 import yaml
 
+# The same safe rules either way. The C one reads the skill dictionary ten times faster, when it is there.
+_SAFE = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+_ROOT = Path(__file__).resolve().parents[2]  # worked out once: `home` is asked for thousands of times a page
 SECRET_NAMES = ("ADZUNA_APP_ID", "ADZUNA_APP_KEY", "ANTHROPIC_API_KEY")
 
 
 def home() -> Path:
     """Project root. `BUDDY_HOME` lets tests point at a temporary folder."""
     override = os.environ.get("BUDDY_HOME")
-    return Path(override) if override else Path(__file__).resolve().parents[2]
+    return Path(override) if override else _ROOT
 
 
 def data_dir() -> Path:
@@ -36,7 +39,7 @@ def db_path() -> Path:
 
 @cache
 def _read_yaml(path: str, mtime_ns: int) -> Any:
-    return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
+    return yaml.load(Path(path).read_text(encoding="utf-8"), Loader=_SAFE)  # noqa: S506 - a safe loader
 
 
 def load_yaml(name: str) -> Any:

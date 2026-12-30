@@ -166,9 +166,10 @@ def _run_problems(connection: duckdb.DuckDBPyConnection, today: date) -> tuple[l
     """(problem lines from today's latest run of each source, number of runs today)."""
     latest: dict[str, dict] = {}
     todays = 0
+    zone = clock.display_tz()  # read once, not for every run
     for run in rows(connection, "SELECT * FROM runs WHERE started_at >= ? ORDER BY started_at, run_id",
                     today - timedelta(days=1)):  # fmt: skip
-        if run["source"] not in CALL_COUNTERS and clock.to_local(run["started_at"]).date() == today:
+        if run["source"] not in CALL_COUNTERS and clock.to_local(run["started_at"], zone).date() == today:
             latest[run["source"]] = run
             todays += 1
     lines = []

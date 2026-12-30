@@ -18,9 +18,13 @@ from career_buddy.storage.store import Store
 
 app = typer.Typer(help="Career Buddy: jobs, companies, trends and a weekly plan.", no_args_is_help=True)
 db_app = typer.Typer(help="Local database cache.", no_args_is_help=True)
-apply_app = typer.Typer(help="Track your applications. Nothing is ever sent for you.", no_args_is_help=True)
+apply_app = typer.Typer(
+    help="Track your applications. These commands only keep records; they send nothing.", no_args_is_help=True
+)
 app.add_typer(db_app, name="db")
 app.add_typer(apply_app, name="apply")
+desktop_app = typer.Typer(help="Career Buddy as a Windows app.", no_args_is_help=True)
+app.add_typer(desktop_app, name="app")
 console = Console()
 
 STATUS_WORDS = {
@@ -236,6 +240,34 @@ def apply_list() -> None:
         table.add_row(row["app_id"], escape(row["company_name"]), escape(row["title"]), row["status"],
                       str(row["status_date"]), reminder)  # fmt: skip
     console.print(table)
+
+
+@desktop_app.command("install")
+def app_install() -> None:
+    """Add Career Buddy to the Start menu, so that Windows search finds it."""
+    from career_buddy import desktop
+
+    try:
+        typer.echo(f"Added {desktop.install()}. Press the Windows key and type Career Buddy.")
+    except desktop.CannotOpen as exc:
+        typer.echo(str(exc))
+        raise typer.Exit(1) from exc
+
+
+@desktop_app.command("open")
+def app_open() -> None:
+    """Open the app in its own window. It stops when you close the window."""
+    from career_buddy import desktop
+
+    desktop.run()
+
+
+@desktop_app.command("remove")
+def app_remove() -> None:
+    """Take Career Buddy out of the Start menu. Your data stays."""
+    from career_buddy import desktop
+
+    typer.echo("Removed from the Start menu." if desktop.remove() else "It was not in the Start menu.")
 
 
 if __name__ == "__main__":

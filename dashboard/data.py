@@ -21,8 +21,11 @@ import duckdb
 import streamlit as st
 
 from career_buddy import clock, config, dedupe, doctor, geo
+from career_buddy.apply import forms, package
 from career_buddy.coach import applications, gaps, match, recommend
 from career_buddy.companies import headcount, labels
+from career_buddy.me import github, pdf, resume, skillset, tailor, vault, wording
+from career_buddy.radar import forecast
 from career_buddy.radar import trends as radar
 from career_buddy.reports import common
 from career_buddy.sources import adzuna, email_alerts, himalayas, student_list
@@ -142,6 +145,11 @@ def backtest() -> dict[str, Any] | None:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
+def growth_forecast() -> dict[str, Any] | None:
+    """The trained model's saved test. Built only from Hacker News and Indeed, so safe to publish."""
+    return forecast.load(config.data_dir())
+
+
 def evaluations(key: Stamp) -> dict[str, dict[str, Any]]:
     """Plain numbers from the other saved accuracy checks. Their files can quote private postings."""
     if key.public:
@@ -149,7 +157,7 @@ def evaluations(key: Stamp) -> dict[str, dict[str, Any]]:
     found = {}
     for path in sorted((config.data_dir() / "evaluations").glob("*.json")):
         content = json.loads(path.read_text(encoding="utf-8"))
-        if path.stem != "backtest" and isinstance(content, dict):
+        if path.stem not in ("backtest", "forecast") and isinstance(content, dict):
             found[path.stem] = {k: v for k, v in content.items() if isinstance(v, str | int | float)}
     return found
 
@@ -434,6 +442,202 @@ def update_application(app_id: str, **changes: Any) -> None:
     _refuse_public(config.is_public_mode())
     applications.update(Store(), app_id, today=clock.today_local(), **changes)
     ensure_current()
+
+
+# --- My resume and skills (private) --------------------------------------------------------------
+
+RESUME, GITHUB, BASELINE = "resume.md", "github.json", "profile_before.json"
+
+
+@dataclass(frozen=True)
+class Me:
+    """Everything known about me, read fresh from the private folder."""
+
+    resume: resume.Resume | None
+    github: dict[str, Any] | None
+    skills: list[skillset.Skill]
+    details: dict[str, str]
+
+    @property
+    def levels(self) -> dict[str, str]:
+        return {skill.id: skill.level for skill in self.skills}
+
+
+def me() -> Me:
+    text, code = vault.read_text(RESUME), vault.read_json(GITHUB)
+    read = resume.from_markdown(text) if text else None
+    return Me(read, code, _evaluate(read, code), forms.details())
+
+
+def _evaluate(read: resume.Resume | None, code: dict | None) -> list[skillset.Skill]:
+    # The skills I had written down myself, before any resume. Kept apart, because the profile is
+    # rewritten below and must not become evidence for itself.
+    before = vault.read_json(BASELINE) or config.profile()
+    return skillset.evaluate(read, code, before, skillset.choices())
+
+
+def _use_new_evidence() -> None:
+    """Judge my skills again and let every page use the result."""
+    if vault.read_json(BASELINE) is None:
+        mine = config.profile()
+        vault.write_json(BASELINE, {key: mine.get(key) for key in ("skills_known", "skills_learning")})
+    skillset.save_to_profile(me().skills)
+
+
+def upload_resume(name: str, content: bytes) -> resume.Resume:
+    """Read a resume file, keep the original, and fill in contact details I have not typed yet."""
+    read = resume.read_file(name, content)
+    vault.write_bytes(f"original.{name.rsplit('.', 1)[-1].lower()}", content)
+    vault.write_json("resume_file.json", {"name": name, "read_at": clock.utcnow().isoformat()})
+    save_resume(resume.to_markdown(read))
+    return read
+
+
+def save_resume(text: str) -> None:
+    read = resume.from_markdown(text)
+    if not read.name or not read.sections:
+        raise ValueError("The text needs your name after '# ' and at least one section after '## '.")
+    vault.write_text(RESUME, resume.to_markdown(read))
+    name = read.name.title() if read.name.isupper() else read.name
+    found = {"name": name, **resume.contact(read), **resume.studies(read)}
+    if city := next((city for part in read.contacts if (city := geo.india_city(part))), None):
+        found["city"] = city
+    found["country"] = "India" if config.profile().get("country") == "IN" else ""
+    forms.save_details(found | forms.details())
+    _use_new_evidence()
+
+
+def resume_file() -> dict[str, str] | None:
+    return vault.read_json("resume_file.json")
+
+
+def read_github(user: str, progress: Any) -> dict[str, Any]:
+    found = github.read(user, progress=progress)
+    vault.write_json(GITHUB, found)
+    address = f"https://github.com/{found['user']}"
+    forms.save_details({"github": address} | forms.details())
+    _use_new_evidence()
+    return found
+
+
+def set_level(skill: str, level: str) -> None:
+    skillset.choose(skill, level)
+    _use_new_evidence()
+
+
+@st.cache_data(max_entries=2, show_spinner=False)
+def standing(key: Stamp, levels: dict[str, str]) -> list[skillset.Standing]:
+    return skillset.standing(jobs(key), config.profile().get("preferred_roles") or [], levels)
+
+
+# --- Preparing and sending one application (private) -----------------------------------------------
+
+
+@dataclass(frozen=True)
+class Draft:
+    """A resume fitted to one job, printed."""
+
+    markdown: str
+    printed: pdf.Printed
+    changes: tuple[str, ...]
+    shown: tuple[str, ...]
+    unshown: tuple[str, ...]
+    missing: tuple[str, ...]
+
+
+def job(key: Stamp, job_id: str) -> match.ScoredJob | None:
+    _refuse_public(key.public)
+    return next((item for item in scored(key) if item.job["job_id"] == job_id), None)
+
+
+@st.cache_data(max_entries=40, show_spinner="Printing your resume")
+def print_resume(versions: tuple[str, ...]) -> pdf.Printed:
+    """The first of these texts that fits one page, as a PDF and a picture."""
+    return pdf.print_first_that_fits([resume.from_markdown(text) for text in versions])
+
+
+def draft(key: Stamp, job_id: str, mine: Me, edited: str | None = None) -> Draft:
+    """My resume for one job: fitted by the rules, or exactly as I edited it."""
+    wanted, posting = job(key, job_id).job, description(key, job_id)
+    if edited:
+        shown, unshown, missing = tailor.coverage(resume.from_markdown(edited), wanted, mine.skills)
+        return Draft(
+            edited, print_resume((edited,)), ("You edited this version yourself.",), shown, unshown, missing
+        )
+    versions: dict[str, tailor.Tailored] = {}
+    for budget in tailor.BUDGETS:
+        made = tailor.tailor(
+            mine.resume,
+            wanted,
+            posting,
+            mine.skills,
+            (mine.github or {}).get("repos", []),
+            config.profile(),
+            budget,
+        )
+        versions.setdefault(resume.to_markdown(made.resume), made)
+    printed = print_resume(tuple(versions))
+    markdown = list(versions)[printed.version]
+    made = versions[markdown]
+    return Draft(markdown, printed, made.changes, made.shown, made.unshown, made.missing)
+
+
+@st.cache_data(max_entries=20, show_spinner=False)
+def coverage(key: Stamp, resume_text: str, job_id: str, levels: dict[str, str]) -> tuple[int, int]:
+    """(skills my resume can show, skills the post asks for), without printing anything."""
+    wanted = match.wanted_skills(job(key, job_id).job)
+    on_paper = set(
+        skillset.skill_dictionary.find_skills(tailor.resume_text(resume.from_markdown(resume_text)))
+    )
+    return sum(s in on_paper or levels.get(s) == skillset.HAVE for s in wanted), len(wanted)
+
+
+@st.cache_data(max_entries=20, ttl=3600, show_spinner="Reading the questions on the form")
+def questions(job_id: str, url: str, source: str, feed: str, number: str) -> list[forms.Question] | None:
+    """The form's own questions where they are published, else None."""
+    place = forms.destination({"url": url, "source": source, "feed_id": feed, "source_job_id": number})
+    return forms.greenhouse_questions(place) if place.system == "greenhouse" else None
+
+
+def better_wording(key: Stamp, job_id: str, markdown: str) -> wording.Result | None:
+    """Ask Claude about my bullets for this job. Only called from the button."""
+    _refuse_public(key.public)
+    llm = wording.helper()
+    if llm is None:
+        return None
+    title = job(key, job_id).job["title"]
+    return wording.improve(resume.from_markdown(markdown), title, description(key, job_id), llm)
+
+
+def approve_and_start(
+    wanted: dict, made: Draft, asked: list[forms.Question], answers: dict[str, str], keep: bool
+) -> None:
+    """My approval: from here the helper opens the browser and works on this one application."""
+    _refuse_public(config.is_public_mode())
+    package.approve(wanted, made.printed.pdf, made.markdown, asked, answers, forms.details().get("name", ""))
+    if keep:
+        for question in asked:
+            if not forms.known_answer(question, forms.details(), {}):
+                forms.remember(question, answers.get(question.key, ""))
+    package.start(wanted["job_id"])
+
+
+def mark_applied(wanted: dict) -> None:
+    """I pressed send myself on a site that the helper could not confirm."""
+    status = next((r for r in applications.latest(Store()) if r["job_id"] == wanted["job_id"]), None)
+    if status:
+        update_application(status["app_id"], status="applied")
+    else:
+        add_application(
+            job_id=wanted["job_id"],
+            company=None,
+            title=None,
+            url=None,
+            status="applied",
+            notes=None,
+            follow_up_on=None,
+        )
+    package.report(wanted["job_id"], "sent", "You sent this application yourself.")
 
 
 # --- Data health ---------------------------------------------------------------------------------

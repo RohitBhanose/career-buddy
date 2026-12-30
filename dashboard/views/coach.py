@@ -17,12 +17,20 @@ def hours(count: int) -> str:
 
 
 def compared_with(mine: dict) -> str:
-    known = ", ".join(mine.get("skills_known") or []) or "nothing listed"
-    learning = ", ".join(mine.get("skills_learning") or []) or "nothing listed"
+    known, learning = len(mine.get("skills_known") or []), len(mine.get("skills_learning") or [])
     return (
-        f"Compared with the profile of {ui.esc(mine.get('name') or 'you')}, who knows {ui.esc(known)}, is "
-        f"learning {ui.esc(learning)} and has {mine.get('study_hours_per_week') or 8} study hours a week."
+        f"Worked out from the {known} skills you have, the {learning} you are learning and "
+        f"{mine.get('study_hours_per_week') or 8} study hours a week. Change your skills on the My resume page."
     )
+
+
+def profile_used(mine: dict) -> None:
+    """What the coach believes about me, folded away. A wrong skill here makes every answer below wrong."""
+    with st.expander("See the skills this uses", type="compact"):
+        for title, field in (("You have", "skills_known"), ("You are learning", "skills_learning")):
+            names = sorted(match.skill_name(skill) for skill in mine.get(field) or [])
+            st.markdown(f"**{title}:** {ui.esc(', '.join(names) or 'nothing listed')}")
+        st.caption(f"Name in the profile: {ui.esc(mine.get('name') or 'none')}")
 
 
 def weekly_skill(plan, found: list) -> None:
@@ -63,7 +71,7 @@ def three_jobs(key: data.Stamp, found: list, can_apply: int) -> None:
     with st.container(key="list_three"):
         for item, reason in found:
             without_score = reason.split("; ", 1)[-1]  # the row already shows the score
-            ui.job_row(key, item.job, item, item.label, "coach", f"Why: {ui.esc(without_score)}")
+            ui.job_row(key, item.job, item, "coach", f"Why: {ui.esc(without_score)}")
     st.caption(
         f"Chosen from {can_apply:,} open postings you can apply for now. Nothing is sent until you approve it."
     )
@@ -163,6 +171,7 @@ def render() -> None:
         ui.private_page("Coach", "The coach")
         return
     ui.header("Coach", compared_with(data.profile()))
+    profile_used(data.profile())
     found = data.coaching(key)
     weekly_skill(found["plan"], found["gaps"])
     three_jobs(key, found["jobs"], found["can_apply"])

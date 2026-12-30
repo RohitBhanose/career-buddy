@@ -25,6 +25,8 @@ from dashboard import data
 PAGES = (
     ("views/today.py", "Today", "today", False),
     ("views/jobs.py", "Jobs", "jobs", False),
+    ("views/apply.py", "Apply", "apply", True),
+    ("views/me.py", "My resume", "my-resume", True),
     ("views/companies.py", "Companies", "companies", False),
     ("views/events.py", "Layoffs and hiring", "layoffs-and-hiring", False),
     ("views/radar.py", "Radar", "radar", False),
@@ -224,61 +226,173 @@ def wanted_line(job: dict) -> str:
     return f"Asks for {', '.join(names[:8])}{more}"
 
 
-def job_row(
-    key: data.Stamp,
-    job: dict,
-    scored: match.ScoredJob | None,
-    label: str | None,
-    where: str,
-    note: str = "",
-) -> None:
-    """One posting: score, title, whether I can apply and the skill fit. The rest opens in place.
+def place_line(job: dict) -> str:
+    return common.company_and_place(job) + credit(job)
 
-    `style.css` places the children by position, so there are always exactly five.
+
+def score_cell(scored: match.ScoredJob | None, where: str, job_id: str) -> None:
+    """The match out of 100, as a number and a bar."""
+    with st.container(key=f"score_{where}_{job_id}"):
+        if scored:
+            st.markdown(f"**{scored.score.total:.0f}**")
+            st.progress(min(scored.score.total / 100, 1.0))
+
+
+def fit_line(scored: match.ScoredJob, distances: dict[str, float]) -> str:
+    """How many of the wanted skills I have, for rows too narrow to name them."""
+    if not scored.skills_read:
+        return "No skills could be read"
+    have = sum(distances.get(skill) == 0.0 for skill in scored.score.matched)
+    return f"You have {have} of {len(scored.score.matched) + len(scored.score.missing)} skills"
+
+
+def open_job(job_id: str) -> None:
+    """Go to the Jobs page with this job open beside the list."""
+    st.switch_page("views/jobs.py", query_params={"job": job_id})
+
+
+def job_row(key: data.Stamp, job: dict, scored: match.ScoredJob | None, where: str, note: str = "") -> None:
+    """One posting across the page: score, title, whether I can apply and the skill fit.
+
+    The whole row is a button that opens the job. `style.css` places the children by position, so there
+    are always exactly five.
     """
     kind = "jobrow" if scored else "jobrow_plain"  # the plain one hides the empty score
     with st.container(key=f"{kind}_{where}_{job['job_id']}"):
-        st.markdown(f"**{scored.score.total:.0f}**  \nof 100" if scored else "&nbsp;")
-        lines = [f"**{common.title_link(job)}**", common.company_and_place(job) + credit(job)]
+        score_cell(scored, where, job["job_id"])
+        lines = [f"**{esc(job['title'], 100)}**", place_line(job)]
         if note:
             lines.append(note)
         st.markdown(md("  \n".join(lines)))
         st.markdown(state(job, key.today))
         st.markdown(skill_line(scored, data.skill_distances(key)) if scored else wanted_line(job))
-        with st.expander("Details", type="compact"):
-            job_details(key, job, scored, label, where)
+        if st.button(f"Open {esc(job['title'], 100)}", key=f"open_{where}_{job['job_id']}"):
+            open_job(job["job_id"])
 
 
-def job_details(
-    key: data.Stamp, job: dict, scored: match.ScoredJob | None, label: str | None, where: str
-) -> None:
-    """The reasons and the full text exist only in the private view."""
-    left, right = st.columns([3, 2], gap="large")
-    with left:
-        st.markdown(md(f"**What the post asks for**  \n{sentence(common.requirements(job))}"))
-        if job.get("reasons"):
-            reasons = "\n".join(f"- {esc(reason, 300)}" for reason in job["reasons"])
-            st.markdown(f"**Why you can or cannot apply**\n{reasons}")
-        st.markdown(f"**Company label**  \n{md_escape(label) if label else 'Not on the watchlist'}")
-    with right:
+# --- A list with the chosen posting beside it ----------------------------------------------------
+
+
+def pick_row(key: data.Stamp, job: dict, scored: match.ScoredJob | None, where: str, chosen: bool) -> None:
+    """One posting in the narrow list. The chosen one has its own key, so that the stylesheet can mark it."""
+    kind = "picked" if chosen else "pick"
+    with st.container(key=f"{kind}_{where}_{job['job_id']}"):
+        score_cell(scored, f"pick_{where}", job["job_id"])
+        st.markdown(md(f"**{esc(job['title'], 90)}**  \n{place_line(job)}"))
+        facts = [state(job, key.today).replace("  \n", " ")]
         if scored:
-            rows = "\n".join(
-                f"| {name} | {scored.score.parts[part]:g} of {most} |"
-                for part, (name, most) in SCORE_PARTS.items()
-            )
-            st.markdown(f"| Where the score comes from | Points |\n|---|---:|\n{rows}")
-            st.caption(sentence(esc(scored.score.why)))
+            facts.append(fit_line(scored, data.skill_distances(key)))
+        st.markdown("  \n".join(facts))
+        st.button(
+            f"Show {esc(job['title'], 90)}",
+            key=f"show_{where}_{job['job_id']}",
+            on_click=st.session_state.update,
+            args=({f"chosen_{where}": job["job_id"]},),
+        )
+
+
+def step_buttons(ids: list[str], chosen: str, where: str) -> None:
+    """Walk through the list without the mouse."""
+    at = ids.index(chosen) if chosen in ids else -1
+    for label, shortcut, to in (("Previous", "K", at - 1), ("Next", "J", at + 1)):
+        st.button(
+            label,
+            key=f"{label.lower()}_{where}",
+            type="tertiary",
+            shortcut=shortcut,
+            disabled=not 0 <= to < len(ids),
+            on_click=st.session_state.update,
+            args=({f"chosen_{where}": ids[to] if 0 <= to < len(ids) else chosen},),
+        )
+
+
+def job_detail(
+    key: data.Stamp,
+    job: dict,
+    scored: match.ScoredJob | None,
+    label: str | None,
+    where: str,
+    ids: list[str],
+) -> None:
+    """Everything known about one posting. The reasons and the full text exist only in the private view."""
+    with st.container(key=f"detail_head_{where}"):
+        with st.container(horizontal=True, vertical_alignment="center", key=f"detail_top_{where}"):
+            st.markdown(state(job, key.today).replace("  \n", " "), width="content")
+            with st.container(horizontal=True, width="content", key=f"steps_{where}"):
+                step_buttons(ids, job["job_id"], where)
+        st.header(esc(job["title"], 140), anchor=False)
+        st.markdown(md(place_line(job)))
+        with st.container(horizontal=True, vertical_alignment="center"):
+            if not key.public and st.button(
+                "Fit my resume to this job",
+                key=f"fit_{where}_{job['job_id']}",
+                type="primary",
+                icon=":material/draft:",
+            ):
+                open_application(job["job_id"])
+            if link := safe_url(job["url"]):
+                st.link_button("Open the post", link, icon=":material/open_in_new:")
+            if not key.public:
+                track_button(key, job["job_id"], where)
+    if scored:
+        score_card(scored, where)
+        skill_groups(scored, data.skill_distances(key))
+    else:
+        st.markdown(wanted_line(job))
+    if job.get("reasons") and not key.public:
+        reasons = "\n".join(f"- {esc(reason, 300)}" for reason in job["reasons"])
+        st.markdown(f"### Why you can or cannot apply\n{reasons}")
+    st.markdown(md(f"### What the post asks for\n{sentence(common.requirements(job))}"))
+    st.markdown(f"### Company trend\n{md_escape(label) if label else 'Not on the watchlist'}")
     if key.public:
         return
-    with st.container(horizontal=True, vertical_alignment="center"):
-        link = safe_url(job["url"])
-        if link:
-            st.link_button("Open the post", link, icon=":material/open_in_new:")
-        track_button(key, job["job_id"], where)
-        full = st.toggle("Show the full text here", key=f"post_{job['job_id']}")
-    if full:
+    st.markdown("### The full post")
+    with st.container(key=f"fulltext_{where}"):
         # st.text never reads Markdown or HTML.
-        st.text(data.description(key, job["job_id"]) or "No description was stored.")
+        st.text(
+            data.description(key, job["job_id"]) or "No description was stored. Open the post to read it."
+        )
+
+
+def score_card(scored: match.ScoredJob, where: str) -> None:
+    """The match and the five parts it is made of, each as a bar."""
+    with st.container(key=f"scorecard_{where}"):
+        st.markdown(f"**{scored.score.total:.0f}**  \nmatch of 100")
+        with st.container(key=f"scoreparts_{where}"):
+            for part, (name, most) in SCORE_PARTS.items():
+                points = scored.score.parts[part]
+                st.progress(min(points / most, 1.0), text=f"{name} {points:g} of {most}")
+
+
+def skill_groups(scored: match.ScoredJob, distances: dict[str, float]) -> None:
+    """Every skill the post names, sorted into what I have, am learning and do not have."""
+    if not scored.skills_read:
+        st.markdown("### Skills\nNo skills could be read from this post.")
+        return
+    have = [skill for skill in scored.score.matched if distances.get(skill) == 0.0]
+    learning = [skill for skill in scored.score.matched if skill not in have]
+    for title, mark, found in (
+        ("You have", HAVE, have),
+        ("You are learning", LEARNING, learning),
+        ("You do not have", MISSING, scored.score.missing),
+    ):
+        if found:
+            items = "\n".join(f"- {mark} {esc(match.skill_name(skill))}" for skill in found)
+            with st.container(key=f"chips_{title.replace(' ', '_').lower()}"):
+                st.markdown(f"### {title}\n{items}")
+
+
+def open_application(job_id: str) -> None:
+    """Go to the Apply page with this job chosen."""
+    st.switch_page("views/apply.py", query_params={"job": job_id})
+
+
+def skill_items(skills: list[tuple[str, str | None]]) -> str:
+    """Skills with their circles, as the list the stylesheet draws in one line."""
+    mark = {"have": HAVE, "learning": LEARNING}
+    return "\n".join(
+        f"- {mark.get(level, MISSING)} {esc(match.skill_name(skill))}" for skill, level in skills
+    )
 
 
 def track_button(key: data.Stamp, job_id: str, where: str) -> None:

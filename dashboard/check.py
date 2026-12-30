@@ -18,6 +18,8 @@ from typing import Any
 from streamlit.testing.v1 import AppTest
 
 from career_buddy import config
+from career_buddy.apply import forms
+from career_buddy.me import vault
 from career_buddy.storage import rebuild
 from dashboard import data, ui
 
@@ -25,6 +27,7 @@ APP = str(Path(__file__).with_name("app.py"))
 TIMEOUT = 180
 SAMPLED_DESCRIPTIONS = 500
 SAMPLED_REASONS = 2000
+OPENED_JOBS = 15  # the Jobs page shows the details of one posting at a time, so the scan opens these in turn
 
 
 @contextmanager
@@ -117,13 +120,41 @@ def rendered_text(app: AppTest) -> str:
     return normalise("\n".join(pieces))
 
 
+def open_job(app: AppTest, job_id: str) -> AppTest:
+    """Choose a posting in the list of the Jobs page, as a click does."""
+    row = next(b for b in app.button if b.key.startswith("show_") and b.key.endswith(f"_jobs_{job_id}"))
+    return row.click().run()
+
+
+def _with_job_details(app: AppTest) -> str:
+    """The Jobs page, once for each of the first postings opened."""
+    listed = [b.key.partition("_jobs_")[2] for b in app.button if b.key and b.key.startswith("show_")]
+    return "\n".join([rendered_text(app), *(rendered_text(open_job(app, i)) for i in listed[1:OPENED_JOBS])])
+
+
 def page_texts(public: bool, timeout: float = TIMEOUT) -> dict[str, str]:
     with public_mode(public):
-        return {title: rendered_text(open_page(path, timeout)) for path, title, _, _ in ui.PAGES}
+        return {
+            title: _with_job_details(app) if address == "jobs" else rendered_text(app)
+            for path, title, address, _ in ui.PAGES
+            for app in [open_page(path, timeout)]
+        }
 
 
 def _values(connection, sql: str) -> list[str]:
     return [str(value) for (value,) in connection.execute(sql).fetchall() if value]
+
+
+def _about_me() -> list[str]:
+    """What the private folder holds: my resume, contact details, kept answers and repositories."""
+    with public_mode(False):
+        lines = (vault.read_text(data.RESUME) or "").splitlines()
+        code = vault.read_json(data.GITHUB, {})
+        found = [line.lstrip("#- ") for line in lines if len(line) >= 20]
+        found += forms.details().values()
+        found += [row["answer"] for row in forms.saved_answers().values()]
+        found += [repo["name"] for repo in code.get("repos", [])]
+        return [*found, code.get("user", "")]
 
 
 def private_strings() -> list[str]:
@@ -163,6 +194,7 @@ def private_strings() -> list[str]:
     if "name" not in (mine.get("defaults_to_confirm") or []):
         hidden.append(str(mine.get("name") or ""))
     hidden += [str(mine.get(field) or "") for field in ("degree", "expected_graduation")]
+    hidden += _about_me()
     public = normalise("\n".join(public_rows))
     # Very short values ("AI", "Intern") would match ordinary words.
     wanted = {value for value in (normalise(v)[:80] for v in hidden + descriptions) if len(value) >= 8}

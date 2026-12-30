@@ -3,6 +3,8 @@ name = "career-buddy"
 version = "0.1.0"
 description = "A personal career tool: finds jobs a student qualifies for, tracks companies, watches skill trends and coaches weekly."
 readme = "README.md"
+license = "AGPL-3.0-or-later"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
     "httpx",
@@ -17,6 +19,9 @@ dependencies = [
     "plotly",
     "streamlit",
     "tzdata",
+    "pypdf>=7.4.2",
+    "playwright>=1.66.1",
+    "scikit-learn>=1.10.0",
 ]
 
 [project.optional-dependencies]

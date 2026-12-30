@@ -29,3 +29,10 @@ inbox/*
 .vscode/
 .idea/
 *.tmp
+
+# your own profile, collected jobs and reports. Some sources do not allow passing their data on,
+# so none of this belongs in a public repository.
+config/profile.yaml
+data/*
+!data/curated/
+reports/

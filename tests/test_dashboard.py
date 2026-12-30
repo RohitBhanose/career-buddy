@@ -18,7 +18,7 @@ from career_buddy import clock, config
 from career_buddy.coach import match
 from career_buddy.radar import trends as radar
 from career_buddy.storage.schema import TABLES
-from dashboard import check, data, ui
+from dashboard import check, data, shell, ui
 
 PAGE = {title: path for path, title, _, _ in ui.PAGES}
 
@@ -352,6 +352,42 @@ def test_a_job_can_be_tracked_from_its_row(made_up):
         assert button.key not in [b.key for b in app.button]
 
 
+def headings(app) -> list[str]:
+    return [element.value for element in app.header] + [element.value for element in app.subheader]
+
+
+def test_choosing_a_job_in_the_list_shows_it_beside_the_list(made_up):
+    app = check.open_page(PAGE["Jobs"])
+    app = check.open_job(app, "g3")
+    assert any("Data Engineer Intern 3" in text for text in headings(app))
+    app.button(key="next_clear_jobs").click().run()
+    assert not any("Data Engineer Intern 3" in text for text in headings(app))
+
+
+def test_a_new_search_opens_its_own_first_result(made_up):
+    app = check.open_job(check.open_page(PAGE["Jobs"]), "g3")
+    app.text_input[0].set_value("Intern 7").run()
+    assert any("Data Engineer Intern 7" in text for text in headings(app))
+    assert not any("Data Engineer Intern 3" in text for text in headings(app))
+
+
+def test_the_details_of_a_hostile_post_are_escaped(made_up):
+    text = check.open_job(check.open_page(PAGE["Jobs"]), "g-hostile")
+    shown = "\n".join([element.value for element in text.markdown] + headings(text))
+    assert "alert(1)" in shown
+    assert "<img" not in shown
+    assert "](javascript:" not in shown.replace("\\]", "")  # an escaped bracket makes no link
+
+
+def test_the_menu_counts_what_i_can_apply_for_but_not_in_public(made_up):
+    data.ensure_current()
+    counted = shell.counts(data.stamp())
+    assert counted["jobs"] and str(len(match.group_openings(data.ranked(data.stamp())))) in counted["jobs"]
+    with check.public_mode(True):
+        data.ensure_current()
+        assert shell.counts(data.stamp()) == {}
+
+
 def test_dollar_signs_in_link_addresses_are_left_alone():
     assert ui.md("$1 [a](https://x.example/$y)") == "\\$1 [a](https://x.example/$y)"
 
@@ -450,3 +486,20 @@ def test_the_database_is_rebuilt_when_the_files_change(made_up):
 
 def test_config_files_the_pages_need_are_present(buddy_home):
     assert yaml.safe_load((buddy_home / "config" / "profile.yaml").read_text(encoding="utf-8"))["name"]
+
+
+def test_a_failed_growth_model_shows_its_score_but_no_forecast(made_up):
+    path = config.data_dir() / "evaluations" / "forecast.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    panel = {
+        "passes": False, "verdict": "does not reliably beat the simple baselines, so its forecasts are not shown",
+        "brier_model": 0.147, "brier_steady": 0.141, "best_baseline": "steady", "forecasts": 90,
+        "first_test_month": "2025-01", "last_test_month": "2026-01",
+        "latest": [{"entity_type": "skill", "entity": "zzunproven", "probability": 0.9, "usual": 0.2,
+                    "outcome_by": "2026-05"}],
+    }  # fmt: skip
+    path.write_text(json.dumps({"panels": {"hackernews": panel}, "method": "Replay."}), encoding="utf-8")
+    with check.public_mode(True):
+        text = check.rendered_text(check.open_page(PAGE["Radar"]))
+    assert "0.147 against 0.141" in text and "does not reliably beat the simple baselines" in text
+    assert "zzunproven" not in text
