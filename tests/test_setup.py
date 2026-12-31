@@ -206,7 +206,7 @@ def test_a_newcomer_gets_from_nothing_to_the_app(newcomer, monkeypatch):
     page = press(page, "Continue")
     assert config.profile()["preferred_roles"] == ["backend", "qa"]
 
-    page = press(page, "Continue without Claude")
+    page = press(page, "Continue without AI")
     assert page.title[0].value == "Ready to find your first jobs"
     press(page, "Find my jobs")
     assert started == [background.FIRST]
@@ -256,7 +256,7 @@ def test_a_key_in_the_setup_switches_claude_on_and_is_never_shown(newcomer, monk
     assert "made-up-key" not in check.rendered_text(page)
     page = page.number_input[0].set_value(25).run()
     assert config.settings()["llm"]["daily_call_cap"] == 25
-    press(page, "Remove the key")
+    press(page, "Switch off and remove the key")
     assert config.secret("ANTHROPIC_API_KEY") is None and config.settings()["llm"]["provider"] == "none"
 
 

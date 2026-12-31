@@ -60,7 +60,7 @@ def buddy_home(tmp_path, monkeypatch) -> Path:
     (tmp_path / "data").mkdir()
     (tmp_path / "reports").mkdir()
     monkeypatch.setenv("BUDDY_HOME", str(tmp_path))
-    for name in ("ADZUNA_APP_ID", "ADZUNA_APP_KEY", "ANTHROPIC_API_KEY", "PUBLIC_MODE"):
+    for name in ("ADZUNA_APP_ID", "ADZUNA_APP_KEY", "ANTHROPIC_API_KEY", "AI_API_KEY", "PUBLIC_MODE"):
         monkeypatch.delenv(name, raising=False)
     return tmp_path
 

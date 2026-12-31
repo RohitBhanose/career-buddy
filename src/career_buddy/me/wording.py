@@ -1,6 +1,6 @@
-"""Optional: ask Claude for tighter wording of my own bullets, and refuse anything it makes up.
+"""Optional: ask the AI for tighter wording of my own bullets, and refuse anything it makes up.
 
-This runs only when I press the button for one job. Claude gets the posting and my summary and
+This runs only when I press the button for one job. The AI gets the posting and my summary and
 bullets, never my name, contact details or files, and it gets no tools. Each answer is checked against
 the bullet it rewrites: a new number, skill, name or boast means the suggestion is thrown away.
 """
@@ -107,7 +107,7 @@ class Result:
 
 
 def helper() -> LLM | None:
-    """The AI to ask, or None while Claude is off. The calls count towards the pipeline's daily cap."""
+    """The AI to ask, or None while it is off. The calls count towards the pipeline's daily cap."""
     llm = LLM(config.settings()["llm"])
     return llm if llm.enabled else None
 

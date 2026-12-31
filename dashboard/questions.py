@@ -12,11 +12,11 @@ from typing import Any
 
 import streamlit as st
 
-from career_buddy import clock, config, geo, llm_usage, schedule
+from career_buddy import clock, config, geo, llm_usage, providers, schedule
 from career_buddy import fields as packs
 from career_buddy.coach import match
 from career_buddy.http import PoliteClient
-from career_buddy.llm import LLM
+from career_buddy.llm import LLM, service_name, try_model
 from career_buddy.me import profile, skillset
 from career_buddy.sources import adzuna
 from career_buddy.storage.store import Store
@@ -24,6 +24,8 @@ from dashboard import data, ui
 
 Answers = Callable[[], dict[str, Any]]
 NONE_CHOSEN = "None, or not in this list"
+CLAUDE, CLAUDE_MODEL = "anthropic_api", "claude-haiku-5-5"
+NEW_AI = "new_ai"  # a tested key that waits for its model, in memory only
 
 
 def _place(options: list, value: Any) -> int | None:
@@ -163,7 +165,7 @@ def skills(mine: data.Me) -> Callable[[], None]:
 
 
 def more_jobs() -> None:
-    """My own free key for Adzuna, which knows many employers in India without a public job board."""
+    """My own key for Adzuna, which knows many employers in India without a public job board."""
     if config.secret("ADZUNA_APP_ID") and config.secret("ADZUNA_APP_KEY"):
         st.markdown("Adzuna is **on**. Its jobs come with the next collection.")
         if st.button("Remove the Adzuna key", icon=":material/delete:"):
@@ -178,8 +180,10 @@ def more_jobs() -> None:
         app_key = right.text_input("Application key", type="password")
         pressed = st.form_submit_button("Test the key and switch Adzuna on", icon=":material/key:")
     st.caption(
-        "Both are free at [developer.adzuna.com](https://developer.adzuna.com/) and are saved in the file `.env` on "
-        "this computer."
+        "Optional. You get both by registering at [developer.adzuna.com](https://developer.adzuna.com/signup). Adzuna's "
+        "[terms](https://developer.adzuna.com/docs/terms_of_service) promise a free key for trying it out, but you may "
+        "be asked to choose a paid plan, which renews every month. Career Buddy works without it, so do not pay just "
+        "for this. The key is saved in the file `.env` on this computer."
     )
     if not pressed:
         return
@@ -224,11 +228,14 @@ def _used(llm: dict[str, Any]) -> None:
     if month.problem:
         st.warning(f"The last question failed. {ui.esc(month.problem)}")
     questions = f"{month.calls:,} question{'' if month.calls == 1 else 's'} this month"
-    if llm["provider"] != "anthropic_api":
+    if llm["provider"] == "claude_cli":
         st.caption(f"{questions}. They count towards the limits of your Claude plan.")
         return
     if month.calls:
         questions += f", {month.tokens_in:,} tokens read and {month.tokens_out:,} written"
+    if llm["provider"] != CLAUDE:
+        st.caption(f"{questions}. Counted on this computer. Your account there shows what you really pay.")
+        return
     if month.calls and month.dollars is not None:
         cents = month.dollars * 100
         questions += (
@@ -241,27 +248,57 @@ def _used(llm: dict[str, Any]) -> None:
     )
 
 
-def claude() -> None:
-    """My own key for Claude: add it, see what it used, or take it away again. It is never shown."""
-    llm, saved = config.settings()["llm"], bool(config.secret("ANTHROPIC_API_KEY"))
-    own_key = llm["provider"] == "anthropic_api"
-    if llm["provider"] == "claude_cli" or (saved and own_key):
-        how = "with your own key" if own_key else "through the `claude` program on this computer"
-        st.markdown(f"Claude is **on**, {how}. Model: {llm['model']}.")
+def _off() -> None:
+    config.save_secret("ANTHROPIC_API_KEY", None)
+    config.save_secret(providers.SECRET, None)
+    config.choose_setting("llm", provider="none", model=CLAUDE_MODEL, url=None)
+
+
+def ai_help() -> None:
+    """My own key for an AI service: add it, see what it used, or take it away again. It is never shown."""
+    llm = config.settings()["llm"]
+    kind = llm["provider"]
+    secret = "ANTHROPIC_API_KEY" if kind == "anthropic_api" else providers.SECRET
+    needs_key = kind not in ("none", "claude_cli", providers.OTHER)
+    if kind != "none" and (not needs_key or config.secret(secret)):
+        name = service_name(kind)
+        if kind == "claude_cli":
+            how = "through the `claude` program on this computer"
+        elif kind == providers.OTHER:
+            how = f"at {ui.esc(llm.get('url') or '')}"
+        else:
+            how = f"with your own key for {'Anthropic' if kind == 'anthropic_api' else name}"
+        st.markdown(f"AI help is **on**, {how}. Model: {ui.esc(llm['model'])}.")
         _used(llm)
         _limit(llm)
-        if own_key and st.button("Remove the key", icon=":material/delete:"):
-            config.save_secret("ANTHROPIC_API_KEY", None)
-            config.choose_setting("llm", provider="none")
+        if kind != "claude_cli" and st.button("Switch off and remove the key", icon=":material/delete:"):
+            _off()
             st.rerun()
         return
+    if NEW_AI in st.session_state:
+        _choose_model(*st.session_state[NEW_AI])
+        return
+    names = {CLAUDE: "Anthropic (Claude)"} | {
+        key: service.name for key, service in providers.SERVICES.items()
+    }
+    chosen = st.selectbox("AI service", list(names), format_func=names.get, key="ai_service")
+    if chosen == CLAUDE:
+        _claude_key(llm)
+    else:
+        _other_key(providers.SERVICES[chosen])
+    st.caption(
+        f"At most {llm['daily_call_cap']} questions a day are asked, which you can change. The key is saved in the "
+        "file `.env` on this computer."
+    )
+
+
+def _claude_key(llm: dict[str, Any]) -> None:
     with st.form("claude_key", border=False, clear_on_submit=True):
         key = st.text_input("Anthropic API key", type="password", placeholder="sk-ant-...")
         pressed = st.form_submit_button("Test the key and switch Claude on", icon=":material/key:")
     st.caption(
         "You make a key at [platform.claude.com](https://platform.claude.com/settings/keys) and pay Anthropic for "
-        f"what is used: at most {llm['daily_call_cap']} questions a day, which you can change. The test is free. "
-        "The key is saved in the file `.env` on this computer."
+        "what is used. The test is free."
     )
     if not pressed:
         return
@@ -271,11 +308,72 @@ def claude() -> None:
         return
 
     def add() -> None:
-        llm_usage.check_key(key, llm["model"])
+        llm_usage.check_key(key, CLAUDE_MODEL)
         config.save_secret("ANTHROPIC_API_KEY", key)
-        config.choose_setting("llm", provider="anthropic_api")
+        config.choose_setting("llm", provider=CLAUDE, model=CLAUDE_MODEL)
 
     with st.spinner("Asking Anthropic whether the key works"):
-        works = ui.save(add, "The key works. Claude is on.")
+        works = ui.save(add, "The key works. AI help is on.")
     if works:
         st.rerun()
+
+
+def _other_key(service: providers.Service) -> None:
+    """First the key. Its test also tells which models can be chosen next."""
+    other = service.id == providers.OTHER
+    with st.form(f"key_{service.id}", border=False, clear_on_submit=not other):
+        url = st.text_input("Address", placeholder="https://api.example.org/v1") if other else service.url
+        key = st.text_input(f"{'API' if other else service.name + ' API'} key", type="password").strip()
+        pressed = st.form_submit_button("Test the key", icon=":material/key:")
+    where = (
+        f"Make a key on the [key page of {service.name}]({service.keys_page}). " if service.keys_page else ""
+    )
+    st.caption(f"{where}{service.note}{'' if other else ' What it costs is between you and them.'}")
+    if not pressed:
+        return
+    if not key and not other:
+        st.error("Fill in the key.")
+        return
+
+    def test() -> None:
+        checked = providers.address(url)
+        st.session_state[NEW_AI] = (service.id, checked, key, providers.models(service, checked, key))
+
+    with st.spinner("Asking whether the key works"):
+        works = ui.save(test, "The key works. Now choose a model.")
+    if works:
+        st.rerun()
+
+
+def _choose_model(kind: str, url: str, key: str, models: list[str]) -> None:
+    """The key waits in the memory of this window until one model has answered a small question."""
+    service = providers.SERVICES[kind]
+    st.markdown(f"**{service.name}** accepted the key. Which model should answer?" if key else "Which model?")
+    model = st.selectbox(
+        "Model",
+        models,
+        index=_place(models, service.suggested),
+        placeholder="Choose or type to search",
+        help="A small, cheap model is enough. The questions are short.",
+    )
+    st.caption(
+        "The test asks one tiny made-up question, which counts as normal use of your account."
+        + (f" {service.suggested} is a small, low-cost model." if service.suggested in models else "")
+    )
+
+    def add() -> None:
+        try_model(kind, url, key, model)
+        config.save_secret(providers.SECRET, key or None)
+        config.choose_setting("llm", provider=kind, model=model, url=url)
+
+    with st.container(horizontal=True):
+        pressed = st.button("Test the model and switch AI help on", type="primary", disabled=model is None)
+        if st.button("Use another key"):
+            del st.session_state[NEW_AI]
+            st.rerun()
+    if pressed:
+        with st.spinner("Asking a small question"):
+            works = ui.save(add, "The model works. AI help is on.")
+        if works:
+            del st.session_state[NEW_AI]
+            st.rerun()

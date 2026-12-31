@@ -76,8 +76,8 @@ def render() -> None:
             ui.save(choose, "Saved.")
         st.subheader("More jobs in India")
         questions.more_jobs()
-        st.subheader("Claude")
-        questions.claude()
+        st.subheader("AI help")
+        questions.ai_help()
 
 
 render()

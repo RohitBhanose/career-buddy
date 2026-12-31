@@ -85,3 +85,17 @@ public API, so they are followed in the news only. Fierce Pharma, Fierce Biotech
 
 Not used: LinkedIn, Naukri, Internshala, Indeed and Glassdoor (their terms), Recruitee (needs a company token from February 2027),
 The Register (its robots.txt refuses unknown clients).
+
+## AI services
+
+Read on 31 December 2026. Each address refused a made-up key as expected. **No real key was tried.**
+
+| Service | Address | Documentation |
+|---|---|---|
+| Google Gemini | `generativelanguage.googleapis.com/v1beta/openai` | [OpenAI format](https://ai.google.dev/gemini-api/docs/openai), [prices](https://ai.google.dev/gemini-api/docs/pricing), [terms](https://ai.google.dev/gemini-api/terms) |
+| OpenAI | `api.openai.com/v1` | [Models](https://developers.openai.com/api/docs/models), [fixed answers](https://developers.openai.com/api/docs/guides/structured-outputs) |
+| Groq | `api.groq.com/openai/v1` | [OpenAI format](https://console.groq.com/docs/openai), [fixed answers](https://console.groq.com/docs/structured-outputs) |
+| OpenRouter | `openrouter.ai/api/v1` | [Overview](https://openrouter.ai/docs/api/reference/overview), [fixed answers](https://openrouter.ai/docs/guides/features/structured-outputs) |
+| Mistral | `api.mistral.ai/v1` | [API](https://docs.mistral.ai/api) |
+| DeepSeek | `api.deepseek.com` | [Start](https://api-docs.deepseek.com/), [JSON answers](https://api-docs.deepseek.com/guides/json_mode) |
+| Ollama, on this computer | `localhost:11434/v1` | [OpenAI format](https://docs.ollama.com/api/openai-compatibility) |

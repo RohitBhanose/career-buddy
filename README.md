@@ -41,13 +41,15 @@ At the end you choose how new jobs come every day: a small window asks and you p
 
 ## AI is optional, with your own key
 
-Everything above works without AI. If you want Claude to read unclear job posts and suggest clearer resume wording, add your own
-Anthropic API key in the setup or on the **Preferences** page, where you can also remove it. It is tested first, for free, and saved in the file `.env` on your computer.
+Everything above works without AI. If you want an AI to read unclear job posts and suggest clearer resume wording, add your own key in the setup or on
+the **Preferences** page, where you can also remove it. Anthropic (Claude), Google Gemini, OpenAI, Groq, OpenRouter, Mistral and DeepSeek are in the list.
+Any other service that accepts the OpenAI request format works too, and so does a program on your own computer such as Ollama. The key is tested first and
+saved in the file `.env` on your computer. These services were tested with a stand-in, not yet with real keys: please report what does not work.
 
-Your Anthropic account pays for the calls, at most 10 a day unless you change the limit. The **Preferences** page shows how many questions and
-tokens were used, with an estimate of the cost. Claude gets the text of an unclear
+Your own account pays for the calls, at most 10 a day unless you change the limit. The **Preferences** page shows how many questions and
+tokens were used, and for Claude an estimate of the cost. The service gets the text of an unclear
 post, with your degree, year of study, graduation year and country. When you press the wording button it also gets your resume's summary and
-bullet points, but not your contact details.
+bullet points, but not your contact details. Read the service's own terms: on Google's free level, for example, what you send may be used to improve its products.
 
 ## Applying
 
@@ -65,7 +67,7 @@ applications.
 | Greenhouse, Lever, Ashby, SmartRecruiters and Workable public job-board APIs | Openings of about 80 tech and 23 pharma companies | Public posting APIs; links go to the original post |
 | [Himalayas](https://himalayas.app) remote jobs API | Remote roles open to India | Credit and link back; do not pass the data on |
 | [speedyapply/2027-AI-College-Jobs](https://github.com/speedyapply/2027-AI-College-Jobs) | International internships and new-grad roles | No licence file; do not pass the data on |
-| [Adzuna](https://www.adzuna.in) (optional, needs a free key) | More jobs in India. Add the key at the end of the setup or on the **Preferences** page | Private use only |
+| [Adzuna](https://www.adzuna.in) (optional, needs your own key) | More jobs in India. Adzuna promises a free key for trying it out but may ask you to choose a paid plan; do not pay just for this. Add the key at the end of the setup or on the **Preferences** page | Private use only |
 | [GDELT](https://www.gdeltproject.org/) and public RSS feeds | Layoffs, hiring, funding | Headline and link only |
 | [CanaryWhistle/us-warn-layoffs](https://huggingface.co/datasets/CanaryWhistle/us-warn-layoffs) | US layoff notices | CC BY 4.0 |
 | [Hacker News](https://news.ycombinator.com/submitted?id=whoishiring) through the [Algolia API](https://hn.algolia.com/api) | Role and skill history | Monthly counts only |

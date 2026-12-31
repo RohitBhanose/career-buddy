@@ -12,6 +12,7 @@ import streamlit as st
 
 from career_buddy.apply import forms, package
 from career_buddy.coach import match
+from career_buddy.llm import service_name
 from career_buddy.me import resume, wording
 from career_buddy.me.pdf import PrintingFailed
 from career_buddy.text import safe_url
@@ -134,17 +135,19 @@ def better_words(key: data.Stamp, item: match.ScoredJob, made: data.Draft, edite
     """Optional wording help. The press of this button is the permission for this one request."""
     job_id = item.job["job_id"]
     memory = f"wording_{job_id}"
-    if wording.helper() is None:
+    llm = wording.helper()
+    if llm is None:
         return
-    if st.button("Suggest better wording with Claude", icon=":material/edit_note:"):
-        with st.spinner("Claude is reading your lines and the post"):
+    name = service_name(llm.provider)
+    if st.button(f"Suggest better wording with {name}", icon=":material/edit_note:"):
+        with st.spinner("Your lines and the post are being read"):
             st.session_state[memory] = data.better_wording(key, job_id, made.markdown)
         result = st.session_state[memory]
         if not isinstance(result, str) and result.used:
             st.session_state[edited_key] = resume.to_markdown(result.resume)
             st.rerun()
     st.caption(
-        "Sends this post and your summary and bullet lines to Claude, without your name or contact details. "
+        f"Sends this post and your summary and bullet lines to {name}, without your name or contact details. "
         "Suggestions that add a number, a skill or a claim are thrown away."
     )
     result = st.session_state.get(memory)

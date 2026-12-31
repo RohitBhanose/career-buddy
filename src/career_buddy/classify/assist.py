@@ -73,7 +73,7 @@ def apply_answer(
 
 
 def worth_asking(label: dict[str, Any]) -> bool:
-    """Each question uses some of my Claude plan, so ask only about unclear tech posts at student level."""
+    """Each question costs me something, so ask only about unclear tech posts at student level."""
     return (
         label["eligibility"] == "unclear"
         and label["role"] != "not_tech"

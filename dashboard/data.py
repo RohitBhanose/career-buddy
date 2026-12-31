@@ -626,14 +626,14 @@ def questions(job_id: str, url: str, source: str, feed: str, number: str) -> lis
 
 
 def better_wording(key: Stamp, job_id: str, markdown: str) -> wording.Result | str:
-    """Ask Claude about my bullets for this job, or say why there is no answer. Only for the button."""
+    """Ask the AI about my bullets for this job, or say why there is no answer. Only for the button."""
     _refuse_public(key.public)
     llm = wording.helper()
     if llm is None:
-        return "Claude is switched off."
+        return "AI help is switched off."
     title = job(key, job_id).job["title"]
     result = wording.improve(resume.from_markdown(markdown), title, description(key, job_id), llm)
-    return result or llm.problem or "Claude gave no answer."
+    return result or llm.problem or "There was no answer."
 
 
 def approve_and_start(

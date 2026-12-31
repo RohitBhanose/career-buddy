@@ -33,9 +33,9 @@ jobs:
   suspicious_zero_after_more_than: 10
 
 # Optional AI help for posts the rules leave as `unclear`. Everything else works without it.
-# To use it, put your own Anthropic API key in `.env` and choose anthropic_api. Your account pays for the calls.
+# Add your own key on the Preferences page, which tests it and writes these lines for you. Your account pays.
 llm:
-  provider: none           # none | anthropic_api
+  provider: none           # none | anthropic_api | gemini | openai | groq | openrouter | mistral | deepseek | other
   model: claude-haiku-5-5
   daily_call_cap: 10
 

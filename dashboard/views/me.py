@@ -43,7 +43,7 @@ def first_visit(mine: data.Me) -> None:
         st.caption("Reads your public repositories, not forks: languages, imports and dependency files.")
     st.caption(
         "Both stay in the `private` folder on this computer, which git ignores. Nothing from your resume is sent "
-        "anywhere until you approve an application or ask Claude for better wording."
+        "anywhere until you approve an application or ask the AI for better wording."
     )
 
 

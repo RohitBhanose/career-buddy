@@ -57,7 +57,7 @@ SETUP_STEPS = {
     "studies": "Your studies",
     "skills": "Your skills",
     "wishes": "Jobs you want",
-    "claude": "Claude, if you like",
+    "claude": "AI help, if you like",
     "jobs": "Your first jobs",
 }
 

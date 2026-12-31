@@ -6,8 +6,8 @@ name: Pharmacy
 word: pharma
 experimental: true
 note: >-
-  Most Indian drug makers have no public job feed, so few of their posts appear here. A free Adzuna key can
-  add more. You can enter it at the end of the setup or on the Preferences page.
+  Most Indian drug makers have no public job feed, so few of their posts appear here. An Adzuna key can
+  add more, but Adzuna may ask for a paid plan. You can enter a key at the end of the setup or on the Preferences page.
 
 fields:
   Pharmacy: [pharmacovigilance, clinical_research, regulatory_affairs, quality_control, quality_assurance, pharmacist]

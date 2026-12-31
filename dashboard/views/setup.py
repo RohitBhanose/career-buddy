@@ -98,19 +98,19 @@ def wishes() -> None:
 
 def claude() -> None:
     ui.header(
-        "Do you want help from Claude?",
-        "Everything works without it. With your own key, Claude reads posts that do not clearly say who can apply, "
+        "Do you want help from an AI?",
+        "Everything works without it. With your own key, for example from Google, OpenAI or Anthropic, it reads posts that do not clearly say who can apply, "
         "and suggests clearer wording for your resume when you ask for it.",
     )
-    questions.claude()
-    with st.expander("What is sent to Claude"):
+    questions.ai_help()
+    with st.expander("What is sent to the AI service"):
         st.markdown(
             "- For an unclear post: its text, with your degree, year of study and country. Not your name.\n"
             "- When you press the wording button: the summary and bullet points of your resume and the post. "
             "Not your contact details."
         )
     on = config.settings()["llm"]["provider"] != "none"
-    buttons("claude", label="Continue" if on else "Continue without Claude")
+    buttons("claude", label="Continue" if on else "Continue without AI")
 
 
 def first_jobs() -> None:
@@ -166,7 +166,7 @@ def done(found: dict) -> None:
     )
     progress.steps(found)
     st.caption("Company news is still being collected and appears by itself.")
-    with st.expander("Get more jobs in India with a free Adzuna key"):
+    with st.expander("Get more jobs in India with an Adzuna key"):
         questions.more_jobs()
     st.subheader("New jobs every day")
     choose = questions.daily()

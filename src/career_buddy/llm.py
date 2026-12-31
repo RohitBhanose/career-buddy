@@ -15,15 +15,41 @@ from datetime import date
 from pathlib import Path
 from typing import Any
 
-from career_buddy import clock, config, llm_usage
+from career_buddy import clock, config, llm_usage, providers
+from career_buddy.http import FetchError
 from career_buddy.text import short_hash
 
 log = logging.getLogger(__name__)
-PROVIDERS = ("none", "claude_cli", "anthropic_api")
+CLAUDE = ("claude_cli", "anthropic_api")
+PROVIDERS = ("none", *CLAUDE, *providers.SERVICES)
 MAX_TEXT = 12_000
 # After this many failures in a row the connection or the sign-in is broken, and each try can take minutes.
 MAX_FAILURES = 3
 Reply = tuple[dict[str, Any] | None, tuple[int, int]]  # the answer, and the tokens (in, out) it took
+
+
+def service_name(provider: str) -> str:
+    """What the app calls the AI that is switched on."""
+    if provider in CLAUDE:
+        return "Claude"
+    return "your AI model" if provider == providers.OTHER else providers.SERVICES[provider].name
+
+
+_KINDS = {"object": dict, "array": list, "string": str}
+
+
+def fits(answer: Any, schema: dict[str, Any]) -> bool:
+    """Whether an answer has the form that was asked for. Only the parts of JSON schema used here are known."""
+    if not isinstance(answer, _KINDS[schema["type"]]) or ("enum" in schema and answer not in schema["enum"]):
+        return False
+    if schema["type"] == "array":
+        return all(fits(item, schema["items"]) for item in answer)
+    if schema["type"] == "object":
+        known = schema["properties"]
+        return set(schema["required"]) <= set(answer) <= set(known) and all(
+            fits(value, known[name]) for name, value in answer.items()
+        )
+    return True
 
 
 class LLM:
@@ -34,6 +60,7 @@ class LLM:
         self.provider: str = options["provider"]
         if self.provider not in PROVIDERS:
             raise ValueError(f"llm.provider must be one of {PROVIDERS}")
+        self.options = options
         self.model: str = options["model"]
         self.cap: int = int(options["daily_call_cap"])
         self.today = today or clock.today_utc()
@@ -77,28 +104,65 @@ class LLM:
         )
         prompt = f"<posting>\n{text.replace('</posting>', '')}\n</posting>"
         try:
-            send = _ask_api if self.provider == "anthropic_api" else _ask_cli
-            answer, tokens = send(self.model, system, prompt, schema)
+            if self.provider in CLAUDE:
+                send = _ask_api if self.provider == "anthropic_api" else _ask_cli
+                answer, tokens = send(self.model, system, prompt, schema)
+            else:
+                answer, tokens = providers.ask_with_my_key(self.options, system, prompt, schema)
         except Exception as exc:  # any failure means "no AI answer"; the rules' answer stands
             self.failures += 1
-            self.problem = (
-                llm_usage.explain(exc, self.model)
-                if self.provider == "anthropic_api"
-                else "The claude program gave no answer. Open it once and check that you are signed in."
-            )
+            self.problem = self._explain(exc)
             llm_usage.record(self.today, self.provider, self.model, problem=self.problem)
             log.warning("AI call failed: %s", type(exc).__name__)
             if self.failures == MAX_FAILURES:
                 log.warning("no more AI calls in this run after %s failures in a row", MAX_FAILURES)
             return None
         self.failures = 0
-        usable = isinstance(answer, dict) and not set(schema["required"]) - set(answer)
-        self.problem = None if usable else llm_usage.UNKNOWN
+        usable = fits(answer, schema)
+        self.problem = None if usable else self._no_answer()
         llm_usage.record(self.today, self.provider, self.model, tokens, self.problem)
         if not usable:
             return None
         cached.write_text(json.dumps(answer), encoding="utf-8")
         return answer
+
+    def _no_answer(self) -> str:
+        name = service_name(self.provider)
+        return f"{name[0].upper()}{name[1:]} gave no usable answer."
+
+    def _explain(self, exc: Exception) -> str:
+        """Why a question failed. The error's own text is never used: it could repeat the question."""
+        if self.provider == "claude_cli":
+            return "The claude program gave no answer. Open it once and check that you are signed in."
+        if self.provider == "anthropic_api":
+            return llm_usage.explain(exc, self.model)
+        if isinstance(exc, FetchError):
+            return providers.explain(exc.status, providers.SERVICES[self.provider].name, self.model)
+        return str(exc) if isinstance(exc, llm_usage.KeyProblem) else self._no_answer()
+
+
+TRIAL = {
+    "type": "object",
+    "properties": {"colour": {"type": "string", "enum": ["table", "blue", "seven"]}},
+    "required": ["colour"],
+    "additionalProperties": False,
+}
+
+
+def try_model(provider: str, url: str, key: str | None, model: str, today: date | None = None) -> None:
+    """One tiny made-up question. It shows that the account can pay and that the model keeps to the form."""
+    service = providers.SERVICES[provider]
+    try:
+        answer, tokens = providers.ask(
+            service, url, key, model, "Say which of the three words is a colour.", "table, blue, seven", TRIAL
+        )
+    except FetchError as exc:
+        raise llm_usage.KeyProblem(providers.explain(exc.status, service.name, model)) from None
+    llm_usage.record(today or clock.today_utc(), provider, model, tokens)
+    if not fits(answer, TRIAL) or answer["colour"] != "blue":
+        raise llm_usage.KeyProblem(
+            f"{model} did not answer in the form that is needed. Choose another model."
+        )
 
 
 def _ask_api(model: str, system: str, prompt: str, schema: dict[str, Any]) -> Reply:
