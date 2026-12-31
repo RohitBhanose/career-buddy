@@ -1,8 +1,11 @@
 <div align="center">
 
-<img src="dashboard/assets/icon.png" alt="" width="84">
-
-# Career Buddy
+<h1>
+<picture>
+<source media="(prefers-color-scheme: dark)" srcset="docs/images/logo-dark.png">
+<img src="docs/images/logo-light.png" alt="Career Buddy" width="420">
+</picture>
+</h1>
 
 **Find jobs and internships you can really apply for, and see what to improve before you do.**
 
