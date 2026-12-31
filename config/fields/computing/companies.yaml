@@ -8,6 +8,10 @@
 #
 # aliases: extra names used in the news. filter: ask a large board for one country only.
 
+# Employers with the provider `jobfeed` publish their jobs on their own site. About 890 careers addresses were tried for
+# such a feed on 2026-12-31 (India). HCLTech has one too, but it is left out: 75 MB a day with 10,913 posts in India under
+# 1,621 titles, and not one that clearly takes a student or a new graduate.
+
 companies:
   # --- Indian product companies -------------------------------------------------------------
   - id: razorpay  # name "Razorpay Software Private Limited", text 20/20
@@ -591,11 +595,12 @@ companies:
     type: indian_it
     coverage: news_only
     active: true
-  - id: wipro  # own portal
+  - id: wipro  # own site; 6042 / 4989, India only
     name: Wipro
     aliases: []
     type: indian_it
-    coverage: news_only
+    board: {provider: jobfeed, id: careers.wipro.com, filter: {country: in}}
+    coverage: board
     active: true
   - id: techmahindra  # own portal
     name: Tech Mahindra
@@ -712,4 +717,328 @@ companies:
     aliases: []
     type: global_india_office
     coverage: news_only
+    active: true
+  # --- Job feeds on the employers' own sites ---
+  - id: ey  # own site; 9835 / 3680, India only
+    name: EY
+    aliases: [Ernst & Young]
+    type: service
+    board: {provider: jobfeed, id: careers.ey.com, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: capgemini  # own site; 6175 / 730, India only
+    name: Capgemini
+    aliases: []
+    type: service
+    board: {provider: jobfeed, id: careers.capgemini.com, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: birlasoft  # own site; 583 / 534, India only
+    name: Birlasoft
+    aliases: []
+    type: indian_it
+    board: {provider: jobfeed, id: jobs.birlasoft.com, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: mastek  # own site; 35 / 22, India only
+    name: Mastek
+    aliases: []
+    type: indian_it
+    board: {provider: jobfeed, id: careers.mastek.com, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: ltts  # own site; 28 / 12, India only
+    name: L&T Technology Services
+    aliases: [LTTS]
+    type: indian_it
+    board: {provider: jobfeed, id: jobs.ltts.com, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: nomura  # own site; 491 / 301, India only
+    name: Nomura
+    aliases: []
+    type: global_india_office
+    board: {provider: jobfeed, id: careers.nomura.com, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: standard_chartered  # own site; 1024 / 192, India only
+    name: Standard Chartered
+    aliases: []
+    type: global_india_office
+    board: {provider: jobfeed, id: jobs.standardchartered.com, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: swiss_re  # own site; 176 / 25, India only
+    name: Swiss Re
+    aliases: []
+    type: global_india_office
+    board: {provider: jobfeed, id: careers.swissre.com, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: sap  # own site; 308 / 25, India only
+    name: SAP
+    aliases: [SAP Labs]
+    type: global_india_office
+    board: {provider: jobfeed, id: careers.sap.com, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: zf  # own site; 781 / 71, India only
+    name: ZF Group
+    aliases: [ZF Friedrichshafen]
+    type: global_india_office
+    board: {provider: jobfeed, id: jobs.zf.com, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: volvo_group  # own site; 597 / 34, India only
+    name: Volvo Group
+    aliases: []
+    type: global_india_office
+    board: {provider: jobfeed, id: jobs.volvogroup.com, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: nec  # own site; 39 / 5, India only
+    name: NEC
+    aliases: [NEC Corporation]
+    type: global_india_office
+    board: {provider: jobfeed, id: careers.nec.com, filter: {country: in}}
+    coverage: board
+    active: true
+  # --- Found on 2026-12-31 (India) among 767 more names; each has recent tech posts in India ---
+  - id: ixigo  # the posts name the company; 10 posts, India only
+    name: ixigo
+    aliases: []
+    type: product
+    board: {provider: smartrecruiters, id: ixigo, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: glance  # the posts name the company; 24 / 11
+    name: Glance
+    aliases: []
+    type: product
+    board: {provider: greenhouse, id: glance}
+    coverage: board
+    active: true
+  - id: fampay  # the posts name the company; 9 / 9
+    name: Fam
+    aliases: [FamPay]
+    type: product
+    board: {provider: lever, id: fampay}
+    coverage: board
+    active: true
+  - id: lyzr  # the posts name the company; 22 / 17
+    name: Lyzr
+    aliases: []
+    type: ai_startup
+    board: {provider: ashby, id: lyzr}
+    coverage: board
+    active: true
+  - id: smallest  # the posts name the company; 2 / 2
+    name: Smallest.ai
+    aliases: [smallest ai]
+    type: ai_startup
+    board: {provider: ashby, id: smallest}
+    coverage: board
+    active: true
+  - id: acceldata  # the posts name the company; 40 / 14
+    name: Acceldata
+    aliases: []
+    type: product
+    board: {provider: lever, id: acceldata}
+    coverage: board
+    active: true
+  - id: netomi  # the posts name the company; 19 / 7
+    name: Netomi
+    aliases: []
+    type: ai_startup
+    board: {provider: lever, id: netomi}
+    coverage: board
+    active: true
+  - id: gravitonresearchcapital  # the posts name the company; 16 / 7
+    name: Graviton Research Capital
+    aliases: [Graviton]
+    type: product
+    board: {provider: greenhouse, id: gravitonresearchcapital}
+    coverage: board
+    active: true
+  - id: startree  # the posts name the company; 3 / 2
+    name: StarTree
+    aliases: []
+    type: product
+    board: {provider: greenhouse, id: startree}
+    coverage: board
+    active: true
+  - id: saviynt  # the posts name the company; 59 / 17
+    name: Saviynt
+    aliases: []
+    type: product
+    board: {provider: lever, id: saviynt}
+    coverage: board
+    active: true
+  - id: wise  # the posts name the company; 18 / 0
+    name: Wise
+    aliases: [TransferWise]
+    type: global_india_office
+    board: {provider: greenhouse, id: wise}
+    coverage: board
+    active: true
+  - id: grab  # the posts name the company; 10 posts, India only
+    name: Grab
+    aliases: [GrabTaxi]
+    type: global_india_office
+    board: {provider: smartrecruiters, id: grab, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: wabtec  # the posts name the company; 35 posts, India only
+    name: Wabtec
+    aliases: []
+    type: global_india_office
+    board: {provider: smartrecruiters, id: wabtec, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: endava  # the posts name the company; 15 posts, India only
+    name: Endava
+    aliases: []
+    type: service
+    board: {provider: smartrecruiters, id: endava, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: sixt  # the posts name the company; 5 posts, India only
+    name: SIXT
+    aliases: []
+    type: global_india_office
+    board: {provider: smartrecruiters, id: sixt, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: celonis  # the posts name the company; 238 / 20
+    name: Celonis
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: celonis}
+    coverage: board
+    active: true
+  - id: clickhouse  # the posts name the company; 229 / 9
+    name: ClickHouse
+    aliases: []
+    type: global_india_office
+    board: {provider: ashby, id: clickhouse}
+    coverage: board
+    active: true
+  - id: starburst  # the posts name the company; 27 / 3
+    name: Starburst
+    aliases: [Starburst Data]
+    type: global_india_office
+    board: {provider: greenhouse, id: starburst}
+    coverage: board
+    active: true
+  - id: jfrog  # the posts name the company; 94 / 13
+    name: JFrog
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: jfrog}
+    coverage: board
+    active: true
+  - id: onetrust  # the posts name the company; 114 / 20
+    name: OneTrust
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: onetrust}
+    coverage: board
+    active: true
+  - id: worldquant  # the posts name the company; 79 / 6
+    name: WorldQuant
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: worldquant}
+    coverage: board
+    active: true
+  - id: junipersquare  # the posts name the company; 41 / 6
+    name: Juniper Square
+    aliases: []
+    type: global_india_office
+    board: {provider: ashby, id: junipersquare}
+    coverage: board
+    active: true
+  - id: cerebras  # the posts name the company; 109 / 5
+    name: Cerebras
+    aliases: [Cerebras Systems]
+    type: global_india_office
+    board: {provider: ashby, id: cerebras}
+    coverage: board
+    active: true
+  - id: sambanovasystems  # the posts name the company; 98 / 8
+    name: SambaNova
+    aliases: [SambaNova Systems]
+    type: global_india_office
+    board: {provider: greenhouse, id: sambanovasystems}
+    coverage: board
+    active: true
+  - id: d_matrix  # the posts name the company; 39 / 2
+    name: d-Matrix
+    aliases: []
+    type: global_india_office
+    board: {provider: ashby, id: d-matrix}
+    coverage: board
+    active: true
+  - id: asteralabs  # the posts name the company; 177 / 13
+    name: Astera Labs
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: asteralabs}
+    coverage: board
+    active: true
+  - id: valtech  # the posts name the company; 128 / 29
+    name: Valtech
+    aliases: []
+    type: service
+    board: {provider: greenhouse, id: valtech}
+    coverage: board
+    active: true
+  - id: scopely  # the posts name the company; 159 / 14
+    name: Scopely
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: scopely}
+    coverage: board
+    active: true
+  - id: roblox  # the posts name the company; 251 / 17
+    name: Roblox
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: roblox}
+    coverage: board
+    active: true
+  - id: flix  # the posts name the company; 159 / 26
+    name: Flix
+    aliases: [FlixBus]
+    type: global_india_office
+    board: {provider: greenhouse, id: flix}
+    coverage: board
+    active: true
+  - id: alphasense  # the posts name the company; 155 / 26
+    name: AlphaSense
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: alphasense}
+    coverage: board
+    active: true
+  - id: veeva  # the posts name the company; 869 / 26
+    name: Veeva Systems
+    aliases: [Veeva]
+    type: global_india_office
+    board: {provider: lever, id: veeva}
+    coverage: board
+    active: true
+  - id: zoominfo  # the posts name the company; 69 / 9
+    name: ZoomInfo
+    aliases: []
+    type: global_india_office
+    board: {provider: greenhouse, id: zoominfo}
+    coverage: board
+    active: true
+  - id: turing  # the posts name the company; 30 / 8
+    name: Turing
+    aliases: [Turing.com]
+    type: global_india_office
+    board: {provider: greenhouse, id: turing}
+    coverage: board
     active: true

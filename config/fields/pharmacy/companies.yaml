@@ -452,3 +452,38 @@ companies:
     coverage: board
     own_field: true
     active: true
+  - id: colgate  # own site; 522 / 77, India only
+    name: Colgate-Palmolive
+    aliases: [Colgate]
+    type: product
+    board: {provider: jobfeed, id: jobs.colgate.com, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: boehringer  # own site; 892 / 53, India only
+    name: Boehringer Ingelheim
+    aliases: [Boehringer]
+    type: global_india_office
+    board: {provider: jobfeed, id: jobs.boehringer-ingelheim.com, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: b_braun  # own site; 986 / 12, India only
+    name: B. Braun
+    aliases: [B Braun]
+    type: global_india_office
+    board: {provider: jobfeed, id: jobs.bbraun.com, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: veeva  # the posts name the company; 869 / 26
+    name: Veeva Systems
+    aliases: [Veeva]
+    type: global_india_office
+    board: {provider: lever, id: veeva}
+    coverage: board
+    active: true
+  - id: zoomrx  # name "ZoomRx"; 12 / 9
+    name: ZoomRx
+    aliases: []
+    type: service
+    board: {provider: greenhouse, id: zoomrx}
+    coverage: board
+    active: true

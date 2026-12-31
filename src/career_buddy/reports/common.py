@@ -66,6 +66,8 @@ def source_note(job: dict) -> str:
         return f" · from the {md_link('speedyapply student list', STUDENT_LIST_URL)}"
     if job["source"] == "himalayas":
         return f" · via {md_link('Himalayas', HIMALAYAS_URL)}"
+    if job["source"] == "manual":
+        return " · added by you"
     return ""
 
 

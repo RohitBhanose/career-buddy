@@ -14,6 +14,7 @@ ICON = Path(__file__).with_name("assets") / "icon.png"
 ICONS = {
     "today": ":material/today:",
     "jobs": ":material/work:",
+    "check-a-job": ":material/fact_check:",
     "apply": ":material/draft:",
     "applications": ":material/checklist:",
     "my-resume": ":material/badge:",
@@ -25,7 +26,7 @@ ICONS = {
     "data-health": ":material/monitor_heart:",
 }
 GROUPS = (
-    ("", ("today", "jobs", "apply", "applications")),
+    ("", ("today", "jobs", "check-a-job", "apply", "applications")),
     ("You", ("my-resume", "coach", "preferences")),
     ("Market", ("companies", "layoffs-and-hiring", "radar")),
 )

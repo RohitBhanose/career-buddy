@@ -20,8 +20,9 @@ from typing import Any
 import duckdb
 import streamlit as st
 
-from career_buddy import background, clock, config, dedupe, doctor, geo
+from career_buddy import background, clock, config, dedupe, doctor, geo, manual
 from career_buddy.apply import forms, package
+from career_buddy.coach import advice as advice_rules
 from career_buddy.coach import applications, gaps, match, recommend
 from career_buddy.companies import headcount, labels
 from career_buddy.me import github, pdf, resume, skillset, tailor, vault, wording
@@ -173,12 +174,12 @@ def evaluations(key: Stamp) -> dict[str, dict[str, Any]]:
 
 @st.cache_resource(max_entries=2, show_spinner="Reading postings")
 def jobs(key: Stamp) -> list[dict[str, Any]]:
-    """Open tech postings without their descriptions. Treat the list as read-only."""
+    """Open tech postings without their descriptions, and all I added myself. Treat the list as read-only."""
     with db(key) as connection:
         return common.rows(
             connection,
             "SELECT * EXCLUDE (description) FROM open_jobs "
-            "WHERE role IS NOT NULL AND role <> 'not_tech' ORDER BY job_id",
+            "WHERE role IS NOT NULL AND (role <> 'not_tech' OR source = 'manual') ORDER BY job_id",
         )
 
 
@@ -442,6 +443,27 @@ def track_job(job_id: str) -> str:
     return add_application(
         job_id=job_id, company=None, title=None, url=None, status="saved", notes=None, follow_up_on=None
     )
+
+
+def add_job(**fields: str) -> str:
+    """Store a post I pasted, judged and scored like any other. Returns its id."""
+    _refuse_public(config.is_public_mode())
+    job_id = manual.add(Store(), **fields)
+    ensure_current()
+    return job_id
+
+
+def remove_job(job_id: str) -> None:
+    _refuse_public(config.is_public_mode())
+    manual.remove(Store(), job_id)
+    ensure_current()
+
+
+def advice(key: Stamp, item: match.ScoredJob) -> list[advice_rules.Step]:
+    """What to do before applying to this job."""
+    _refuse_public(key.public)
+    mine = me()
+    return advice_rules.steps(item.job, mine.resume, mine.skills, skill_distances(key), key.today)
 
 
 def update_application(app_id: str, **changes: Any) -> None:

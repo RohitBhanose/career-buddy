@@ -4,9 +4,11 @@ A free tool that helps students find jobs and internships they can really apply 
 
 1. **Job finder.** Collects internships and fresher roles, decides which ones fit your year, city and skills, and says why.
 2. **Resume.** Reads your resume (PDF, Word or text) and your public GitHub, and fits the resume to a job without inventing anything.
-3. **Company tracker.** Follows openings, layoffs, hiring news and headcount: about 100 tech companies or 65 pharma companies, by your field.
+3. **Company tracker.** Follows openings, layoffs, hiring news and headcount: about 150 tech companies or 70 pharma companies, by your field.
 4. **Radar.** Shows which roles and skills are rising or fading, and tests its own past calls in the open.
-5. **Coach.** Picks one skill to learn and up to three jobs to apply to each week.
+5. **Check a job.** Paste a post you found on LinkedIn, Naukri or a notice board. It gets a match out of 100 and a list of what to improve
+   before you apply.
+6. **Coach.** Picks one skill to learn and up to three jobs to apply to each week.
 
 > **Early version**, for students and recent graduates **in India**.
 >
@@ -66,8 +68,8 @@ applications.
 
 | Source | Used for | Terms |
 |---|---|---|
-| Greenhouse, Lever, Ashby, SmartRecruiters and Workable public job-board APIs | Openings of about 80 tech and 23 pharma companies | Public posting APIs; links go to the original post |
-| Job feeds on the employers' own career sites | Openings in India at Sun Pharma, Cipla, Lupin, Biocon, Novo Nordisk, Apotex, Indegene, Lambda and Indoco | No key; each site's robots.txt is read first; links go to the original post |
+| Greenhouse, Lever, Ashby, SmartRecruiters and Workable public job-board APIs | Openings of about 110 tech and 25 pharma companies | Public posting APIs; links go to the original post |
+| Job feeds on the employers' own career sites | Openings in India at 13 tech employers, among them Wipro, EY, Capgemini and SAP, and 12 pharma employers, among them Sun Pharma, Cipla, Lupin and Biocon | No key; each site's robots.txt is read first; links go to the original post |
 | Organisations' own pages, read by hand | Internship programmes for pharmacy and engineering students, with fees and last dates | A link to each page and the date it was read |
 | [Himalayas](https://himalayas.app) remote jobs API | Remote roles open to India | Credit and link back; do not pass the data on |
 | [speedyapply/2027-AI-College-Jobs](https://github.com/speedyapply/2027-AI-College-Jobs) | International internships and new-grad roles | No licence file; do not pass the data on |

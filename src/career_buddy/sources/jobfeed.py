@@ -8,6 +8,7 @@ from it, so it is never used. robots.txt is read before every visit.
 from __future__ import annotations
 
 import re
+from io import BytesIO
 from typing import Any
 from xml.etree import ElementTree
 
@@ -36,16 +37,21 @@ class JobFeed(BoardAdapter):
         content = client.get(url).content
         if b"<!DOCTYPE" in content[:2000] or b"<!ENTITY" in content:
             raise ValueError("the feed defines its own entities")  # never needed, and a way to do harm
-        channel = ElementTree.fromstring(content).find("channel")  # noqa: S314 - entities are refused above
-        if channel is None:
-            raise ValueError("not a job feed")
         wanted = (board.get("filter") or {}).get("country", "").upper()
-        return [
+        kept, channel = [], False
+        # Item by item, because a big employer sends 130 MB and most of it is about other countries.
+        for _, element in ElementTree.iterparse(BytesIO(content)):  # noqa: S314 - entities are refused above
+            channel = channel or element.tag == "channel"
+            if element.tag != "item":
+                continue
             # A place that names no country is left out: on these sites it is Colombo or Casablanca, not Pune.
-            item
-            for item in channel.findall("item")
-            if not wanted or self._place(item)["country"] == wanted
-        ]
+            if not wanted or self._place(element)["country"] == wanted:
+                kept.append(element)
+            else:
+                element.clear()
+        if not channel:
+            raise ValueError("not a job feed")
+        return kept
 
     def _place(self, item: ElementTree.Element) -> dict:
         location = " ".join((item.findtext(f"{_G}location") or "").split()) or None

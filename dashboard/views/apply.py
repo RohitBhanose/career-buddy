@@ -288,8 +288,11 @@ def approval_step(item: match.ScoredJob, made: data.Draft, asked: list, answers:
 def by_hand(item: match.ScoredJob, made: data.Draft) -> None:
     st.subheader("2. Apply on their site")
     with st.container(key="card_approve"):
-        host = ui.esc(urlsplit(item.job["url"] or "").hostname or "This site")
-        st.markdown(f"{host} does not allow helpers, so download the PDF above and apply there yourself.")
+        host = ui.esc(urlsplit(item.job["url"] or "").hostname or "")
+        if host:
+            st.markdown(f"{host} does not allow helpers, so download the PDF above and apply there yourself.")
+        else:
+            st.markdown("This job has no link. Download the PDF above and apply the way the post says.")
         with st.container(horizontal=True):
             if link := safe_url(item.job["url"]):
                 st.link_button("Open the post", link, icon=":material/open_in_new:")

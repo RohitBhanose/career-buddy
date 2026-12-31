@@ -44,6 +44,7 @@ def find_duplicates(connection: duckdb.DuckDBPyConnection) -> list[dict[str, Any
     cursor = connection.execute(
         """SELECT job_id, company_id, source, title, location, description, url FROM jobs
            WHERE company_id IN (SELECT company_id FROM jobs GROUP BY company_id HAVING count(DISTINCT source) > 1)
+             AND source <> 'manual'  -- what I add myself always stays in view
            ORDER BY job_id"""
     )
     names = [column[0] for column in cursor.description]

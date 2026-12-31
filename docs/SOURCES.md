@@ -88,6 +88,11 @@ India, of which 145 at Biocon were empty forms. careers.haleon.com refuses progr
 request down, so both are left alone. While searching, about 35 requests went to an RSS address under `/services/` before I had read that
 these sites' robots.txt closes that folder. It is not used. Other employers are followed in the news only. Fierce Pharma, Fierce Biotech and Endpoints refuse unknown clients and are not used.
 
+**More companies, checked on 31 December 2026.** About 890 addresses of careers sites (computing and pharmacy) were tried for a job feed, and 767
+more names on the public Greenhouse, Lever, Ashby and SmartRecruiters APIs. 150 boards answered and 72 had a posting in India. 34 are used. The
+rest had few or no tech posts there, and about a dozen were dead or held only test posts. Sites whose robots.txt closes the feed are left
+alone, among them Ericsson, Infineon, Micron, Qualcomm, NVIDIA and Autodesk. HCLTech is left out for its size (decision 91).
+
 Not used: LinkedIn, Naukri, Internshala, Indeed and Glassdoor (their terms), PharmaTutor, PharmaBharat, Biotecnika and Workday sites (their terms, read
 on 31 December 2026), the Science Academies' and the Indian Pharmacopoeia Commission's pages (they refused the request), Recruitee (needs a company token from February 2027),
 The Register (its robots.txt refuses unknown clients).

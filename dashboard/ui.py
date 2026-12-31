@@ -16,7 +16,7 @@ import duckdb
 import streamlit as st
 
 from career_buddy import config
-from career_buddy.coach import match
+from career_buddy.coach import advice, match
 from career_buddy.reports import common
 from career_buddy.text import md_escape, safe_url
 from dashboard import data
@@ -25,6 +25,7 @@ from dashboard import data
 PAGES = (
     ("views/today.py", "Today", "today", False),
     ("views/jobs.py", "Jobs", "jobs", False),
+    ("views/check_job.py", "Check a job", "check-a-job", True),
     ("views/apply.py", "Apply", "apply", True),
     ("views/me.py", "My resume", "my-resume", True),
     ("views/companies.py", "Companies", "companies", False),
@@ -340,6 +341,8 @@ def job_detail(
         skill_groups(scored, data.skill_distances(key))
     else:
         st.markdown(wanted_line(job))
+    if scored and not key.public:
+        before_applying(key, scored, where)
     if job.get("reasons") and not key.public:
         reasons = "\n".join(f"- {esc(reason, 300)}" for reason in job["reasons"])
         st.markdown(f"### Why you can or cannot apply\n{reasons}")
@@ -381,6 +384,36 @@ def skill_groups(scored: match.ScoredJob, distances: dict[str, float]) -> None:
             items = "\n".join(f"- {mark} {esc(match.skill_name(skill))}" for skill in found)
             with st.container(key=f"chips_{title.replace(' ', '_').lower()}"):
                 st.markdown(f"### {title}\n{items}")
+
+
+STEP_GROUPS = (
+    (advice.CHECK, "Check first"),
+    (advice.RESUME, "Improve on your resume"),
+    (advice.LEARN, "Learn, the biggest gain first"),
+)
+
+
+def before_applying(key: data.Stamp, scored: match.ScoredJob, where: str) -> None:
+    """The list of things to improve for this job, with what each skill would add to the match."""
+    found = data.advice(key, scored)
+    st.markdown("### Before you apply")
+    if not found:
+        st.markdown("Nothing stands out. Fit your resume to this job and send it.")
+        return
+    now, then = scored.score.total, advice.reachable(scored.score.total, found)
+    if then > now:
+        st.markdown(f"Your match is **{now:.0f}** now. With the skills below it would be **{then:.0f}**.")
+    with st.container(key=f"advice_{where}"):
+        for kind, title in STEP_GROUPS:
+            steps = [step for step in found if step.kind == kind]
+            if steps:
+                st.markdown(f"**{title}**\n" + "\n".join(map(step_line, steps)))
+
+
+def step_line(step: advice.Step) -> str:
+    gain = f" {badge(f'+{step.points:.0f}', 'green')}" if step.points >= 0.5 else ""
+    guide = f" {common.md_link('Read the guide', step.link)}" if step.link else ""
+    return f"- **{esc(step.title, 120)}**{gain}  \n  {esc(step.detail, 400)}{guide}"
 
 
 def open_application(job_id: str) -> None:
