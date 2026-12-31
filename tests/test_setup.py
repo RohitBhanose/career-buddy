@@ -19,6 +19,7 @@ import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 from career_buddy import background, clock, config, fields, llm_usage, pipeline, schedule
+from career_buddy.apply import forms
 from career_buddy.classify import pipeline as classifier
 from career_buddy.me import profile, skillset, vault
 from career_buddy.storage.store import Store
@@ -186,6 +187,17 @@ def test_a_newcomer_gets_from_nothing_to_the_app(newcomer, monkeypatch):
     page.selectbox[2].select("Data Science").run()
     page.selectbox[3].select(clock.today_local().year + 4).run()
     page = press(page, "Continue")
+    assert page.title[0].value == "Your education so far"
+    page.text_input(key="education_class12_marks").input("900")
+    page = press(page, "Continue")
+    assert "is not a mark" in page.error[0].value and "class12_marks" not in forms.details()
+    page.text_input(key="education_class12_marks").input("88.5 %")
+    page.text_input(key="education_university").input("A made-up college")
+    page = press(page, "Continue")
+    mine = forms.details()
+    assert (mine["class12_marks"], mine["university"]) == ("88.5%", "A made-up college")
+    assert mine["degree"] == "B.Tech Information Technology, Data Science"
+    assert mine["graduation"] == str(clock.today_local().year + 4)
     assert page.title[0].value == "What can you do?"
 
     data.upload_resume("asha.md", RESUME.encode("utf-8"))
@@ -198,6 +210,9 @@ def test_a_newcomer_gets_from_nothing_to_the_app(newcomer, monkeypatch):
     page = press(page, "Continue")
     levels = data.me().levels
     assert levels["kafka"] == skillset.HAVE and levels[dropped] == skillset.NOT_MINE
+    assert (
+        forms.details()["university"] == "A made-up college"
+    )  # typed by hand, so the resume does not replace it
     assert dropped not in config.profile()["skills_known"]
     assert set(learning.value) == set(config.profile()["skills_learning"])
 
@@ -215,6 +230,39 @@ def test_a_newcomer_gets_from_nothing_to_the_app(newcomer, monkeypatch):
     assert app().title[0].value == "No jobs could be read"  # nothing is made up when nothing came back
     profile.go_to(None)
     assert app().title[0].value == "Today"
+
+
+def test_the_setup_can_be_opened_again_and_sorts_only_what_changed(newcomer, monkeypatch):
+    started = []
+    monkeypatch.setattr(background, "start", started.append)
+    profile.save(profile.studies(*STUDIES))
+    data.ensure_current()
+    page = check.open_page("views/preferences.py")
+    press(page, "Go through the setup again")
+    assert app().title[0].value == "What do you study?"
+    assert press(app(), "Leave the setup").title[0].value == "Today" and started == []
+
+    for pages, wanted in ((("jobs",), []), (("wishes", "jobs"), [background.SORT])):
+        profile.go_again({"field": fields.active(), "method": classifier.method_version()})
+        if "wishes" in pages:
+            profile.save({"onsite_cities": ["Pune"]})
+        profile.go_to("jobs")  # the note of how it was before must survive every step
+        page = app()
+        assert page.title[0].value == "You are all set"
+        assert press(page, "Open Career Buddy").title[0].value == "Today"
+        assert started == wanted
+
+
+def test_a_course_with_two_degrees_brings_its_usual_roles(newcomer):
+    page = app()
+    page.selectbox[0].select("B.Pharm + MBA (Pharmaceutical Technology)").run()
+    assert page.selectbox[1].value == "Pharmacy" and page.number_input[0].value == 5
+    assert page.selectbox[2].value == "Pharmaceutical Technology and Management"
+    page.selectbox[3].select(clock.today_local().year + 2).run()
+    press(page, "Continue")
+    mine = config.profile()
+    assert mine["degree"] == "B.Pharm + MBA (Pharmaceutical Technology)"  # the name says the specialization
+    assert mine["degree_level"] == "masters" and mine["preferred_roles"][0] == "pharma_business"
 
 
 def test_suggested_roles_follow_the_studies_until_they_are_changed(newcomer):
@@ -327,7 +375,7 @@ def test_today_offers_to_read_a_day_that_was_missed(newcomer, monkeypatch):
 def test_a_pharmacy_student_is_told_that_the_field_is_new(newcomer):
     page = app()
     page.selectbox[0].select("B.Pharm").run()
-    assert "experimental" in page.info[0].value and "Adzuna" in page.info[0].value
+    assert "experimental" in page.info[0].value and "job feed" in page.info[0].value
     page.selectbox[0].select("BCA").run()
     assert not page.info
 

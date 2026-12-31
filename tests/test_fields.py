@@ -114,7 +114,7 @@ def test_pharmacy_titles(pharmacist, title, role):
         ("Quality Control Analyst", "quality_control"),
         ("QA Executive", "quality_assurance"),
         ("Production Trainee", "production"),
-        ("Marketing Intern", "pharma_sales"),
+        ("Marketing Intern", "pharma_business"),
         ("Scientist I", "lab_research"),
     ],
 )
@@ -181,3 +181,32 @@ def test_the_word_for_everything_else_is_the_one_in_stored_data(buddy_home):
     for pack in PACKS:
         text = yaml.safe_load(fields.path("roles", pack).read_text(encoding="utf-8"))
         assert any(rule["role"] == fields.OUTSIDE for rule in text["title"])
+
+
+def test_a_general_title_is_clear_at_a_company_that_only_makes_medicines(pharmacist):
+    assert roles.classify_role("Product Manager - CNS")[0] == fields.OUTSIDE
+    assert roles.classify_role("Product Manager - CNS", company_id="sun_pharma")[0] == "pharma_business"
+    assert roles.classify_role("EXECUTIVE", company_id="biocon")[0] == fields.OUTSIDE
+    form = "Company Overview\nRole Purpose\nAcademic Stream\nJob Responsibility and key Decisions"
+    assert (
+        roles.classify_role("EXECUTIVE", form, company_id="biocon")[0] == fields.OUTSIDE
+    )  # nothing to go by
+    role, why = roles.classify_role("EXECUTIVE", "Any graduate can apply. " * 10, company_id="biocon")
+    assert role == "other_pharma" and "neither" in why  # it says that it does not know
+    assert roles.classify_role("Senior Executive - HR", company_id="sun_pharma")[0] == fields.OUTSIDE
+    assert roles.classify_role("IT Product Manager", company_id="sun_pharma")[0] == fields.OUTSIDE
+
+
+@pytest.mark.parametrize(
+    ("title", "role"),
+    [
+        ("Regional Business Manager - Gurgaon", "pharma_sales"),
+        ("Team Member - BD&L", "pharma_business"),
+        ("Executive - MSTG", "formulation"),
+        ("Assistant Manager - IPQA", "quality_assurance"),
+        ("Technician - Coating Block A", "production"),
+        ("Executive/Sr.Executive- PSUR", "pharmacovigilance"),
+    ],
+)
+def test_the_shorthand_of_indian_drug_makers_is_read(pharmacist, title, role):
+    assert roles.classify_role(title, company_id="sun_pharma")[0] == role

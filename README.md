@@ -4,7 +4,7 @@ A free tool that helps students find jobs and internships they can really apply 
 
 1. **Job finder.** Collects internships and fresher roles, decides which ones fit your year, city and skills, and says why.
 2. **Resume.** Reads your resume (PDF, Word or text) and your public GitHub, and fits the resume to a job without inventing anything.
-3. **Company tracker.** Follows openings, layoffs, hiring news and headcount: about 100 tech companies or 60 pharma companies, by your field.
+3. **Company tracker.** Follows openings, layoffs, hiring news and headcount: about 100 tech companies or 65 pharma companies, by your field.
 4. **Radar.** Shows which roles and skills are rising or fading, and tests its own past calls in the open.
 5. **Coach.** Picks one skill to learn and up to three jobs to apply to each week.
 
@@ -12,8 +12,9 @@ A free tool that helps students find jobs and internships they can really apply 
 >
 > - **Computer Science and IT:** the rules for who may apply were checked on real posts only for a **second-year undergraduate**; for other
 >   years they are tested with made-up posts.
-> - **Pharmacy** (B.Pharm, M.Pharm, Pharm.D): **experimental**. No person has checked its results on real posts yet, and it finds few jobs,
->   because most Indian drug makers have no public job feed. You can help: see [CONTRIBUTING.md](CONTRIBUTING.md).
+> - **Pharmacy** (B.Pharm, B.Pharm + MBA in Pharmaceutical Technology, M.Pharm, Pharm.D): **experimental**. No person has checked its
+>   results on real posts yet. On 31 December 2026 it found 390 open pharma posts in India, but only 11 for people who have just
+>   graduated and none for students. You can help: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Set up
 
@@ -26,8 +27,9 @@ uv sync
 uv run buddy app open
 ```
 
-The app opens and asks for your degree, specialization and graduation year, your resume, and the jobs and cities you want. Then it finds
-your first jobs, which takes a few minutes. You can change every answer later on the **Preferences** page.
+The app opens and asks for your degree, specialization and graduation year, your college and school marks if you like, your resume, and
+the jobs and cities you want. Then it finds your first jobs, which takes a few minutes. You can change every answer later on the
+**Preferences** page, or go through the setup again from there.
 
 At the end you choose how new jobs come every day: a small window asks and you press **Start**, it happens by itself, or only when you press
 **Find new jobs**. This was tried on Windows only; on macOS and Linux it is untested. `uv run buddy daily` does the same by hand. On Windows, `uv run buddy app install` adds Career Buddy to the Start menu.
@@ -65,6 +67,7 @@ applications.
 | Source | Used for | Terms |
 |---|---|---|
 | Greenhouse, Lever, Ashby, SmartRecruiters and Workable public job-board APIs | Openings of about 80 tech and 23 pharma companies | Public posting APIs; links go to the original post |
+| Job feeds on the employers' own career sites | Openings in India at Sun Pharma, Cipla, Lupin, Biocon, Novo Nordisk, Apotex, Indegene, Lambda and Indoco | No key; each site's robots.txt is read first; links go to the original post |
 | [Himalayas](https://himalayas.app) remote jobs API | Remote roles open to India | Credit and link back; do not pass the data on |
 | [speedyapply/2027-AI-College-Jobs](https://github.com/speedyapply/2027-AI-College-Jobs) | International internships and new-grad roles | No licence file; do not pass the data on |
 | [Adzuna](https://www.adzuna.in) (optional, needs your own key) | More jobs in India. Adzuna promises a free key for trying it out but may ask you to choose a paid plan; do not pay just for this. Add the key at the end of the setup or on the **Preferences** page | Private use only |
@@ -78,7 +81,7 @@ LinkedIn, Naukri, Internshala, Indeed and Glassdoor are not scraped.
 
 ## Limits
 
-- It sees only companies with a public job-board API, plus the lists above. Most Indian campus hiring happens elsewhere.
+- It sees only companies with a public job board or job feed, plus the lists above. Most Indian campus hiring happens elsewhere.
 - Rules decide who can apply, and they can be wrong. Open the post before you apply. A post that asks for another field of study
   is not left out.
 - Company trends need about a month of daily runs.

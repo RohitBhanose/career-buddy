@@ -5,14 +5,16 @@ from __future__ import annotations
 import streamlit as st
 
 from career_buddy import background, config, fields
+from career_buddy.apply import forms
 from career_buddy.classify.pipeline import method_version
 from career_buddy.me import profile
 from dashboard import data, progress, questions, ui
 
 
 def save(values: dict) -> None:
-    before, field = method_version(), fields.active()
+    before, field, old = method_version(), fields.active(), data.profile()
     profile.save(values)
+    questions.keep_degree(old, values)
     if fields.active() != field:  # other employers and searches, so the stored posts are not enough
         data.use_field()
         background.start(background.FIRST)
@@ -63,6 +65,9 @@ def render() -> None:
     busy = sorting()
     mine = data.profile()
     with st.container(key="setup"):
+        if st.button("Go through the setup again", icon=":material/restart_alt:", disabled=busy):
+            profile.go_again({"field": fields.active(), "method": method_version()})
+            st.rerun()
         st.subheader("Your studies")
         studies = questions.studies(mine)
         st.subheader("Jobs you want")
@@ -70,6 +75,10 @@ def render() -> None:
         pressed = st.button("Save", type="primary", disabled=busy, key="save_preferences")
         if pressed and ui.save(lambda: save(studies() | wishes()), "Saved."):
             st.rerun()
+        st.subheader("Your education")
+        save_education = questions.education(forms.details())
+        if st.button("Save my education", type="primary"):
+            ui.save(save_education, "Saved.")
         st.subheader("New jobs every day")
         choose = questions.daily()
         if st.button("Save the daily choice", type="primary"):

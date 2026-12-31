@@ -5,6 +5,8 @@
 #   general: other fields use such a title too, so the post must also contain two different `field_words`.
 # vague and described: a title such as "Trainee - Analyst" says nothing on its own. Then the role whose
 #   words turn up most in the description wins, if at least three different ones do.
+# no_role: what a vague title gets at a company marked `own_field` in companies.yaml, when its text does not say more.
+#   With no text, or only the headings of an empty form, it stays outside.
 # Everything else is outside the field: laboratories and hospitals also hire software engineers and drivers.
 #
 # The rules were tuned by reading the titles of about 1,000 real postings on 2026-12-31. That is not the check
@@ -16,6 +18,11 @@ title:
     why: a people, finance, legal, office or IT role
     match: '\b(recruit(er|ing|ment)|talent (acquisition|partner|community)|human resources|hr (manager|intern|executive|business|specialist|associate|trainee)|payroll|accountant|accounting|accounts? (payable|receivable)|finance|financial|tax|legal|counsel|paralegal|procurement|purchas(e|ing)|buyer|receptionist|office (manager|assistant)|(executive|administrative) assistant|driver|courier|phlebotom\w+|housekeep\w+|janitor|customer (service|support|success)|call cent(er|re))\b'
     unless: '\bpharmac(y|ist)\b'
+  - role: pharma_business
+    why: the title names product, brand or business work
+    general: true
+    match: '\b(product (manager|executive|management|specialist|marketing)|manager[ -]+product|pmt|brand (manager|management|executive|associate|lead)|portfolio|business development|bd ?(&|and) ?(l|licensing|operations|portfolio)|licensing|alliance management|marketing|commercial (manager|excellence|strategy|lead|operations|analyst|executive|associate|trainee|intern)|(corporate|business|brand|commercial|launch) (strategy|planning)|new product (development|introduction|launch)|market (research|intelligence|analyst|insights?)|customer insights?|competitive intelligence|(healthcare|life sciences?|pharma\w*) (consultant|consulting|strategy|analyst)|management (trainee|associate)|project management|project manager)\b'
+    unless: '\b(it|it&d|sap|software|digital|platform|agentic|ai|data|cloud|web|procurement|purchase|finance|accounting|hr|clinical|study|site|regulatory|medical|safety|cmc|toxicology|engineer(ing)?|engg|manufacturing|mfg|process|art|api production|gbs|plm|social media|sales|market access)\b'
   - role: not_tech
     why: a software, data platform or IT role
     match: '\b(software|full[- ]?stack|front[- ]?end|back[- ]?end|java(script)?|python developer|react|dev ?ops|sre|sdet|selenium|(automation|manual|qa) tester|cloud|(data|ml|ai|machine learning|platform|network|security|systems?|test|qa automation|automation) engineer(ing)?|(web|mobile|application|applications|salesforce|sap|bi|etl|power ?bi|oracle|servicenow) (developer|architect|administrator|consultant)|data warehous\w+|solutions? architect|scrum master|product (manager|owner|design(er)?)|ux|ui|it (support|manager|specialist|analyst|administrator|engineer|technician|infrastructure|business|security|test)|help ?desk|cyber\w*|infrastructure|ml (post ?doc|phd|intern|researcher)|ai (researcher|scientist)|applied ai|data integration)\b|\.net\b|[-–] it\b'
@@ -31,18 +38,18 @@ title:
 
   # --- selling comes first: "Business Development, Toxicology" sells toxicology ---
   - role: pharma_sales
-    why: the title names selling or marketing
+    why: the title names selling
     general: true
-    match: '\b(business development|medical (sales )?representative|pharmaceutical representative|sales|(territory|area|regional sales|zonal|district|key account|clinical account|account|brand|marketing|commercial) (manager|executive|officer|specialist|representative|lead)|kam|marketing (manager|executive|associate|intern|director)|(digital|hcp|patient) marketing|commercial lead)\b'
+    match: '\b(business development|first line manager|regional business manager|sfe|medical (sales )?representative|pharmaceutical representative|sales|(territory|area|regional sales|national sales|zonal|district|key account|clinical account|account|brand|marketing|commercial) (manager|executive|officer|specialist|representative|lead)|kam|marketing (manager|executive|associate|intern|director)|(digital|hcp|patient) marketing|commercial lead)\b'
     unless: '\b(market access|sales (operations|systems) analyst)\b'
 
   # --- drug safety and its neighbours ---
   - role: medical_writing
     why: the title names medical or scientific writing
-    match: '\b((medical|regulatory|scientific|clinical|safety|publications?) (writer|writing|editor|copywriter|communications?)|medcomms|publications? (manager|specialist|lead))\b'
+    match: '\b((medical|regulatory|scientific|clinical|safety|publications?) (writer|writing|editor|copywriter|communications?|comms)|medcomms|publications? (manager|specialist|lead))\b'
   - role: pharmacovigilance
     why: the title names drug safety
-    match: '\b(pharmaco[- ]?vigilance|drug safety|patient safety (associate|specialist|scientist|officer|physician|intern)|safety (data|scientist|physician|surveillance|reporting|case|writer|specialist)|(local|area) safety officer|icsr|pv|qppv|case process(ing|or)|signal (management|detection)|aggregate report\w*|argus)\b'
+    match: '\b(pharmaco[- ]?vigilance|drug safety|patient safety (associate|specialist|scientist|officer|physician|intern)|safety (data|scientist|physician|surveillance|reporting|case|writer|specialist)|(local|area) safety officer|icsr|pv|qppv|case process(ing|or)|signal (management|detection)|psurs?|psmf|clinical safety|aggregate report\w*|argus)\b'
     unless: '\bhealth (and|&) safety\b'
   - role: medical_coding
     why: the title names medical coding
@@ -50,10 +57,10 @@ title:
   - role: quality_assurance
     why: the title names quality assurance
     general: true
-    match: '\b(quality assurance|qa)\b'
+    match: '\b(quality assurance|i?p?qa|cqa)\b'
   - role: regulatory_affairs
     why: the title names regulatory work
-    match: '\b(regulatory|dossier|ectd|submissions? (specialist|manager|publisher|associate|support)|mlr|labell?ing|cmc|ra (associate|specialist|manager|officer|executive))\b'
+    match: '\b(regulatory|dossier|ectd|submissions? (specialist|manager|publisher|associate|support)|mlr|labell?ing|cmc|ra (associate|specialist|manager|officer|executive))\b|[-–] ra$'
   - role: clinical_data
     why: the title names clinical data, statistics or programming
     match: '\b(clinical (data|database|programm\w+|sas|r data)|ecrf|biostatistic\w*|(statistical|sas|clinical|sdtm|pk) programm\w+|programmer\b.*\b(sas|sdtm|adam|r prog\w*|macros|anonymi[sz]ation)|statistician|sas developer|data management (associate|specialist|manager)|edc|cdisc|sdtm|pharmacometric\w*|real[- ]world (data|evidence)|epidemiolog\w+|(principal|senior|lead|study lead) programmer)\b'
@@ -65,7 +72,7 @@ title:
     match: '\b(medical (affairs|information|science liaison|liaison|advis[eo]r|director|monitor|manager|reviewer|review|scientific liaison|excellence)|msl|scientific (affairs|advis[eo]r|liaison|engagement)|drug information|medical (associate|executive|intern))\b'
   - role: clinical_research
     why: the title names clinical trials
-    match: '\b(clinical (research|trials?|operations|(lead )?project|regional project|study|site|supply|supplies|scientist|development|pharmacolog\w+|monitor\w*|associate|quality|outsourcing|documentation|document|proposal)|cra|crc|ctas?|study (coordinator|manager|start[- ]?up|director)|start[- ]?up (lead|specialist|manager|associate)|trial (master file|manager|coordinator)|etmf|tmf|site (coordinator|operations|contracts?|budget|activation|management)|(central|rbqm) monitoring|rbqm|feasibility (manager|associate|specialist)|(sub-?)?investigator|research coordinator|bioequivalence|ba/be|gcp|badań klinicznych)\b'
+    match: '\b(clinical (research|science|trials?|operations|(lead )?project|regional project|study|site|supply|supplies|scientist|development|pharmacolog\w+|monitor\w*|associate|quality|outsourcing|documentation|document|proposal)|cra|crc|ctas?|study (coordinator|manager|start[- ]?up|director)|start[- ]?up (lead|specialist|manager|associate)|trial (master file|manager|coordinator)|etmf|tmf|site (coordinator|operations|contracts?|budget|activation|management)|(central|rbqm) monitoring|rbqm|feasibility (manager|associate|specialist)|(sub-?)?investigator|research coordinator|bioequivalence|ba/be|gcp|badań klinicznych)\b'
     unless: '\bbioanalytical\b'
 
   # --- pharmacies ---
@@ -76,7 +83,7 @@ title:
   # --- making and testing medicines ---
   - role: formulation
     why: the title names formulation or product development
-    match: '\b(formulation|formulator|drug product|dosage forms?|drug delivery|pharmaceutical development|pharm science|product development (scientist|associate|pharma)|process development|conjugation development|f&d|fr&d|pre-?formulation|lyophili[sz]ation|technology transfer|tech transfer|msat)\b'
+    match: '\b(formulation|formulator|drug product|dosage forms?|drug delivery|pharmaceutical development|pharm science|product development (scientist|associate|pharma)|process development|conjugation development|f&d|fr&d|pre-?formulation|lyophili[sz]ation|technology transfer|tech transfer|msat|mstg)\b'
   - role: quality_control
     why: the title names testing or analysis
     general: true
@@ -84,12 +91,12 @@ title:
   - role: quality_assurance
     why: the title names quality systems or compliance
     general: true
-    match: '\b(quality (systems?|(& |and )?compliance|management|auditor|audit|officer|specialist|associate|manager|engineer|lead|operations|executive|intern|trainee|reviewer|coordinator|documentation)|head of (regional )?quality|responsible person|gxp|gmp|glp|inspection readiness|(process|cleaning|equipment|computer system) validation|validation (engineer|specialist|associate|executive|lead)|csv (engineer|specialist|consultant)|capa|qualified person|document control)\b'
+    match: '\b(quality (systems?|(& |and )?compliance|management|auditor|audit|officer|specialist|associate|manager|engineer|lead|operations|executive|intern|trainee|reviewer|coordinator|documentation)|head of (regional )?quality|(site |cluster |cmo )?quality (head|support|cluster)|cmo quality|qms|laboratory validation|responsible person|gxp|gmp|glp|inspection readiness|(process|cleaning|equipment|computer system) validation|validation (engineer|specialist|associate|executive|lead)|csv (engineer|specialist|consultant)|capa|qualified person|document control)\b'
     unless: '\bdata quality\b'
   - role: production
     why: the title names manufacturing of medicines
     general: true
-    match: '\b(production|manufacturing|bioprocess\w*|downstream|upstream|aseptic|fill[- ]?finish|granulation|tablet|packaging|api (plant|process)|drug substance|batch (record|release)|process (technician|scientist|chemist))\b'
+    match: '\b(production|manufacturing|mfg|parenteral|sterile operations?|osd|coating|packing|bioprocess\w*|downstream|upstream|aseptic|fill[- ]?finish|granulation|tablet|packaging|api (plant|process)|drug substance|batch (record|release)|process (technician|scientist|chemist))\b'
   - role: lab_research
     why: the title names laboratory or discovery research
     general: true
@@ -100,7 +107,8 @@ title:
     match: '\b(pharma(ceuticals?|ceutical sciences)?|biopharma\w*|life sciences?|clinical (specialist|support|manager|solutions)|biotech\w*|vaccin\w+)\b'
 
 field_words: '\b(pharma(ceuticals?|cy|cists?|cology)?|biopharma\w*|medicines?|drugs?|biotech\w*|clinical trials?|clinical research|therapeutics?|vaccines?|biologics?|c?gmp|glp|gxp|hplc|life sciences?|toxicology|microbiolog\w+|patients?|usfda|api manufacturing|bioanaly\w+|lc-?ms(/ms)?|biologicals?|small molecules?|large molecules?)\b'
-vague: '^\W*((senior|junior|sr|jr|lead|graduate|assistant|associate|trainee|intern|executive|analyst|officer|programmer|scientist|specialist|coordinator|apprentice|management|quality|i{1,3}|entry|level)\b[\s.,/&()–-]*)+$|\b(trainee|intern(ship)?|graduate entry|apprentice)\b'
+no_role: other_pharma
+vague: '^\W*((senior|junior|sr|jr|lead|graduate|assistant|associate|trainee|intern|executive|analyst|officer|programmer|scientist|specialist|coordinator|apprentice|technician|operator|manager|director|deputy|general|team|member|duputy|naps|grade|universal|evergreen|position|m\d|e\d|g\d+|\d+|management|quality|i{1,3}|entry|level)\b[\s.,/&()–-]*)+$|\b(trainee|intern(ship)?|graduate entry|apprentice)\b'
 described:
   pharmacovigilance: '\b(pharmacovigilance|adverse events?|icsrs?|meddra|case processing|drug safety|gvp|argus|narratives?)\b'
   clinical_research: '\b(clinical trials?|informed consent|good clinical practice|ich[- ]gcp|site (visits?|monitoring)|trial master file|study protocols?|investigators?|ethics committees?)\b'

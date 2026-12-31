@@ -118,11 +118,12 @@ def adapters() -> dict[str, BoardAdapter]:
     # Imported here because each adapter module imports the base class above.
     from career_buddy.sources.ashby import Ashby
     from career_buddy.sources.greenhouse import Greenhouse
+    from career_buddy.sources.jobfeed import JobFeed
     from career_buddy.sources.lever import Lever
     from career_buddy.sources.smartrecruiters import SmartRecruiters
     from career_buddy.sources.workable import Workable
 
-    return {a.name: a for a in (Greenhouse(), Lever(), Ashby(), SmartRecruiters(), Workable())}
+    return {a.name: a for a in (Greenhouse(), Lever(), Ashby(), SmartRecruiters(), Workable(), JobFeed())}
 
 
 def iter_board_companies() -> Iterator[dict]:

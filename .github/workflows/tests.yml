@@ -27,4 +27,10 @@ jobs:
           version: "0.13.15"
       - run: uv sync --locked
       - run: uv run --locked ruff check
-      - run: uv run --locked pytest
+      - name: Tests
+        shell: bash  # with this line a failing test is not hidden by the pipe
+        run: uv run --locked pytest 2>&1 | tee pytest.txt
+      - name: Name the failed tests on the summary page, which needs no account to read
+        if: failure() && hashFiles('pytest.txt') != ''
+        shell: bash
+        run: grep '^FAILED' pytest.txt | cut -c1-300 | sed 's/^/::error::/'

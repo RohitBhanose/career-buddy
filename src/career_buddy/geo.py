@@ -16,7 +16,8 @@ _MAJOR_CITIES = {
     "Hyderabad": ("hyderabad", "secunderabad", "hitec city", "hitech city", "gachibowli"),
     "Pune": ("pune", "hinjewadi", "hinjawadi"),
     "Chennai": ("chennai",),
-    "Mumbai": ("mumbai", "navi mumbai", "bombay", "thane", "powai", "andheri", "bkc"),
+    "Mumbai": ("mumbai", "navi mumbai", "bombay", "thane", "powai", "andheri", "bkc", "airoli",
+               "vikhroli", "santacruz", "lower parel"),
     "Delhi NCR": ("delhi ncr", "new delhi", "delhi", "gurugram", "gurgaon", "greater noida", "noida",
                   "faridabad", "ghaziabad", "ncr"),
 }  # fmt: skip
@@ -26,7 +27,7 @@ _OTHER_CITIES = {
     "Coimbatore": ("coimbatore",), "Indore": ("indore",), "Chandigarh": ("chandigarh",), "Mohali": ("mohali",),
     "Nagpur": ("nagpur",), "Lucknow": ("lucknow",), "Kanpur": ("kanpur",), "Surat": ("surat",),
     "Vadodara": ("vadodara", "baroda"), "Gandhinagar": ("gandhinagar", "gift city"), "Rajkot": ("rajkot",),
-    "Bhubaneswar": ("bhubaneswar", "bhubaneshwar"), "Visakhapatnam": ("visakhapatnam", "vizag"),
+    "Bhubaneswar": ("bhubaneswar", "bhubaneshwar"), "Visakhapatnam": ("visakhapatnam", "vishakapatnam", "vizag"),
     "Vijayawada": ("vijayawada",), "Mysuru": ("mysuru", "mysore"), "Mangaluru": ("mangaluru", "mangalore"),
     "Hubballi": ("hubballi", "hubli"), "Madurai": ("madurai",), "Tiruchirappalli": ("tiruchirappalli", "trichy"),
     "Bhopal": ("bhopal",), "Patna": ("patna",), "Ranchi": ("ranchi",), "Raipur": ("raipur",),
@@ -34,6 +35,11 @@ _OTHER_CITIES = {
     "Jodhpur": ("jodhpur",), "Udaipur": ("udaipur",), "Agra": ("agra",), "Varanasi": ("varanasi",),
     "Meerut": ("meerut",), "Nashik": ("nashik",), "Aurangabad": ("aurangabad",), "Kolhapur": ("kolhapur",),
     "Sri City": ("sri city",), "Goa": ("goa", "panaji"),
+    # Towns where medicines are made
+    "Halol": ("halol", "baska"), "Dadra and Silvassa": ("dadra", "silvassa"), "Baddi": ("baddi", "nalagarh"),
+    "Ankleshwar": ("ankleshwar", "panoli"), "Paonta Sahib": ("paonta sahib",), "Pithampur": ("pithampur",),
+    "Dewas": ("dewas",), "Tarapur": ("tarapur", "boisar"), "Sikkim": ("rangpo", "ranipool", "gangtok"),
+    "Haridwar": ("haridwar",),
 }  # fmt: skip
 MAJOR_CITIES = tuple(_MAJOR_CITIES)
 INDIAN_CITIES = (*MAJOR_CITIES, *sorted(_OTHER_CITIES))

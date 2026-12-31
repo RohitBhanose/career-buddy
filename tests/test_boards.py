@@ -175,3 +175,54 @@ def test_watchlist_boards_all_have_an_adapter(buddy_home):
     listed = list(iter_board_companies())
     assert len(listed) >= 25
     assert {c["board"]["provider"] for c in listed} <= set(adapters())
+
+
+# --- Job feeds on an employer's own site ----------------------------------------------------------
+
+ITEM = (
+    "<item><title>{title} ({place})</title><link>https://careers.acme.example/job/{n}/</link>"
+    "<description>&lt;p&gt;Batch records &amp;amp; GMP&lt;/p&gt;</description><g:id>{n}</g:id>"
+    "<g:location>{place}</g:location><g:expiration_date>2027-01-30</g:expiration_date></item>"
+)
+PLACES = ("Halol, GJ, IN, 389350", "Gary, IN, US", "Colombo", "Mumbai, IN")
+
+
+def job_feed(
+    robots: str = "User-agent: *\nDisallow: /services/", start: str = ""
+) -> tuple[PoliteClient, list]:
+    items = "".join(ITEM.format(title="Officer - QA", place=place, n=n) for n, place in enumerate(PLACES))
+    feed = f'{start}<rss xmlns:g="http://base.google.com/ns/1.0"><channel>{items}</channel></rss>'
+    asked = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        asked.append(request.url.path)
+        return httpx.Response(200, text=robots if request.url.path == "/robots.txt" else feed)
+
+    return client_for(answer), asked
+
+
+def read_feed(client: PoliteClient):
+    place = {"id": "careers.acme.example", "filter": {"country": "in"}}
+    return fetch("jobfeed", client, **place)
+
+
+def test_a_job_feed_keeps_only_posts_that_name_india(buddy_home):
+    client, asked = job_feed()
+    result = read_feed(client)
+    assert result.ok and asked == ["/robots.txt", "/sitemal.xml"]
+    assert [job.location for job in result.jobs] == ["Halol, GJ, IN, 389350", "Mumbai, IN"]
+    first = result.jobs[0]
+    assert (first.title, first.country, first.description) == ("Officer - QA", "IN", "Batch records & GMP")
+    assert (
+        first.deadline is None and first.posted_at is None
+    )  # the feed's end date is only today plus thirty days
+
+
+def test_a_job_feed_is_left_alone_when_the_site_says_so(buddy_home):
+    client, asked = job_feed(robots="User-agent: *\nDisallow: /")
+    assert not read_feed(client).ok
+    assert asked == ["/robots.txt"]
+
+
+def test_a_job_feed_with_its_own_entities_is_refused(buddy_home):
+    assert not read_feed(job_feed(start='<!DOCTYPE x [<!ENTITY a "b">]>')[0]).ok

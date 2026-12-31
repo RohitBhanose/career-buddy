@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import time
-from datetime import timedelta
+from datetime import date, timedelta
 
 import httpx
 import pytest
@@ -493,3 +493,50 @@ def test_words_of_thanks_that_were_there_before_do_not_count(site):
         }
     )
     assert here.steps(here.helper(), 2)["state"] != "sent"
+
+
+# --- Education --------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("typed", "kept"),
+    [("8.4", "8.4"), ("8.4/10", "8.4"), ("9 CGPA", "9"), ("84 %", "84%"), ("84", "84%"), ("9.5%", "9.5%")],
+)
+def test_marks_are_kept_in_one_form(typed, kept):
+    assert forms.marks(typed) == kept
+
+
+@pytest.mark.parametrize("typed", ["0", "101", "11 cgpa", "84/10", "first class"])
+def test_what_cannot_be_a_mark_is_asked_again(typed):
+    with pytest.raises(ValueError, match="not a mark"):
+        forms.marks(typed)
+
+
+def test_education_is_checked_and_leaves_the_other_details_alone(buddy_home):
+    today = date(2026, 12, 31)
+    forms.save_details(MINE)
+    forms.save_education({"cgpa": "84", "class10_year": "2019", "class12_year": "2021"}, today)
+    assert forms.details() == MINE | {"cgpa": "84%", "class10_year": "2019", "class12_year": "2021"}
+    for wrong in ({"class12_year": "2018"}, {"class10_year": "2030"}, {"class10_year": "last year"}):
+        with pytest.raises(ValueError, match=r"year|class 10"):
+            forms.save_education({"class10_year": "2019"} | wrong, today)
+    forms.save_education({"cgpa": ""}, today)
+    assert "cgpa" not in forms.details()
+
+
+@pytest.mark.parametrize(
+    ("label", "answer"),
+    [
+        ("Class 12 percentage", "88%"),
+        ("12th marks *", "88%"),
+        ("Percentage in 10th", "9.2"),
+        ("10th Standard Percentage", "9.2"),
+        ("CGPA/Percentage", "84%"),
+        ("CGPA", ""),  # a percentage is no answer to it
+        ("Marks", ""),
+        ("10 years of experience?", ""),
+    ],
+)
+def test_forms_that_ask_for_school_marks_are_answered(label, answer):
+    mine = {"cgpa": "84%", "class12_marks": "88%", "class10_marks": "9.2"}
+    assert forms.known_answer(forms.Question("q", label, "text", True), mine, {}) == answer

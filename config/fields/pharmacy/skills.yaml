@@ -101,3 +101,13 @@ skills:
   - {id: heor, name: Health economics, category: access, aliases: [heor, health economics and outcomes research, cost-effectiveness, cost effectiveness analysis, health technology assessment, hta submissions]}
   - {id: real_world_evidence, name: Real-world evidence, category: access, aliases: [real world evidence, real-world data, real world data, rwe, rwd, claims data]}
   - {id: veeva_vault, name: Veeva Vault, category: tool, aliases: [veeva, veeva crm, veeva vault rim]}
+
+  # --- product, marketing and business development ---
+  - {id: brand_management, name: Brand management, category: business, aliases: [brand plan, brand plans, brand planning, brand strategy, brand building, product management, product lifecycle management, product life cycle management]}
+  - {id: product_launch, name: Product launches, category: business, aliases: [product launch, new product launch, new product launches, launch planning, launch readiness, new product introduction]}
+  - {id: market_research, name: Market research, category: business, aliases: [market analysis, competitor analysis, competitive intelligence, market intelligence, iqvia, ims data, market insights]}
+  - {id: business_development, name: Business development, category: business, aliases: [in-licensing, out-licensing, licensing deals, deal evaluation, due diligence, alliance management]}
+  - {id: portfolio_management, name: Portfolio management, category: business, aliases: [portfolio strategy, product portfolio, portfolio planning, product selection]}
+  - {id: sales_forecasting, name: Sales forecasting, category: business, aliases: [sales forecast, sales forecasts, demand forecasting, sales analysis]}
+  - {id: marketing_campaigns, name: Marketing to doctors, category: business, aliases: [promotional inputs, promotional materials, promotional strategy, kol engagement, kol management, kol development, key opinion leaders, marketing strategy, marketing strategies, marketing campaigns]}
+  - {id: project_management, name: Project management, category: business, aliases: [project plans, project planning, project timelines, ms project, microsoft project, stakeholder management]}

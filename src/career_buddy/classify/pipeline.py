@@ -20,7 +20,7 @@ from career_buddy.storage.store import Store
 from career_buddy.text import short_hash
 
 # Change this whenever the rules in code change: every stored label is then worked out again.
-RULES_VERSION = "rules-v5"
+RULES_VERSION = "rules-v6"
 # Starting processes costs a few seconds, so only a first run or a change of rules uses them. Four leave
 # the computer free for other things.
 MANY, WORKERS = 1500, 4
@@ -48,7 +48,7 @@ def label_job(
         title, description, job.get("employment_type"), written.date() if written else today
     )
     decision = decide(job, needs, profile, today)
-    role, role_reason = roles.classify_role(title, description, job.get("department"))
+    role, role_reason = roles.classify_role(title, description, job.get("department"), job.get("company_id"))
     required, nice = skills.split_required(description)
     required = sorted(set(required) | set(skills.find_skills(title)))
     nice = sorted(set(nice) - set(required))

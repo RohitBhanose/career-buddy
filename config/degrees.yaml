@@ -15,4 +15,7 @@ degrees:
   - {name: MCA, level: masters, years: 2, field: Computer Applications}
   - {name: M.Pharm, level: masters, years: 2, field: Pharmacy}
   - {name: Pharm.D, level: masters, years: 6, field: Pharmacy}  # a first degree, but posts ask for it beside a Master's
+  - {name: MBA, level: masters, years: 2}
+  # One course that ends with both degrees, so that posts for either are open. The usual roles come from its second half.
+  - {name: B.Pharm + MBA (Pharmaceutical Technology), level: masters, years: 5, field: Pharmacy, specialization: Pharmaceutical Technology and Management}
   - {name: PhD, level: phd, years: 5}

@@ -6,11 +6,13 @@ name: Pharmacy
 word: pharma
 experimental: true
 note: >-
-  Most Indian drug makers have no public job feed, so few of their posts appear here. An Adzuna key can
-  add more, but Adzuna may ask for a paid plan. You can enter a key at the end of the setup or on the Preferences page.
+  Jobs come straight from Sun Pharma, Cipla, Lupin, Biocon and other employers that publish a job feed. Many Indian
+  drug makers do not, so look at their own sites too.
 
 fields:
   Pharmacy: [pharmacovigilance, clinical_research, regulatory_affairs, quality_control, quality_assurance, pharmacist]
+  Pharmaceutical Sciences: [formulation, quality_control, quality_assurance, regulatory_affairs, lab_research, clinical_research]
+  Pharmaceutical Technology: [pharma_business, regulatory_affairs, market_access, formulation, production]
 
 specializations:
   Pharmaceutics: [formulation, production, quality_assurance, regulatory_affairs, quality_control]
@@ -23,6 +25,8 @@ specializations:
   Clinical Research: [clinical_research, clinical_data, pharmacovigilance, medical_writing]
   Industrial Pharmacy: [production, formulation, quality_assurance, quality_control]
   Pharmacognosy: [lab_research, formulation, quality_control]
+  Pharmaceutical Technology: [formulation, production, quality_assurance, pharma_business]
+  Pharmaceutical Technology and Management: [pharma_business, market_access, regulatory_affairs, pharma_sales]
 
 roles:
   pharmacovigilance: drug safety
@@ -39,6 +43,7 @@ roles:
   medical_coding: medical coding
   pharmacist: pharmacist
   market_access: market access and health economics
+  pharma_business: product, marketing and business development
   pharma_sales: medical sales
   other_pharma: other pharma work
 

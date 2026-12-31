@@ -12,7 +12,7 @@ from career_buddy.apply import forms
 from career_buddy.coach import match
 from career_buddy.me import resume, skillset
 from career_buddy.me.pdf import PrintingFailed
-from dashboard import data, evidence, ui
+from dashboard import data, evidence, questions, ui
 
 PROOF_WORDS = {
     "job": "job",
@@ -169,11 +169,15 @@ def details_tab(mine: data.Me) -> None:
         with st.form("details", border=False):
             values = {
                 field: st.text_input(label, value=mine.details.get(field, ""), key=f"detail_{field}")
-                for field, label in forms.DETAIL_FIELDS.items()
+                for field, label in forms.CONTACT_FIELDS.items()
             }
             pressed = st.form_submit_button("Save my details", type="primary")
         if pressed:
-            ui.save(lambda: forms.save_details(values), "Details saved.")
+            ui.save(lambda: forms.save_details(forms.details() | values), "Details saved.")
+        st.subheader("Your education")
+        save_education = questions.education(mine.details)
+        if st.button("Save my education", type="primary"):
+            ui.save(save_education, "Education saved.")
     with right:
         st.subheader("Answers you gave before")
         saved = forms.saved_answers()

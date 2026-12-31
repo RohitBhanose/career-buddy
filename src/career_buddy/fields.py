@@ -82,6 +82,11 @@ def companies(pack: str | None = None) -> list[dict[str, Any]]:
     return load("companies", pack)["companies"]
 
 
+def own_companies(pack: str | None = None) -> frozenset[str]:
+    """Companies that do nothing but my field, such as a drug maker, so that a general title is clear there."""
+    return frozenset(company["id"] for company in companies(pack) if company.get("own_field"))
+
+
 def roles(pack: str | None = None) -> list[str]:
     """The roles of a field, without `OUTSIDE`."""
     return list(about(pack)["roles"])

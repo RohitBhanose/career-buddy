@@ -24,7 +24,7 @@ Two postings on the *same* board are never merged: a company that lists one titl
 **Fields of study.** Everything about one field is a pack in `config/fields/`: roles, skills, employers, study links, news feeds and search
 words. My profile names my field, and that chooses the pack. In the pharmacy pack a title that other fields use too, such as "Marketing
 Intern", counts only when the post also contains two different pharmacy words, and a title that says nothing, such as "Trainee - Analyst",
-is read from the description. The pharmacy rules were tuned by reading about 1,000 real titles on 31 December 2026. No person has checked
+is read from the description. At a company marked `own_field`, which only makes or tests medicines, neither is needed. The pharmacy rules were tuned by reading about 1,000 real titles on 31 December 2026. No person has checked
 their results on real posts, so the app calls that pack experimental.
 
 - **Role:** ordered patterns in the `roles.yaml` of my field on the title first, then on the description when the title is vague.

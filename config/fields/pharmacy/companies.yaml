@@ -1,7 +1,8 @@
 # Watchlist of the pharmacy pack. A board id is kept only after a live call returned postings that clearly
 # belong to the company. All checks were made on 2026-12-31 (India) against the public Greenhouse, Lever, Ashby and
-# SmartRecruiters APIs, for about 550 names. Most large Indian drug makers use systems without a public API,
-# so they are followed in the news only; their jobs come from the searches in field.yaml.
+# SmartRecruiters APIs, for about 550 names. Employers with the provider
+# `jobfeed` publish their jobs on their own site; about 130 site addresses were tried. The others are followed in the news only.
+# own_field: true for a company that only makes or tests medicines, so that "Executive - Quality Control" is clear there.
 # The keys and the counts in comments are explained in config/fields/computing/companies.yaml.
 
 companies:
@@ -169,11 +170,13 @@ companies:
     coverage: board
     active: true
   # --- Indian companies, news only ---
-  - id: sun_pharma
+  - id: sun_pharma  # own site; 315 / 226, India only
     name: Sun Pharma
     aliases: [Sun Pharmaceutical]
     type: product
-    coverage: news_only
+    board: {provider: jobfeed, id: careers.sunpharma.com, filter: {country: in}}
+    coverage: board
+    own_field: true
     active: true
   - id: dr_reddys
     name: "Dr. Reddy's"
@@ -181,17 +184,21 @@ companies:
     type: product
     coverage: news_only
     active: true
-  - id: cipla
+  - id: cipla  # own site; 78 / 20, India only
     name: Cipla
     aliases: []
     type: product
-    coverage: news_only
+    board: {provider: jobfeed, id: careers.cipla.com, filter: {country: in}}
+    coverage: board
+    own_field: true
     active: true
-  - id: lupin
+  - id: lupin  # own site; 66 / 43, India only
     name: Lupin
     aliases: []
     type: product
-    coverage: news_only
+    board: {provider: jobfeed, id: careers.lupin.com, filter: {country: in}}
+    coverage: board
+    own_field: true
     active: true
   - id: aurobindo
     name: Aurobindo Pharma
@@ -235,11 +242,13 @@ companies:
     type: product
     coverage: news_only
     active: true
-  - id: biocon
+  - id: biocon  # own site; 291 / 234, India only; most posts have no text
     name: Biocon
     aliases: [Biocon Biologics]
     type: product
-    coverage: news_only
+    board: {provider: jobfeed, id: careers.biocon.com, filter: {country: in}}
+    coverage: board
+    own_field: true
     active: true
   - id: divis
     name: "Divi's Laboratories"
@@ -350,11 +359,13 @@ companies:
     type: global_india_office
     coverage: news_only
     active: true
-  - id: novo_nordisk
+  - id: novo_nordisk  # own site; 633 / 28, India only
     name: Novo Nordisk
     aliases: []
     type: global_india_office
-    coverage: news_only
+    board: {provider: jobfeed, id: careers.novonordisk.com, filter: {country: in}}
+    coverage: board
+    own_field: true
     active: true
   - id: eli_lilly
     name: Eli Lilly
@@ -409,4 +420,35 @@ companies:
     aliases: []
     type: global_india_office
     coverage: news_only
+    active: true
+  - id: lambda  # own site; 8 / 8
+    name: Lambda Therapeutic Research
+    aliases: [Lambda CRO]
+    type: service
+    board: {provider: jobfeed, id: careers.lambda-cro.com, filter: {country: in}}
+    coverage: board
+    own_field: true
+    active: true
+  - id: indoco  # own site; 4 / 4
+    name: Indoco Remedies
+    aliases: []
+    type: product
+    board: {provider: jobfeed, id: careers.indoco.com, filter: {country: in}}
+    coverage: board
+    own_field: true
+    active: true
+  - id: indegene  # own site; 59 / 28, India only
+    name: Indegene
+    aliases: []
+    type: service
+    board: {provider: jobfeed, id: careers.indegene.com, filter: {country: in}}
+    coverage: board
+    active: true
+  - id: apotex  # own site; 59 / 11, India only
+    name: Apotex
+    aliases: []
+    type: global_india_office
+    board: {provider: jobfeed, id: careers.apotex.com, filter: {country: in}}
+    coverage: board
+    own_field: true
     active: true

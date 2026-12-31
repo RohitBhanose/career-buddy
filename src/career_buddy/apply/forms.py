@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import asdict, dataclass
+from datetime import date
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
@@ -18,7 +19,7 @@ from career_buddy.me import vault
 from career_buddy.text import fold, html_to_text, safe_url
 
 DETAILS, ANSWERS = "details.json", "answers.json"
-DETAIL_FIELDS = {
+CONTACT_FIELDS = {
     "name": "Full name",
     "email": "Email",
     "phone": "Phone",
@@ -27,11 +28,22 @@ DETAIL_FIELDS = {
     "linkedin": "LinkedIn",
     "github": "GitHub",
     "website": "Website or portfolio",
+}
+EDUCATION_FIELDS = {
     "university": "College or university",
     "degree": "Degree",
-    "cgpa": "CGPA",
     "graduation": "Graduation year",
+    "cgpa": "CGPA or percentage so far",
+    "class12_school": "Class 12 or diploma: school or college",
+    "class12_marks": "Class 12 or diploma: marks",
+    "class12_year": "Class 12 or diploma: year",
+    "class10_school": "Class 10: school",
+    "class10_marks": "Class 10: marks",
+    "class10_year": "Class 10: year",
+    "other_degree": "Another degree you have",
 }
+DETAIL_FIELDS = CONTACT_FIELDS | EDUCATION_FIELDS
+_MARKS = re.compile(r"(\d{1,3}(?:\.\d{1,2})?)\s*(%|percent|/\s*10|cgpa)?", re.IGNORECASE)
 # Sites whose rules forbid automation, or that this project does not touch. I apply there by hand.
 HANDS_OFF = (
     "linkedin.com",
@@ -52,6 +64,9 @@ _IDENTITY = re.compile(
     r"(?i)\b(?:gender|sex|race|racial|ethnic\w*|disabilit\w+|veteran|sexual orientation|religion|pronouns?|"
     r"caste|marital|date of birth|age|transgender|lgbt\w*)\b"
 )
+_TWELVE = r"(?:class )?(?:12th|12|xii|xiith|hsc|intermediate)(?: (?:standard|std|class|grade))?"
+_TEN = r"(?:class )?(?:10th|10|x|xth|ssc|sslc|matriculation)(?: (?:standard|std|class|grade))?"
+_MARKS_WORD = r"(?:marks|percentage|percent|score|aggregate|%)(?: ?\(?%\)?)?"
 # (what a question must look like, the detail that answers it)
 _KNOWN = (
     (r"^(?:legal |your |preferred )?first name$|^given name$", "first_name"),
@@ -67,6 +82,11 @@ _KNOWN = (
     (r"^(?:name of )?(?:school|college|university|institute)(?: name)?$|^college or university$", "university"),
     (r"^(?:current )?degree(?: name)?$", "degree"),
     (r"^(?:current |overall |your )?c?gpa(?: ?/ ?c?gpa)?(?: score)?$", "cgpa"),
+    (r"^(?:current |overall |your )?(?:c?gpa(?: ?/ ?| or )percentage|percentage(?: ?/ ?| or )c?gpa)$", "marks"),
+    (rf"^{_TWELVE} {_MARKS_WORD}$|^{_MARKS_WORD} (?:in|of) {_TWELVE}$", "class12_marks"),
+    (rf"^{_TEN} {_MARKS_WORD}$|^{_MARKS_WORD} (?:in|of) {_TEN}$", "class10_marks"),
+    (rf"^{_TWELVE} (?:passing year|year of passing|year)$|^year of passing {_TWELVE}$", "class12_year"),
+    (rf"^{_TEN} (?:passing year|year of passing|year)$|^year of passing {_TEN}$", "class10_year"),
     (r"^(?:expected )?(?:graduation year|year of graduation|graduation batch|passing year|year of passing)$", "graduation"),
 )  # fmt: skip
 
@@ -261,6 +281,34 @@ def save_details(values: dict[str, str]) -> None:
     )
 
 
+def marks(text: str) -> str:
+    """ "84 %" as "84%", and "8.4/10" as "8.4". Raises ValueError for what cannot be a mark."""
+    found = _MARKS.fullmatch(text.strip())
+    number, unit = (float(found.group(1)), (found.group(2) or "").lower()) if found else (0.0, "")
+    percent = unit in ("%", "percent") or (not unit and number > 10)
+    if not 0 < number <= (100 if percent else 10):
+        raise ValueError(
+            f"{text.strip()!r} is not a mark. Write a CGPA such as 8.4 or a percentage such as 84%."
+        )
+    return f"{found.group(1)}%" if percent else found.group(1)
+
+
+def save_education(values: dict[str, str], today: date) -> None:
+    """Check and keep what I typed about my education. My other details stay as they are."""
+    checked = {key: value.strip() for key, value in values.items()}
+    for key in ("cgpa", "class12_marks", "class10_marks"):
+        if checked.get(key):
+            checked[key] = marks(checked[key])
+    for key in ("class12_year", "class10_year"):
+        year = checked.get(key)
+        if year and not (re.fullmatch(r"\d{4}", year) and today.year - 60 <= int(year) <= today.year):
+            raise ValueError(f"{year!r} is not a year in which you can have finished school.")
+    school = [int(checked[key]) for key in ("class10_year", "class12_year") if checked.get(key)]
+    if len(school) == 2 and school[0] >= school[1]:
+        raise ValueError("Class 12 comes after class 10. Check the two years.")
+    save_details(details() | checked)
+
+
 def saved_answers() -> dict[str, dict[str, str]]:
     """Question (normalised) -> {"label": as asked, "answer": mine}."""
     return vault.read_json(ANSWERS, {})
@@ -301,6 +349,10 @@ def detail_answer(field: str, mine: dict[str, str]) -> str:
         return mine.get("name", "").split(" ")[0]
     if field == "last_name":
         return " ".join(mine.get("name", "").split(" ")[1:])
+    if field == "marks":
+        return mine.get("cgpa", "")
+    if field == "cgpa" and "%" in mine.get("cgpa", ""):
+        return ""  # a percentage is no answer to a question about the CGPA
     return mine.get(field, "")
 
 

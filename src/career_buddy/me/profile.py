@@ -21,7 +21,7 @@ from career_buddy.storage.store import replace_file
 
 SETUP = "setup.json"  # which step of the setup is open; the file goes when the setup is finished
 COPY = "profile_backup.yaml"
-FIRST_STEP, STEPS = "studies", ("studies", "skills", "wishes", "claude", "jobs")
+FIRST_STEP, STEPS = "studies", ("studies", "education", "skills", "wishes", "claude", "jobs")
 _HEADING = (
     "# About you. The setup wrote this file, and the Preferences page changes it.\n"
     "# It stays on this computer: git ignores it in the public copy.\n"
@@ -86,7 +86,10 @@ def studies(
         raise ValueError(f"The course must take between 1 and {len(student.ORDINALS)} years.")
     if specialization and specialization not in specializations(field):
         raise ValueError(f"{specialization} is not a specialization of {field}.")
-    parts = [course if known.get("field") else f"{course} {field}", specialization]
+    said = (
+        specialization if specialization != known.get("specialization") else None
+    )  # the course's name says it
+    parts = [course if known.get("field") else f"{course} {field}", said]
     return {
         "degree": ", ".join(part for part in parts if part),
         "course": course,
@@ -222,4 +225,14 @@ def go_to(step: str | None) -> None:
     elif step not in STEPS:
         raise ValueError(f"unknown setup step {step!r}")
     else:
-        vault.write_json(SETUP, {"step": step})
+        vault.write_json(SETUP, (vault.read_json(SETUP) or {}) | {"step": step})
+
+
+def go_again(before: Mapping[str, str]) -> None:
+    """Open the finished setup from its start. `before` is kept, to see at the end what my answers changed."""
+    vault.write_json(SETUP, {"step": FIRST_STEP, "before": dict(before)})
+
+
+def before() -> dict[str, str] | None:
+    """What `go_again` kept, or None during the first visit."""
+    return (vault.read_json(SETUP) or {}).get("before")

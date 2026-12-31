@@ -69,6 +69,7 @@ The daily run asks for the last three days only and gives up after two refusals.
 | Source | Address | Terms and limits |
 |---|---|---|
 | Greenhouse, Lever, Ashby, SmartRecruiters, Workable | see `companies.yaml` in `config/fields/*/` | Public posting APIs. Lever at most one request a second, Workable one every six seconds |
+| Employers' own job feeds (`jobfeed`) | `https://<careers site>/sitemal.xml` | No key. A feed for Google's job search on sites that run on SAP SuccessFactors. robots.txt is read before each visit |
 | Himalayas | `https://himalayas.app/jobs/api/search` | Documented API without a key. Credit, unchanged link, no passing on. Private |
 | Student list | `speedyapply/2027-AI-College-Jobs`: `INTERN_INTL.md`, `NEW_GRAD_INTL.md` | No licence file. Private |
 | Adzuna | `https://api.adzuna.com/v1/api/jobs/in/search/{page}` | Skipped: no key was provided. At most 25 calls a day. Private |
@@ -80,8 +81,11 @@ The daily run asks for the last three days only and gives up after two refusals.
 | Headcount | `data/curated/headcount.yaml` | Company fact sheets first, named news reports second, one link per number |
 
 **Pharmacy, checked on 31 December 2026.** About 550 names were tried on the public Greenhouse, Lever, Ashby and SmartRecruiters APIs. 23
-boards belong to a pharma employer and are used; 13 of them had a posting in India. Most large Indian drug makers use systems without a
-public API, so they are followed in the news only. Fierce Pharma, Fierce Biotech and Endpoints refuse unknown clients and are not used.
+boards belong to a pharma employer and are used; 13 of them had a posting in India. Then about 130 addresses of careers sites were tried
+for a job feed. Nine are used: Sun Pharma, Cipla, Lupin, Biocon, Novo Nordisk, Apotex, Indegene, Lambda and Indoco, with 602 open posts in
+India, of which 145 at Biocon were empty forms. careers.haleon.com refuses programs in its robots.txt and careers.syngeneintl.com turned the
+request down, so both are left alone. While searching, about 35 requests went to an RSS address under `/services/` before I had read that
+these sites' robots.txt closes that folder. It is not used. Other employers are followed in the news only. Fierce Pharma, Fierce Biotech and Endpoints refuse unknown clients and are not used.
 
 Not used: LinkedIn, Naukri, Internshala, Indeed and Glassdoor (their terms), Recruitee (needs a company token from February 2027),
 The Register (its robots.txt refuses unknown clients).

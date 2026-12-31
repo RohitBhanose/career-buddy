@@ -14,6 +14,7 @@ import streamlit as st
 
 from career_buddy import clock, config, geo, llm_usage, providers, schedule
 from career_buddy import fields as packs
+from career_buddy.apply import forms
 from career_buddy.coach import match
 from career_buddy.http import PoliteClient
 from career_buddy.llm import LLM, service_name, try_model
@@ -34,7 +35,7 @@ def _place(options: list, value: Any) -> int | None:
 
 def studies(mine: dict[str, Any]) -> Answers:
     degrees, today = profile.degrees(), clock.today_local()
-    left, right = st.columns([2, 3])
+    left, right = st.columns([3, 2])
     names = list(degrees)
     course = left.selectbox("Degree", names, index=_place(names, mine.get("course")), placeholder="Choose")
     known = degrees.get(course, {})
@@ -48,11 +49,15 @@ def studies(mine: dict[str, Any]) -> Answers:
         key=f"field_{len(fields)}",
     )
     special = [NONE_CHOSEN, *profile.specializations(field)]
+    # Some courses are a specialization by themselves. My own earlier choice comes first.
+    usual_special = (
+        mine.get("specialization") if course == mine.get("course") else known.get("specialization")
+    )
     chosen = st.selectbox(
         "Specialization",
         special,
-        index=_place(special, mine.get("specialization")) or 0,
-        key=f"specialization_{packs.pack_of(field)}",
+        index=_place(special, usual_special or mine.get("specialization")) or 0,
+        key=f"specialization_{packs.pack_of(field)}_{known.get('specialization', '')}",
         help="It decides which roles are suggested to you. You can change them in a moment.",
     )
     left, right = st.columns([2, 3])
@@ -86,6 +91,38 @@ def studies(mine: dict[str, Any]) -> Answers:
         with st.container(key="said_back"):
             st.markdown(profile.stage_words(values, today))
     return answers
+
+
+def keep_degree(before: dict[str, Any], values: dict[str, Any]) -> None:
+    """My details for forms follow the degree and year chosen here, whenever those change."""
+    if any(before.get(key) != values[key] for key in ("degree", "graduation_year")):
+        now = {"degree": values["degree"], "graduation": str(values["graduation_year"])}
+        forms.save_details(forms.details() | now)
+
+
+def education(mine: dict[str, str]) -> Callable[[], None]:
+    """College, marks and school, all optional. Returns what checks and saves them."""
+    fields, values = forms.EDUCATION_FIELDS, {}
+
+    def ask(place: Any, key: str, label: str, example: str = "") -> None:
+        values[key] = place.text_input(
+            label, mine.get(key, ""), placeholder=example or None, key=f"education_{key}", max_chars=120
+        )
+
+    ask(st, "university", fields["university"])
+    left, right = st.columns([3, 2])
+    ask(left, "degree", fields["degree"])
+    ask(right, "graduation", fields["graduation"])
+    ask(st.columns([2, 3])[0], "cgpa", fields["cgpa"], "8.4 or 84%")
+    for key, title in (("class12", "Class 12 or diploma"), ("class10", "Class 10")):
+        with st.container(key=f"school_{key}"):
+            st.markdown(f"**{title}**")
+            school, marks, year = st.columns([3, 1.3, 1])
+            ask(school, f"{key}_school", "School or college" if key == "class12" else "School")
+            ask(marks, f"{key}_marks", "Marks", "8.4 or 84%")
+            ask(year, f"{key}_year", "Year")
+    ask(st, "other_degree", fields["other_degree"], "Degree, college, year")
+    return lambda: forms.save_education(values, clock.today_local())
 
 
 def wishes(mine: dict[str, Any]) -> Answers:

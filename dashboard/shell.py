@@ -55,6 +55,7 @@ def entry(address: str, waiting: dict[str, str], here: str) -> None:
 
 SETUP_STEPS = {
     "studies": "Your studies",
+    "education": "Your education",
     "skills": "Your skills",
     "wishes": "Jobs you want",
     "claude": "AI help, if you like",

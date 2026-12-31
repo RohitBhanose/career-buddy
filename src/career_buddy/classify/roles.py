@@ -16,6 +16,7 @@ from pathlib import Path
 from career_buddy import fields
 
 NAMED_IN_DESCRIPTION = 3  # different words of one role that a description must have
+SHORTEST_TEXT = 200  # characters; less than this is only the headings of a form
 
 
 def _rules() -> dict:
@@ -37,12 +38,14 @@ def _compiled(path: Path) -> dict:
         rules.append((rule["role"], rule["why"], compiled(rule["match"]), unless, rule.get("general", False)))
     mentions = {role: compiled(pattern) for role, pattern in raw.get("mentions", {}).items()}
     headline = {role: compiled(pattern) for role, pattern in raw.get("headline_mentions", {}).items()}
-    unknown = ({role for role, *_ in rules} | set(mentions) | set(headline)) - {
+    unknown = ({role for role, *_ in rules} | set(mentions) | set(headline) | {raw.get("no_role", fields.OUTSIDE)}) - {
         *fields.roles(pack), fields.OUTSIDE
     }  # fmt: skip
     if unknown:
         raise ValueError(f"{path} uses unknown roles: {sorted(unknown)}")
-    words = {key: compiled(value) for key, value in raw.items() if isinstance(value, str)}
+    words = {
+        key: compiled(value) for key, value in raw.items() if isinstance(value, str) and key != "no_role"
+    }
     described = {role: compiled(p) for role, p in raw.get("described", {}).items()}
     if odd := set(described) - set(fields.roles(pack)):
         raise ValueError(f"{path} describes unknown roles: {sorted(odd)}")
@@ -54,25 +57,36 @@ def _compiled(path: Path) -> dict:
 
 def rules_version() -> str:
     """Changes whenever roles.yaml changes, so stored counts can be redone."""
-    return hashlib.sha256(json.dumps(_rules()["raw"], sort_keys=True).encode("utf-8")).hexdigest()[:12]
+    text = json.dumps(_rules()["raw"], sort_keys=True)
+    if own := fields.own_companies():  # they change what a general title means
+        text += json.dumps(sorted(own))
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12]
 
 
-def classify_role(title: str, description: str = "", department: str | None = None) -> tuple[str, str]:
+def classify_role(
+    title: str, description: str = "", department: str | None = None, company_id: str | None = None
+) -> tuple[str, str]:
     """(role of my field or `fields.OUTSIDE`, short reason)."""
     rules = _rules()
     words = rules["words"]
     title = " ".join((title or "").split())
     department, description = department or "", description or ""
+    own = company_id in fields.own_companies()  # everything such a company posts belongs to my field
     for role, why, match, unless, general in rules["rules"]:
         found = match.search(title)
         if found and not (unless and unless.search(title)):
-            if general and not _speaks_of_field(words["field_words"], title, description):
+            if general and not (own or _speaks_of_field(words["field_words"], title, description)):
                 return fields.OUTSIDE, "a general title, and the description does not speak of this field"
             return role, f"title says '{found.group().strip().lower()}': {why}"
 
     if "generic_engineer" not in words:
         if words["vague"].search(title):
-            return _by_description(rules["described"], description)
+            role, why = _by_description(rules["described"], description)
+            # "EXECUTIVE" above an empty form, which one employer posts by the hundred, helps nobody.
+            says_something = len(description) >= SHORTEST_TEXT
+            if role == fields.OUTSIDE and own and says_something and "no_role" in rules["raw"]:
+                return rules["raw"]["no_role"], "neither the title nor the post says which work it is"
+            return role, why
         return fields.OUTSIDE, "title names no role of this field"
     # Computing has two kinds of titles that say nothing on their own, each with its own words.
     if words["business_analyst"].search(title):

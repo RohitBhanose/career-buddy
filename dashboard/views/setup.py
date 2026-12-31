@@ -1,4 +1,4 @@
-"""The first visit: five short steps from nothing to a list of jobs, without opening a file."""
+"""The first visit: six short steps from nothing to a list of jobs, without opening a file."""
 
 from __future__ import annotations
 
@@ -7,6 +7,8 @@ from collections.abc import Callable
 import streamlit as st
 
 from career_buddy import background, config, fields
+from career_buddy.apply import forms
+from career_buddy.classify.pipeline import method_version
 from career_buddy.me import profile
 from dashboard import data, evidence, progress, questions, shell, ui
 
@@ -33,6 +35,8 @@ def buttons(step: str, save: Callable[[], object] | None = None, label: str = "C
     with st.container(key="setup_buttons", horizontal=True):
         if place and st.button("Back", icon=":material/arrow_back:"):
             go(STEPS[place - 1])
+        if not place and profile.before() and st.button("Leave the setup", icon=":material/close:"):
+            finish()
         if st.button(label, type="primary", key=f"next_{step}"):
             try:
                 if save:
@@ -43,6 +47,16 @@ def buttons(step: str, save: Callable[[], object] | None = None, label: str = "C
                 go(STEPS[place + 1])
     if problem:
         st.error(ui.esc(problem))
+
+
+def finish() -> None:
+    """Close a setup that was opened again, and bring the stored jobs in line with the new answers."""
+    before = profile.before() or {}
+    if before.get("field") != fields.active():
+        background.start(background.FIRST)
+    elif before.get("method") != method_version():
+        background.start(background.SORT)
+    go(None)
 
 
 def studies() -> None:
@@ -60,10 +74,24 @@ def studies() -> None:
             values["preferred_roles"] = profile.suggested_roles(values["field"], values["specialization"])
         field = fields.active()
         profile.save(values)
+        questions.keep_degree(before, values)
         if fields.active() != field:
             data.use_field()
 
     buttons("studies", save)
+
+
+def education() -> None:
+    ui.header(
+        "Your education so far",
+        "Application forms in India often ask for this. Fill in what you like, and leave the rest empty.",
+    )
+    save = questions.education(forms.details())
+    st.caption(
+        "It stays in the `private` folder on this computer. It answers the same questions in application forms, "
+        "which you check before anything is sent. It is not added to your resume."
+    )
+    buttons("education", save)
 
 
 def skills() -> None:
@@ -113,7 +141,29 @@ def claude() -> None:
     buttons("claude", label="Continue" if on else "Continue without AI")
 
 
+def all_set() -> None:
+    """The end of a setup that was opened again: the jobs are already here."""
+    before = profile.before() or {}
+    if before.get("field") != fields.active():
+        text = "You chose another field, so its employers are read now. That takes a few minutes."
+    elif before.get("method") != method_version():
+        text = (
+            "Your stored jobs are sorted again with the new answers. The old list stays until that is done."
+        )
+    else:
+        text = "Your answers are saved."
+    ui.header("You are all set", text)
+    with st.container(key="setup_buttons", horizontal=True):
+        if st.button("Back", icon=":material/arrow_back:"):
+            go("claude")
+        if st.button("Open Career Buddy", type="primary", icon=":material/arrow_forward:"):
+            finish()
+
+
 def first_jobs() -> None:
+    if profile.before():
+        all_set()
+        return
     found = background.state()
     if found and found["kind"] != background.FIRST:
         found = None
@@ -178,4 +228,11 @@ def done(found: dict) -> None:
 step = profile.open_step() or profile.FIRST_STEP
 shell.setup_menu(step)
 with st.container(key="setup"):
-    {"studies": studies, "skills": skills, "wishes": wishes, "claude": claude, "jobs": first_jobs}[step]()
+    {
+        "studies": studies,
+        "education": education,
+        "skills": skills,
+        "wishes": wishes,
+        "claude": claude,
+        "jobs": first_jobs,
+    }[step]()
