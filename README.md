@@ -1,26 +1,61 @@
+<div align="center">
+
+<img src="dashboard/assets/icon.png" alt="" width="84">
+
 # Career Buddy
 
-A free tool that helps students find jobs and internships they can really apply for. It runs on your own computer.
+**Find jobs and internships you can really apply for, and see what to improve before you do.**
 
-1. **Job finder.** Collects internships and fresher roles, decides which ones fit your year, city and skills, and says why.
-2. **Resume.** Reads your resume (PDF, Word or text) and your public GitHub, and fits the resume to a job without inventing anything.
-3. **Company tracker.** Follows openings, layoffs, hiring news and headcount: about 150 tech companies or 70 pharma companies, by your field.
-4. **Radar.** Shows which roles and skills are rising or fading, and tests its own past calls in the open.
-5. **Check a job.** Paste a post you found on LinkedIn, Naukri or a notice board. It gets a match out of 100 and a list of what to improve
-   before you apply.
-6. **Coach.** Picks one skill to learn and up to three jobs to apply to each week.
+Free and open source, for students and recent graduates in India. It runs on your own computer.
 
-> **Early version**, for students and recent graduates **in India**.
->
-> - **Computer Science and IT:** the rules for who may apply were checked on real posts only for a **second-year undergraduate**; for other
->   years they are tested with made-up posts.
-> - **Pharmacy** (B.Pharm, B.Pharm + MBA in Pharmaceutical Technology, M.Pharm, Pharm.D): **experimental**. No person has checked its
->   results on real posts yet. On 31 December 2026 it found 390 open pharma posts in India, but only 11 for people who have just
->   graduated and none for students. You can help: see [CONTRIBUTING.md](CONTRIBUTING.md).
+[![Tests](https://github.com/RohitBhanose/career-buddy/actions/workflows/tests.yml/badge.svg)](https://github.com/RohitBhanose/career-buddy/actions/workflows/tests.yml)
+[![Licence: AGPL v3](https://img.shields.io/badge/licence-AGPL--3.0-0b6b50)](LICENSE)
+![Python 3.12 or newer](https://img.shields.io/badge/python-3.12%2B-0b6b50)
+
+[Set up](#set-up) · [What it does](#what-it-does) · [Who it is for](#who-it-is-for) · [Your data](#your-data-stays-with-you) · [Help out](#help-out)
+
+</div>
+
+![The page Check a job: a match of 66 out of 100, the skills the student has and lacks, and a list of what to improve](docs/images/check-a-job.png)
+
+<sub>The student and the job at Example Foods are made up.</sub>
+
+## What it does
+
+- **Finds jobs and internships.** It reads the job boards of 126 tech or 37 pharma employers, decides which posts fit your year, city and
+  skills, and says why.
+- **Checks any job you found.** Paste a post from LinkedIn, Naukri, Internshala or a college notice. You get a match out of 100 and a list of
+  what to improve before you apply, with the biggest gain first.
+- **Fits your resume to each job.** It reads your resume (PDF, Word or text) and your public GitHub, and never adds a claim they do not show.
+- **Lists internship programmes** that no job board carries, with fees and last dates.
+- **Keeps track** of what you applied for and when to follow up.
+- **Coaches you.** One skill to learn and up to three jobs to apply for each week.
+- **Watches the market.** Layoffs, hiring news and headcount, and which roles and skills are rising or fading.
+
+![The page Jobs: a list of openings with scores, and the chosen one beside it](docs/images/jobs.png)
+
+<sub>Openings collected on 31 December 2026 from public job boards, scored for a made-up student.</sub>
+
+## Who it is for
+
+| Your field | How far it is |
+|---|---|
+| Computer Science and IT | **Works best.** Who may apply was checked on real posts only for a second-year undergraduate. For other years it was tested with made-up posts |
+| Pharmacy: B.Pharm, B.Pharm + MBA (Pharmaceutical Technology), M.Pharm, Pharm.D | **Experimental.** No person has checked the results on real posts yet. On 31 December 2026 it found 412 open pharma posts in India: 12 for a new graduate and none that clearly took a student |
+| Other degrees | Not yet. A new field needs [only a folder of settings](CONTRIBUTING.md#add-a-field-of-study), no code |
+
+This is an early version. Windows is where it was used most. On macOS and Linux the automatic tests pass, but no person has tried the app.
 
 ## Set up
 
-You need [uv](https://docs.astral.sh/uv/) and git. uv installs the right Python by itself.
+You need two free programs, [git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/), which installs the right Python by itself. On Windows, open **PowerShell** and
+run this, then close PowerShell and open it again:
+
+```
+winget install Git.Git astral-sh.uv
+```
+
+Then, on any system:
 
 ```
 git clone https://github.com/RohitBhanose/career-buddy.git
@@ -29,12 +64,17 @@ uv sync
 uv run buddy app open
 ```
 
-The app opens and asks for your degree, specialization and graduation year, your college and school marks if you like, your resume, and
-the jobs and cities you want. Then it finds your first jobs, which takes a few minutes. You can change every answer later on the
-**Preferences** page, or go through the setup again from there.
+The app asks for your degree and graduation year, your resume, and the jobs and cities you want. Then it finds your first jobs. **This takes several
+minutes**, because it reads every employer's job board. You need no account and no key.
 
-At the end you choose how new jobs come every day: a small window asks and you press **Start**, it happens by itself, or only when you press
-**Find new jobs**. This was tried on Windows only; on macOS and Linux it is untested. `uv run buddy daily` does the same by hand. On Windows, `uv run buddy app install` adds Career Buddy to the Start menu.
+| Later | How |
+|---|---|
+| Open the app again | `uv run buddy app open` in the same folder. On Windows, `uv run buddy app install` adds it to the Start menu |
+| Get new jobs every day | Choose in the setup or under **Preferences**: by itself, a small window that asks first, or only when you press **Find new jobs**. Tried on Windows only |
+| Change your answers | The **Preferences** page |
+| Get the newest version | `git pull`, then `uv sync` |
+
+Something does not work? [Open an issue](https://github.com/RohitBhanose/career-buddy/issues) and say what you did and what you saw. Leave out your resume and keys.
 
 ## Your data stays with you
 
@@ -66,6 +106,12 @@ applications.
 
 ## Where the jobs and news come from
 
+Only from sources that let programs in: public job-board APIs, employers' own job feeds and open datasets.
+**LinkedIn, Naukri, Internshala, Indeed and Glassdoor are not scraped.** For a job you find there, use **Check a job**.
+
+<details>
+<summary><b>Every source and its terms</b></summary>
+
 | Source | Used for | Terms |
 |---|---|---|
 | Greenhouse, Lever, Ashby, SmartRecruiters and Workable public job-board APIs | Openings of about 110 tech and 25 pharma companies | Public posting APIs; links go to the original post |
@@ -80,7 +126,7 @@ applications.
 | [Indeed Hiring Lab](https://github.com/hiring-lab) | Job posting trends abroad | CC BY 4.0 |
 | Company fact sheets and named news reports | Headcount of five Indian IT companies | Each number links to its page |
 
-LinkedIn, Naukri, Internshala, Indeed and Glassdoor are not scraped.
+</details>
 
 ## Limits
 
@@ -90,12 +136,13 @@ LinkedIn, Naukri, Internshala, Indeed and Glassdoor are not scraped.
 - Company trends need about a month of daily runs.
 - The radar describes the present. Its tests did not beat simple guesses about the future, and it says so.
 
-More: [how it works](docs/METHODS.md), [a guided tour of the code](docs/EXPLAIN.md), [every source](docs/SOURCES.md),
-[decisions](docs/DECISIONS.md). These started as one student's notes, so they say "I" and mention files that are not in this copy.
-
 ## Help out
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). You do not need to code: checking whether jobs were sorted correctly helps a lot.
+You do not need to code. Checking whether jobs were sorted correctly helps a lot, above all in pharmacy. See [CONTRIBUTING.md](CONTRIBUTING.md) and the
+[roadmap](docs/ROADMAP.md).
+
+To read more: [how it works](docs/METHODS.md), [a guided tour of the code](docs/EXPLAIN.md), [every source](docs/SOURCES.md) and [decisions](docs/DECISIONS.md).
+These started as one student's notes, so they say "I" and mention files that are not in this copy.
 
 ## Licence
 
