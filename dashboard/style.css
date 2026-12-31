@@ -186,7 +186,9 @@ h1, h2, h3 { letter-spacing: -0.015em; text-wrap: balance; }
 }
 [class*="st-key-list_"] > * + * > [class*="st-key-jobrow_"],
 [class*="st-key-list_"] > * + * > [class*="st-key-eventrow_"],
-[class*="st-key-list_"] > * + * > [class*="st-key-pick"] { border-top: 1px solid var(--line); }
+[class*="st-key-list_"] > * + * > [class*="st-key-pick"],
+[class*="st-key-list_"] > * + * > [class*="st-key-programme_"] { border-top: 1px solid var(--line); }
+[class*="st-key-programme_"] { padding: 0.85rem 1rem; gap: 0.35rem; }
 [class*="st-key-jobrow_"] > * { width: auto !important; min-width: 0; }
 [class*="st-key-jobrow_"] > :nth-child(1) { grid-area: score; }
 [class*="st-key-jobrow_"] > :nth-child(2) { grid-area: main; }

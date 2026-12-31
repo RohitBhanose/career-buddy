@@ -13,7 +13,9 @@ Nothing here has a date.
 ## Next
 
 1. **More pharmacy jobs for students in India.** Nine employers with their own job feed were added, among them Sun Pharma, Cipla, Lupin
-   and Biocon, but nearly all their posts ask for experience. Sources with trainee jobs and internships are still missing.
-2. **Pharmacy out of experimental.** A pack is called experimental until at least 120 real postings have been checked by hand.
-3. **macOS and Linux tried by people.** The daily choice and the app window were used on Windows only.
-4. **Version 1.0.** After students from different courses have tried it. That has not happened yet.
+   and Biocon, but nearly all their posts ask for experience. A short list of internship programmes is
+   kept by hand. A feed of trainee jobs and internships that may be used is still missing.
+2. **More degrees.** A field of study needs only a pack in `config/fields/`, no new code.
+3. **Pharmacy out of experimental.** A pack is called experimental until at least 120 real postings have been checked by hand.
+4. **macOS and Linux tried by people.** The daily choice and the app window were used on Windows only.
+5. **Version 1.0.** After students from different courses have tried it. That has not happened yet.

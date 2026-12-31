@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import os
 import plistlib
 import sys
 from datetime import date, datetime
+from pathlib import Path
 
 import pytest
 
 from career_buddy import background, clock, config, morning, runlog, schedule
+from career_buddy.me import profile
 
 
 @pytest.fixture
@@ -28,6 +31,23 @@ def test_a_choice_is_kept_and_sets_the_entry(buddy_home, system):
     assert schedule.chosen()["collect"] == schedule.ASK and schedule.chosen()["at"] == "18:30"
     schedule.choose(schedule.OFF, "18:30")
     assert system == ["18:30", "removed"] and schedule.chosen()["collect"] == schedule.OFF
+
+
+def test_two_choices_in_one_tick_of_the_clock_are_both_seen(buddy_home, monkeypatch):
+    """The files are read again when their time changes, and a coarse clock gives two writes the same time."""
+    write, tick = Path.write_text, 1_800_000_000_000_000_000
+
+    def in_the_same_tick(self, *given, **named):
+        done = write(self, *given, **named)
+        os.utime(self, ns=(tick, tick))
+        return done
+
+    monkeypatch.setattr(Path, "write_text", in_the_same_tick)
+    for hours in (3, 5, 7):
+        config.choose_setting("daily", collect="ask" if hours == 5 else "off")
+        assert config.settings()["daily"]["collect"] == ("ask" if hours == 5 else "off")
+        profile.save({"study_hours_per_week": hours})
+        assert config.profile()["study_hours_per_week"] == hours
 
 
 def test_a_refused_entry_is_not_kept_as_a_choice(buddy_home, monkeypatch):

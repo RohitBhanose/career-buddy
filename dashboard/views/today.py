@@ -6,10 +6,11 @@ from datetime import timedelta
 
 import streamlit as st
 
-from career_buddy import background, fields
+from career_buddy import background, fields, internships
 from career_buddy.coach import match
 from career_buddy.reports import common
 from career_buddy.storage.store import Store
+from career_buddy.text import md_link
 from dashboard import data, progress, ui
 
 TOP = 5
@@ -109,6 +110,28 @@ def newest(key: data.Stamp, facts: dict) -> None:
         for job in found:
             ui.job_row(key, job, None, "today")
     st.page_link("views/jobs.py", label="See every job and filter them", icon=":material/list:")
+
+
+def programmes(key: data.Stamp) -> None:
+    """Internships that no job board carries. The student applies on the organisation's own page."""
+    found, portals = internships.programmes(key.today), internships.portals()
+    if not found and not portals:
+        return
+    st.subheader("Internship programmes")
+    st.caption("You apply on their own pages. Check the dates and fees there first, because they can change.")
+    with st.container(key="list_programmes"):
+        for entry in [*found, *portals]:
+            until = f" · **Apply by {common.day(entry['last_date'])}**" if entry.get("last_date") else ""
+            lines = [
+                f"**{md_link(entry['name'], entry['url'])}**, {ui.esc(entry['host'])}{until}",
+                *(ui.esc(entry[part]) for part in ("money", "when", "who") if entry.get(part)),
+            ]
+            read = f"Read on {common.day(entry['checked_at'])}"
+            if internships.is_old(entry, key.today):
+                read += ", so it may be out of date"
+            with st.container(key=f"programme_{entry['id']}"):
+                st.markdown(ui.md("  \n".join(lines)))
+                st.caption(read)
 
 
 def this_week(key: data.Stamp) -> None:
@@ -239,6 +262,7 @@ def render() -> None:
             newest(key, facts)
         else:
             best_matches(key, groups, facts)
+        programmes(key)
         digest(key)
     with side:
         if not key.public:

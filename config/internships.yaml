@@ -1,0 +1,56 @@
+# Internship programmes that a student applies to directly, and official portals. They have no job feed, so this list
+# is kept by hand. Every line was read on the organisation's own page on the date in `checked_at`, never on a blog.
+#
+# fields: the packs in config/fields/ whose students may apply.
+# last_date: only when the page states one for the coming round. After it the programme is no longer shown.
+# who, when, money: what the page says, in short. Say so when it does not say something.
+# money comes first in importance: a student must see a fee before applying.
+
+programmes:
+  - id: jncasr_srfp
+    name: Summer Research Fellowship 2027
+    host: JNCASR, Bengaluru
+    url: https://www.jncasr.ac.in/academic/fandeprogrammes/srfp
+    fields: [pharmacy, computing]
+    last_date: 2027-01-15
+    who: Students of pharmacy, science, engineering or medicine with 65% in class 10 and 12. The page names the years allowed for B.Tech and M.Sc., but not for pharmacy courses, so ask first.
+    when: Two months between April and July
+    money: Pays ₹12,500 a month and the train fare. Applying costs ₹500.
+    checked_at: 2026-12-31
+  - id: niper_hyderabad
+    name: Summer internship
+    host: NIPER Hyderabad
+    url: https://www.niperhyd.ac.in/summerinternship.html
+    fields: [pharmacy]
+    who: Students who have finished the first year of a degree, M.Pharm and MBA included. One of its departments is Pharmaceutical Management.
+    when: 1 June to 30 July, or six months from July. Applications all year; answers by 15 May.
+    money: You pay ₹10,000 for two months or ₹25,000 for six. No room is provided.
+    checked_at: 2026-12-31
+  - id: niper_hajipur
+    name: Internship, summer training or dissertation
+    host: NIPER Hajipur
+    url: https://niperhajipur.ac.in/summer-training/
+    fields: [pharmacy]
+    who: B.Pharm students with 75% or more, and M.Pharm students
+    when: 15 days to six months. Applications are read as they come in.
+    money: You pay a fee. The page does not say how much.
+    checked_at: 2026-12-31
+  - id: cdri_training
+    name: Training or dissertation for postgraduates
+    host: CSIR-CDRI, Lucknow
+    url: https://www.cdri.res.in/internship
+    fields: [pharmacy]
+    who: Postgraduate students with 55% in every exam since school
+    when: Four months to a year. Applications all year.
+    money: You pay ₹5,000 a month. A hostel bed, if one is free, is ₹50 a day.
+    checked_at: 2026-12-31
+
+# Official sites with many internships that offer programs no feed, so the app only links to their search.
+portals:
+  - id: aicte
+    name: National Internship Portal
+    host: AICTE, Government of India
+    url: https://internship.aicte-india.org/internships
+    fields: [pharmacy, computing]
+    who: Free for students. Type your subject or city into its search.
+    checked_at: 2026-12-31

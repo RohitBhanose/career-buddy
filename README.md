@@ -68,6 +68,7 @@ applications.
 |---|---|---|
 | Greenhouse, Lever, Ashby, SmartRecruiters and Workable public job-board APIs | Openings of about 80 tech and 23 pharma companies | Public posting APIs; links go to the original post |
 | Job feeds on the employers' own career sites | Openings in India at Sun Pharma, Cipla, Lupin, Biocon, Novo Nordisk, Apotex, Indegene, Lambda and Indoco | No key; each site's robots.txt is read first; links go to the original post |
+| Organisations' own pages, read by hand | Internship programmes for pharmacy and engineering students, with fees and last dates | A link to each page and the date it was read |
 | [Himalayas](https://himalayas.app) remote jobs API | Remote roles open to India | Credit and link back; do not pass the data on |
 | [speedyapply/2027-AI-College-Jobs](https://github.com/speedyapply/2027-AI-College-Jobs) | International internships and new-grad roles | No licence file; do not pass the data on |
 | [Adzuna](https://www.adzuna.in) (optional, needs your own key) | More jobs in India. Adzuna promises a free key for trying it out but may ask you to choose a paid plan; do not pay just for this. Add the key at the end of the setup or on the **Preferences** page | Private use only |

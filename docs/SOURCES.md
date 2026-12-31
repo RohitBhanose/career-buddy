@@ -70,6 +70,7 @@ The daily run asks for the last three days only and gives up after two refusals.
 |---|---|---|
 | Greenhouse, Lever, Ashby, SmartRecruiters, Workable | see `companies.yaml` in `config/fields/*/` | Public posting APIs. Lever at most one request a second, Workable one every six seconds |
 | Employers' own job feeds (`jobfeed`) | `https://<careers site>/sitemal.xml` | No key. A feed for Google's job search on sites that run on SAP SuccessFactors. robots.txt is read before each visit |
+| Internship programmes | `config/internships.yaml` | Kept by hand from each organisation's own page, with the date of reading. Nothing is fetched by the app |
 | Himalayas | `https://himalayas.app/jobs/api/search` | Documented API without a key. Credit, unchanged link, no passing on. Private |
 | Student list | `speedyapply/2027-AI-College-Jobs`: `INTERN_INTL.md`, `NEW_GRAD_INTL.md` | No licence file. Private |
 | Adzuna | `https://api.adzuna.com/v1/api/jobs/in/search/{page}` | Skipped: no key was provided. At most 25 calls a day. Private |
@@ -87,7 +88,8 @@ India, of which 145 at Biocon were empty forms. careers.haleon.com refuses progr
 request down, so both are left alone. While searching, about 35 requests went to an RSS address under `/services/` before I had read that
 these sites' robots.txt closes that folder. It is not used. Other employers are followed in the news only. Fierce Pharma, Fierce Biotech and Endpoints refuse unknown clients and are not used.
 
-Not used: LinkedIn, Naukri, Internshala, Indeed and Glassdoor (their terms), Recruitee (needs a company token from February 2027),
+Not used: LinkedIn, Naukri, Internshala, Indeed and Glassdoor (their terms), PharmaTutor, PharmaBharat, Biotecnika and Workday sites (their terms, read
+on 31 December 2026), the Science Academies' and the Indian Pharmacopoeia Commission's pages (they refused the request), Recruitee (needs a company token from February 2027),
 The Register (its robots.txt refuses unknown clients).
 
 ## AI services

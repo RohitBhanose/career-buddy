@@ -17,7 +17,6 @@ import yaml
 from career_buddy import config, geo, student
 from career_buddy import fields as packs
 from career_buddy.me import vault
-from career_buddy.storage.store import replace_file
 
 SETUP = "setup.json"  # which step of the setup is open; the file goes when the setup is finished
 COPY = "profile_backup.yaml"
@@ -142,9 +141,7 @@ def _line(key: str, value: Any) -> str:
 
 
 def _write(text: str) -> None:
-    temporary = path().with_suffix(".tmp")
-    temporary.write_text(text, encoding="utf-8", newline="\n")
-    replace_file(temporary, path())
+    config.replace_text(path(), text)
 
 
 def change(values: Mapping[str, Any]) -> bool:

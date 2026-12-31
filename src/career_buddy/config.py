@@ -14,6 +14,7 @@ import yaml
 _SAFE = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 _ROOT = Path(__file__).resolve().parents[2]  # worked out once: `home` is asked for thousands of times a page
 SECRET_NAMES = ("ADZUNA_APP_ID", "ADZUNA_APP_KEY", "ANTHROPIC_API_KEY", "AI_API_KEY")
+_STEP_NS = 1_000_000  # a millisecond, which every usual file system can tell apart
 LOCAL = "settings.local"  # choices made in the app, laid over settings.yaml and ignored by git
 
 
@@ -63,11 +64,19 @@ def settings() -> dict[str, Any]:
     return shipped | {part: shipped.get(part, {}) | values for part, values in chosen.items()}
 
 
-def _replace(path: Path, text: str) -> None:
-    """Write a file in one step, so that nothing ever reads half of it."""
+def replace_text(path: Path, text: str) -> None:
+    """Write a file in one step, so that nothing ever reads half of it.
+
+    Its time always moves on. A coarse clock gives two quick writes the same time, and then whoever keeps
+    the content until the time changes would go on using the older one.
+    """
+    from career_buddy.storage.store import replace_file  # here, because the store needs this module first
+
     temporary = path.with_name(f"{path.name}.{os.getpid()}.tmp")
     temporary.write_text(text, encoding="utf-8", newline="\n")
-    temporary.replace(path)
+    if path.exists() and temporary.stat().st_mtime_ns <= (before := path.stat().st_mtime_ns):
+        os.utime(temporary, ns=(before + _STEP_NS, before + _STEP_NS))
+    replace_file(temporary, path)
 
 
 def choose_setting(part: str, **values: Any) -> None:
@@ -75,7 +84,7 @@ def choose_setting(part: str, **values: Any) -> None:
     path = home() / "config" / f"{LOCAL}.yaml"
     chosen = (load_yaml(LOCAL) or {}) if path.exists() else {}
     chosen = chosen | {part: chosen.get(part, {}) | values}
-    _replace(
+    replace_text(
         path, "# Written by the app. Delete this file to go back to settings.yaml.\n" + yaml.safe_dump(chosen)
     )
 
@@ -114,7 +123,7 @@ def save_secret(name: str, value: str | None) -> None:
     path = home() / ".env"
     lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
     lines = [line for line in lines if line.partition("=")[0].strip() != name]
-    _replace(path, "".join(f"{line}\n" for line in [*lines, f"{name}={value or ''}"]))
+    replace_text(path, "".join(f"{line}\n" for line in [*lines, f"{name}={value or ''}"]))
 
 
 def secret_names_present() -> list[str]:
