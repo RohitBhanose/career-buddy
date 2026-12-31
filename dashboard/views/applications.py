@@ -84,7 +84,7 @@ def overview(tracked: list[dict], due: list[dict]) -> None:
             "Nothing tracked yet. Press **Track this job** on any job, or fill in the form.",
             "applications",
         )
-        st.page_link("views/jobs.py", label="Find a job to track", icon=":material/list:")
+        st.page_link("views/jobs.py", label="Find a job to track")
         return
     progress(tracked)
     st.subheader("Follow up")

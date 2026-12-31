@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import sys
 from datetime import date
+from pathlib import Path
 from typing import Annotated
 
 import typer
@@ -25,6 +26,8 @@ app.add_typer(db_app, name="db")
 app.add_typer(apply_app, name="apply")
 desktop_app = typer.Typer(help="Career Buddy as a Windows app.", no_args_is_help=True)
 app.add_typer(desktop_app, name="app")
+boards_app = typer.Typer(help="Company boards beyond the watchlist.", no_args_is_help=True)
+app.add_typer(boards_app, name="boards")
 console = Console()
 
 STATUS_WORDS = {
@@ -175,6 +178,22 @@ def db_rebuild() -> None:
     """Rebuild the DuckDB cache from the Parquet files."""
     for name, rows in rebuild().items():
         console.print(f"{name:22} {rows:>8,}")
+
+
+@boards_app.command("scan")
+def boards_scan(
+    extra: Annotated[Path | None, typer.Option(help="A CSV file with the columns provider, id, name")] = None,
+) -> None:
+    """Look for more public job boards with postings in India. Takes about half an hour; Ctrl+C is safe."""
+    from career_buddy import directory
+    from career_buddy.http import PoliteClient
+
+    with PoliteClient() as client:
+        found = directory.scan(directory.candidates(client, extra), client)
+    console.print(
+        f"{found['asked']:,} boards asked this month. {found['boards']:,} boards kept, "
+        f"with {found['in_india']:,} postings in India."
+    )
 
 
 @apply_app.command("add")

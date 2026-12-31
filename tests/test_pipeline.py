@@ -61,13 +61,24 @@ def test_every_collector_is_given_a_date_or_a_time_as_it_asks(store, monkeypatch
         hackernews,
         himalayas,
         hiring_lab,
+        hn_jobs,
         news_feeds,
         student_list,
         warn,
     )
 
-    targets = [(collect, "collect_boards"), (events, "build_events")]
-    sources = (adzuna, email_alerts, gdelt, hackernews, himalayas, hiring_lab, news_feeds, student_list)
+    targets = [(collect, "collect_boards"), (collect, "collect_directory"), (events, "build_events")]
+    sources = (
+        adzuna,
+        email_alerts,
+        gdelt,
+        hackernews,
+        himalayas,
+        hiring_lab,
+        hn_jobs,
+        news_feeds,
+        student_list,
+    )
     targets += [(module, "collect") for module in (*sources, headcount, warn)]
     called = []
     for module, name in targets:
@@ -85,7 +96,7 @@ def test_every_collector_is_given_a_date_or_a_time_as_it_asks(store, monkeypatch
         monkeypatch.setattr(module, name, fake)
     for _name, action in pipeline.collect_steps(store, client=None, now=clock.utcnow()):
         action()
-    assert len(called) == len(targets)
+    assert len(called) == len(targets) + 1  # the directory is read in two steps
 
 
 def test_steps_after_midnight_utc_still_see_their_run_log(store, monkeypatch):

@@ -86,6 +86,22 @@ def collect_steps(store: Store, client: PoliteClient, now: datetime) -> list[tup
 
         return collect_boards(store, client, now)
 
+    def indian_employers():
+        from career_buddy.collect import QUICK, collect_directory
+
+        return collect_directory(store, client, now, "keka_boards", QUICK)
+
+    def more_boards():
+        from career_buddy.collect import collect_directory
+        from career_buddy.directory import SCANNED
+
+        return collect_directory(store, client, now, "more_boards", SCANNED)
+
+    def hacker_news_jobs():
+        from career_buddy.sources import hn_jobs
+
+        return hn_jobs.collect(store, client, now)
+
     def student_list():
         from career_buddy.sources import student_list
 
@@ -146,9 +162,10 @@ def collect_steps(store: Store, client: PoliteClient, now: datetime) -> list[tup
         return hiring_lab.collect(store, client, now)
 
     steps = [
-        ("Company job boards", boards), ("Student list", student_list),
+        ("Company job boards", boards), ("Employers on Keka", indian_employers), ("Student list", student_list),
         ("Himalayas remote jobs", himalayas), ("Adzuna", adzuna),
-        ("Job-alert emails", emails), ("News feeds", feeds), ("GDELT news", gdelt),
+        ("Job-alert emails", emails), ("Hacker News jobs", hacker_news_jobs),
+        ("More company boards", more_boards), ("News feeds", feeds), ("GDELT news", gdelt),
         ("US layoff notices", warn), ("Build events", events), ("Headcount", headcount),
         ("Hacker News", hackernews), ("Indeed Hiring Lab", hiring_lab),
     ]  # fmt: skip

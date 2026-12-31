@@ -33,9 +33,9 @@ def buttons(step: str, save: Callable[[], object] | None = None, label: str = "C
     place = STEPS.index(step)
     problem = None
     with st.container(key="setup_buttons", horizontal=True):
-        if place and st.button("Back", icon=":material/arrow_back:"):
+        if place and st.button("Back"):
             go(STEPS[place - 1])
-        if not place and profile.before() and st.button("Leave the setup", icon=":material/close:"):
+        if not place and profile.before() and st.button("Leave the setup"):
             finish()
         if st.button(label, type="primary", key=f"next_{step}"):
             try:
@@ -154,9 +154,9 @@ def all_set() -> None:
         text = "Your answers are saved."
     ui.header("You are all set", text)
     with st.container(key="setup_buttons", horizontal=True):
-        if st.button("Back", icon=":material/arrow_back:"):
+        if st.button("Back"):
             go("claude")
-        if st.button("Open Career Buddy", type="primary", icon=":material/arrow_forward:"):
+        if st.button("Open Career Buddy", type="primary"):
             finish()
 
 
@@ -186,9 +186,9 @@ def first_jobs() -> None:
         "minutes. Nothing about you is sent to them.",
     )
     with st.container(key="setup_buttons", horizontal=True):
-        if st.button("Back", icon=":material/arrow_back:"):
+        if st.button("Back"):
             go("claude")
-        if st.button("Find my jobs", type="primary", icon=":material/search:"):
+        if st.button("Find my jobs", type="primary"):
             background.start(background.FIRST)
             st.rerun()
 
@@ -218,9 +218,11 @@ def done(found: dict) -> None:
     st.caption("Company news is still being collected and appears by itself.")
     with st.expander("Get more jobs in India with an Adzuna key"):
         questions.more_jobs()
+    with st.expander("Get internships from Internshala, LinkedIn and others by email"):
+        questions.job_alerts()
     st.subheader("New jobs every day")
     choose = questions.daily()
-    opened = st.button("Open Career Buddy", type="primary", icon=":material/arrow_forward:")
+    opened = st.button("Open Career Buddy", type="primary")
     if opened and ui.save(choose, "Career Buddy is ready."):
         go(None)
 

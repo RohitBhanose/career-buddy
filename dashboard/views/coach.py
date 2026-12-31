@@ -67,11 +67,12 @@ def three_jobs(key: data.Stamp, found: list, can_apply: int) -> None:
             f"{common.NOT_ENOUGH}: no open posting is marked as one you can apply for now.", "three_jobs"
         )
         return
-    ui.skill_key()
     with st.container(key="list_three"):
         for item, reason in found:
-            without_score = reason.split("; ", 1)[-1]  # the row already shows the score
-            ui.job_row(key, item.job, item, "coach", f"Why: {ui.esc(without_score)}")
+            # The row already shows the score and names the skills.
+            others = [part for part in reason.split("; ")[1:] if not part.startswith("you ")]
+            why = f"Why: {ui.esc('; '.join(others))}" if others else ""
+            ui.job_row(key, item.job, item, "coach", why, say_who=False)
     st.caption(
         f"Chosen from {can_apply:,} open postings you can apply for now. Nothing is sent until you approve it."
     )
@@ -162,7 +163,7 @@ def predictions(key: data.Stamp) -> None:
         )
         text += f" Next due on {common.day(first['resolves_on'])}: {ui.esc(name)}."
     st.markdown(text)
-    st.page_link("views/radar.py", label="See each prediction on the Radar", icon=":material/radar:")
+    st.page_link("views/radar.py", label="See each prediction on the Radar")
 
 
 def render() -> None:

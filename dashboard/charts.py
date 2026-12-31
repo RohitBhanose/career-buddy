@@ -13,9 +13,9 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-_LIGHT = {"first": "#0b8a6c", "second": "#cc4f14", "muted": "#51625b", "grid": "#dfe7e2", "ink": "#15241e"}
-_DARK = {"first": "#2fa98a", "second": "#dd6b2c", "muted": "#a3b8ae", "grid": "#2f463d", "ink": "#ebf2ed"}
-_FONT = "'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif"
+_LIGHT = {"first": "#0b6b52", "second": "#c8323f", "muted": "#54665d", "grid": "#d5e1da", "ink": "#14261e"}
+_DARK = {"first": "#5cc09b", "second": "#f27d78", "muted": "#a9beb2", "grid": "#30503f", "ink": "#eef3ec"}
+_FONT = "Bahnschrift, 'DIN Alternate', 'Segoe UI', system-ui, sans-serif"
 _ROW_HEIGHT = 30
 
 
@@ -48,8 +48,7 @@ def _finish(figure: go.Figure, height: int) -> go.Figure:
         margin={"l": 8, "r": 8, "t": 8, "b": 8},
         showlegend=False,
         dragmode=False,
-        bargap=0.42,
-        barcornerradius=4,
+        bargap=0.5,
         font={"family": _FONT, "size": 13, "color": tone["ink"]},
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",

@@ -211,10 +211,13 @@ def test_a_sent_application_cannot_be_approved_again(ready):
 
 
 def test_only_one_application_runs_at_a_time(ready, started):
-    package.report("g1", "filling", "Filling in the form.")
     app = open_job("g0")
     app.text_input(key="q_g0_notice").set_value("None").run()
     app.selectbox(key="q_g0_terms").set_value("Yes").run()
+    assert not button(app, "Approve and send").disabled
+    # Reported last: a helper that is silent for 25 seconds counts as stopped, and a busy computer needs that long.
+    package.report("g1", "filling", "Filling in the form.")
+    app.run()
     assert button(app, "Approve and send").disabled
     assert "another application is open" in check.rendered_text(app)
 

@@ -66,13 +66,22 @@ def _watchlist() -> list[dict]:
         return []
 
 
-def company_id_for(name: str) -> str:
-    """The watchlist id when the name or an alias matches exactly, else a slug of the name."""
-    wanted = fold(name)
+def watchlist_names() -> dict[str, str]:
+    """Every folded name and alias of the watchlist with its company id. The first company wins."""
+    names: dict[str, str] = {}
     for company in _watchlist():
-        if wanted in {fold(known) for known in [company["name"], *(company.get("aliases") or [])]}:
-            return company["id"]
-    return slugify(name) or short_hash(name)
+        for known in (company["name"], *(company.get("aliases") or [])):
+            names.setdefault(fold(known), company["id"])
+    return names
+
+
+def company_id_for(name: str, names: dict[str, str] | None = None) -> str:
+    """The watchlist id when the name or an alias matches exactly, else a slug of the name.
+
+    Whoever asks for many names passes `watchlist_names()`, so that it is worked out once.
+    """
+    names = watchlist_names() if names is None else names
+    return names.get(fold(name)) or slugify(name) or short_hash(name)
 
 
 @dataclass(frozen=True)

@@ -22,6 +22,7 @@ from career_buddy import background, clock, config, fields, llm_usage, pipeline,
 from career_buddy.apply import forms
 from career_buddy.classify import pipeline as classifier
 from career_buddy.me import profile, skillset, vault
+from career_buddy.sources import mailbox
 from career_buddy.storage.store import Store
 from dashboard import check, data, ui
 
@@ -308,6 +309,32 @@ def test_a_key_in_the_setup_switches_claude_on_and_is_never_shown(newcomer, monk
     assert config.secret("ANTHROPIC_API_KEY") is None and config.settings()["llm"]["provider"] == "none"
 
 
+def test_a_mailbox_is_tried_before_it_is_kept_and_its_password_is_never_shown(newcomer, monkeypatch):
+    refused = ["The mailbox did not accept this address and password."]
+
+    def try_mailbox(address, password, server):
+        assert (address, password, server) == ("me@gmail.com", "abcdefghijklmnop", "imap.gmail.com")
+        if refused:
+            raise mailbox.MailboxError(refused.pop())
+
+    monkeypatch.setattr(mailbox, "check", try_mailbox)
+    profile.save(profile.studies(*STUDIES))
+
+    def connect(address: str) -> AppTest:
+        page = check.open_page("views/preferences.py")
+        next(t for t in page.text_input if t.label == "Email address").input(address)
+        next(t for t in page.text_input if t.label.startswith("App password")).input("abcd efgh ijkl mnop")
+        return press(page, "Test and connect the mailbox")
+
+    assert "Outlook" in connect("me@outlook.com").error[0].value and not mailbox.is_on()
+    assert "did not accept" in connect("me@gmail.com").error[0].value and not mailbox.is_on()
+    page = connect("me@gmail.com")
+    assert mailbox.is_on() and not page.error
+    assert "abcdefgh" not in check.rendered_text(page) and "abcd efgh" not in check.rendered_text(page)
+    press(page, "Disconnect the mailbox")
+    assert not mailbox.is_on() and config.secret("MAIL_PASSWORD") is None
+
+
 def test_preferences_show_what_claude_used_and_why_it_failed(newcomer):
     profile.save(profile.studies(*STUDIES))
     config.save_secret("ANTHROPIC_API_KEY", "sk-ant-made-up")
@@ -488,9 +515,8 @@ def test_a_helper_that_dies_does_not_lose_the_sorting(buddy_home, monkeypatch):
     assert list(classifier._label_each([{"n": n} for n in range(5)], {}, TODAY, "x")) == [0, 1, 2, 3, 4]
 
 
-def test_every_page_of_the_menu_has_an_icon_and_a_place():
+def test_every_page_has_exactly_one_place_in_the_menu():
     from dashboard import shell
 
-    addresses = {address for _, _, address, _ in ui.PAGES}
-    placed = {address for _, group in shell.GROUPS for address in group} | {"data-health"}
-    assert addresses == placed == set(shell.ICONS)
+    addresses = sorted(address for _, _, address, _ in ui.PAGES)
+    assert addresses == sorted(address for group in shell.GROUPS for address in group)

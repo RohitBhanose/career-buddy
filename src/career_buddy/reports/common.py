@@ -22,6 +22,7 @@ NOT_ENOUGH = "Not enough data yet"
 STUDENT_LIST_URL = "https://github.com/speedyapply/2027-AI-College-Jobs"
 ADZUNA_URL = "https://www.adzuna.in"
 HIMALAYAS_URL = "https://himalayas.app"
+HACKER_NEWS_URL = "https://news.ycombinator.com/submitted?id=whoishiring"
 STALE_AFTER_DAYS = 2
 # Layoffs and freezes matter most to someone looking for work; funding rounds matter least.
 EVENT_ORDER = {
@@ -66,6 +67,8 @@ def source_note(job: dict) -> str:
         return f" · from the {md_link('speedyapply student list', STUDENT_LIST_URL)}"
     if job["source"] == "himalayas":
         return f" · via {md_link('Himalayas', HIMALAYAS_URL)}"
+    if job["source"] == "hackernews_jobs":
+        return f" · from {md_link('Hacker News', HACKER_NEWS_URL)}"
     if job["source"] == "manual":
         return " · added by you"
     return ""

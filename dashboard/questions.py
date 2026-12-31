@@ -19,7 +19,7 @@ from career_buddy.coach import match
 from career_buddy.http import PoliteClient
 from career_buddy.llm import LLM, service_name, try_model
 from career_buddy.me import profile, skillset
-from career_buddy.sources import adzuna
+from career_buddy.sources import adzuna, mailbox
 from career_buddy.storage.store import Store
 from dashboard import data, ui
 
@@ -79,7 +79,6 @@ def studies(mine: dict[str, Any]) -> Answers:
             f"**{ui.esc(field)} is new here and still experimental.** Its rules have not been checked by hand on "
             "enough real posts, so a job can be sorted wrongly. Read each post before you decide. "
             f"{ui.esc(packs.about(pack).get('note', ''), 400)}",
-            icon=":material/science:",
         )
 
     def answers() -> dict[str, Any]:
@@ -205,7 +204,7 @@ def more_jobs() -> None:
     """My own key for Adzuna, which knows many employers in India without a public job board."""
     if config.secret("ADZUNA_APP_ID") and config.secret("ADZUNA_APP_KEY"):
         st.markdown("Adzuna is **on**. Its jobs come with the next collection.")
-        if st.button("Remove the Adzuna key", icon=":material/delete:"):
+        if st.button("Remove the Adzuna key"):
             config.save_secret("ADZUNA_APP_ID", None)
             config.save_secret("ADZUNA_APP_KEY", None)
             st.rerun()
@@ -215,7 +214,7 @@ def more_jobs() -> None:
         left, right = st.columns(2)
         app_id = left.text_input("Application ID", type="password")
         app_key = right.text_input("Application key", type="password")
-        pressed = st.form_submit_button("Test the key and switch Adzuna on", icon=":material/key:")
+        pressed = st.form_submit_button("Test the key and switch Adzuna on")
     st.caption(
         "Optional. You get both by registering at [developer.adzuna.com](https://developer.adzuna.com/signup). Adzuna's "
         "[terms](https://developer.adzuna.com/docs/terms_of_service) promise a free key for trying it out, but you may "
@@ -237,6 +236,60 @@ def more_jobs() -> None:
 
     with st.spinner("Asking Adzuna whether the key works"):
         works = ui.save(add, "The key works. Adzuna is on.")
+    if works:
+        st.rerun()
+
+
+def job_alerts() -> None:
+    """My mailbox, for the alerts of sites that a program may not read itself."""
+    if mailbox.is_on():
+        st.markdown("Your mailbox is **connected**. New job alerts come with the next collection.")
+        if st.button("Disconnect the mailbox"):
+            config.save_secret("MAIL_ADDRESS", None)
+            config.save_secret("MAIL_PASSWORD", None)
+            st.rerun()
+        return
+    st.markdown(
+        "Most internships in India are on sites that Career Buddy may not read. They can write to you instead.\n\n"
+        "1. Switch on daily job alerts at [Internshala](https://internshala.com), [Unstop](https://unstop.com), "
+        "[LinkedIn](https://www.linkedin.com/help/linkedin/answer/a511279), "
+        "[Naukri](https://www.naukri.com/alert/custom) and [Indeed](https://in.indeed.com).\n"
+        "2. Make an app password for the mailbox they write to. For Gmail that is at "
+        "[myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords), after switching on 2-Step "
+        "Verification.\n"
+        "3. Fill in both here."
+    )
+    with st.form("mailbox", border=False, clear_on_submit=True):
+        left, right = st.columns(2)
+        address = left.text_input("Email address")
+        password = right.text_input("App password, not your normal one", type="password")
+        typed = st.text_input("Mail server (IMAP), only if your provider is not Gmail, Yahoo, iCloud or Zoho")
+        pressed = st.form_submit_button("Test and connect the mailbox")
+    st.caption(
+        "Optional. The mailbox is opened read-only. Only mails from job sites are read, and nothing in it is changed. "
+        "A mailbox made just for job alerts is the safest choice, because an app password opens all of its mail. "
+        "Both are saved in the file `.env` on this computer. New: no real alert was available to test with."
+    )
+    if not pressed:
+        return
+    # Google shows an app password in four groups; the spaces are not part of it.
+    address, password = address.strip(), "".join(password.split())
+    if not address or not password:
+        st.error("Fill in both the address and the app password.")
+        return
+
+    def add() -> None:
+        server = mailbox.server_for(address, typed)
+        try:
+            mailbox.check(address, password, server)
+        except mailbox.MailboxError as problem:
+            raise ValueError(str(problem)) from None
+        config.save_secret("MAIL_ADDRESS", address)
+        config.save_secret("MAIL_PASSWORD", password)
+        config.choose_setting("mailbox", server=server)
+
+    with st.spinner("Signing in to the mailbox"):
+        works = ui.save(add, "The mailbox is connected.")
     if works:
         st.rerun()
 
@@ -308,7 +361,7 @@ def ai_help() -> None:
         st.markdown(f"AI help is **on**, {how}. Model: {ui.esc(llm['model'])}.")
         _used(llm)
         _limit(llm)
-        if kind != "claude_cli" and st.button("Switch off and remove the key", icon=":material/delete:"):
+        if kind != "claude_cli" and st.button("Switch off and remove the key"):
             _off()
             st.rerun()
         return
@@ -332,7 +385,7 @@ def ai_help() -> None:
 def _claude_key(llm: dict[str, Any]) -> None:
     with st.form("claude_key", border=False, clear_on_submit=True):
         key = st.text_input("Anthropic API key", type="password", placeholder="sk-ant-...")
-        pressed = st.form_submit_button("Test the key and switch Claude on", icon=":material/key:")
+        pressed = st.form_submit_button("Test the key and switch Claude on")
     st.caption(
         "You make a key at [platform.claude.com](https://platform.claude.com/settings/keys) and pay Anthropic for "
         "what is used. The test is free."
@@ -361,7 +414,7 @@ def _other_key(service: providers.Service) -> None:
     with st.form(f"key_{service.id}", border=False, clear_on_submit=not other):
         url = st.text_input("Address", placeholder="https://api.example.org/v1") if other else service.url
         key = st.text_input(f"{'API' if other else service.name + ' API'} key", type="password").strip()
-        pressed = st.form_submit_button("Test the key", icon=":material/key:")
+        pressed = st.form_submit_button("Test the key")
     where = (
         f"Make a key on the [key page of {service.name}]({service.keys_page}). " if service.keys_page else ""
     )

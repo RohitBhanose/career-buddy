@@ -32,7 +32,7 @@ BOARD_GOOD_DAYS = 23  # 80% of 28 days, rounded up
 BOARD_HISTORY_DAYS = BOARD_PERIOD_DAYS + BOARD_GOOD_DAYS
 
 # Sources whose rows are private, or hand-picked for students, so they say nothing about the market.
-NOT_MARKET_SOURCES = ("student_list", "himalayas", "adzuna", "email", "manual")
+NOT_MARKET_SOURCES = ("student_list", "himalayas", "adzuna", "email", "hackernews_jobs", "manual")
 
 
 @dataclass(frozen=True)

@@ -1,4 +1,4 @@
-"""Import job-alert emails saved as `.eml` files in `inbox/`.
+"""Read job-alert emails: `.eml` files in `inbox/`, and my mailbox when I connected it (`mailbox.py`).
 
 Status: experimental: no real sample was available, so the rules below are general guesses.
 The email is untrusted data. No link is opened, no instruction is followed and tracking links are
@@ -12,7 +12,9 @@ import re
 from dataclasses import dataclass
 from datetime import datetime
 from email import policy
+from email.message import EmailMessage
 from email.parser import BytesParser
+from functools import partial
 from pathlib import Path
 
 from career_buddy import config
@@ -20,6 +22,7 @@ from career_buddy.geo import parse_location
 from career_buddy.ingest import Ingest, Saved
 from career_buddy.models import FetchResult, Job
 from career_buddy.runlog import record
+from career_buddy.sources import mailbox
 from career_buddy.sources.student_list import company_id_for
 from career_buddy.text import fold, html_to_text, safe_url, short_hash
 
@@ -37,6 +40,12 @@ _NOT_A_JOB = re.compile(
     r"(?i)^(view|see|search|apply|browse|find|manage|unsubscribe|update|create|read|open)\b|\bjobs\b"
 )
 _SEPARATOR = re.compile(r"\s+(?:-|–|—|\||·|•)\s+|\s*[·•|]\s*")
+# Links to one posting on the sites that send alerts. Internshala calls an internship just "Data Science".
+_POSTING = re.compile(
+    r"(?i)^https?://(?:[\w-]+\.)*(?:internshala\.com/(?:internship|job)/detail/|unstop\.com/(?:internships|jobs)/|"
+    r"linkedin\.com/(?:comm/)?jobs/view/|naukri\.com/job-listings-|indeed\.com/(?:rc/clk|viewjob|pagead/clk))"
+)
+_INTERNSHIP = re.compile(r"(?i)^https?://(?:[\w-]+\.)*(?:internshala|unstop)\.com/internships?/")
 _AT = re.compile(r"^(.+?)\s+(?:at|@)\s+(.+)$")
 _LINK_MARK = "\x02"
 
@@ -51,6 +60,13 @@ class Alert:
 
 def _looks_like_title(line: str) -> bool:
     return 0 < len(line) <= 150 and bool(_ROLE.search(line)) and not _NOT_A_JOB.search(line)
+
+
+def _is_title(label: str, url: str) -> bool:
+    """A job word in the label, or a link that can only lead to one posting."""
+    return _looks_like_title(label) or bool(
+        0 < len(label) <= 150 and _POSTING.match(url) and not _NOT_A_JOB.search(label)
+    )
 
 
 def _company_and_location(lines: list[str]) -> tuple[str, str | None] | None:
@@ -73,7 +89,7 @@ def _alert(label: str, following: list[str], url: str) -> Alert | None:
     elif rest:
         found = _company_and_location(rest)
     found = found or _company_and_location(following)
-    if not found or not _looks_like_title(title):
+    if not found or not _is_title(title, url):
         return None
     return Alert(title, found[0], found[1], url)
 
@@ -92,7 +108,7 @@ def _from_html(body: str) -> tuple[list[Alert], int]:
         if not line.startswith(_LINK_MARK):
             continue
         url, label = links[int(line[1:])]
-        if not safe_url(url) or not _looks_like_title(label):
+        if not safe_url(url) or not _is_title(label, url.strip()):
             continue
         following = []
         for later in lines[position + 1 : position + 3]:
@@ -127,15 +143,19 @@ def _from_text(body: str) -> tuple[list[Alert], int]:
     return alerts, skipped
 
 
-def read_email(path: Path) -> tuple[list[Alert], int]:
-    """Alerts found in one `.eml` file, and how many job links had to be skipped."""
-    with path.open("rb") as handle:
-        message = BytesParser(policy=policy.default).parse(handle)
+def read_message(message: EmailMessage) -> tuple[list[Alert], int]:
+    """Alerts found in one email, and how many job links had to be skipped."""
     part = message.get_body(preferencelist=("html", "plain"))
     if part is None:
         return [], 0
     body = part.get_content()
     return _from_html(body) if part.get_content_subtype() == "html" else _from_text(body)
+
+
+def read_email(path: Path) -> tuple[list[Alert], int]:
+    """The same for one `.eml` file."""
+    with path.open("rb") as handle:
+        return read_message(BytesParser(policy=policy.default).parse(handle))
 
 
 def _job(alert: Alert) -> Job:
@@ -152,40 +172,60 @@ def _job(alert: Alert) -> Job:
         country=country,
         remote=remote,
         url=alert.url,
+        employment_type="Internship" if _INTERNSHIP.match(alert.url) else None,
         private_only=True,
     )
 
 
+def _read_all(files: list[Path], mails: list[EmailMessage]) -> tuple[list[Alert], int, list[str]]:
+    """(alerts, job links that had to be skipped, what could not be read)."""
+    readers = [(path.name, partial(read_email, path)) for path in files]
+    readers += [("a mail in the mailbox", partial(read_message, mail)) for mail in mails]
+    alerts, skipped, unreadable = [], 0, []
+    for name, reader in readers:
+        try:
+            found, missed = reader()
+        except (OSError, LookupError, ValueError) as exc:
+            unreadable.append(f"{name}: {type(exc).__name__}")
+            continue
+        alerts += found
+        skipped += missed
+    return alerts, skipped, unreadable
+
+
 def collect(store, now: datetime, inbox: Path | None = None) -> Saved | None:
-    """Import every `.eml` file in `inbox/`. Returns None when there is none."""
-    inbox = inbox or config.home() / "inbox"
-    files = sorted(inbox.glob("*.eml"))
+    """Read `inbox/` and the mailbox. Returns None when there is neither a file nor a mailbox."""
+    files = sorted((inbox or config.home() / "inbox").glob("*.eml"))
     with record(FEED, store) as run:
-        if not files:
-            run.status, run.error = "skipped", "no .eml files in inbox/"
+        if not files and not mailbox.is_on():
+            run.status, run.error = "skipped", "no mailbox connected and no .eml files in inbox/"
             return None
-        jobs: dict[str, Job] = {}
-        skipped, unreadable = 0, []
-        for path in files:
+        mails, trouble = [], []
+        if mailbox.is_on():
             try:
-                alerts, missed = read_email(path)
-            except (OSError, LookupError, ValueError) as exc:
-                unreadable.append(f"{path.name}: {type(exc).__name__}")
+                mails = mailbox.messages(now)
+            except (mailbox.MailboxError, ValueError) as exc:
+                trouble.append(str(exc))
+        alerts, skipped, unreadable = _read_all(files, mails)
+        jobs: dict[str, Job] = {}
+        for alert in alerts:
+            try:
+                job = _job(alert)
+            except ValueError:
+                skipped += 1
                 continue
-            skipped += missed
-            for alert in alerts:
-                try:
-                    job = _job(alert)
-                except ValueError:
-                    skipped += 1
-                    continue
-                jobs.setdefault(job.job_id, job)
+            jobs.setdefault(job.job_id, job)
         result = FetchResult(ok=True, jobs=list(jobs.values()), rejected=skipped)
         with Ingest(store, now) as ingest:
             saved = ingest.save(FEED, SOURCE, result, snapshot=False)
         run.rows = saved.open_jobs
-        if unreadable or skipped:
-            run.status = "partial"
-            run.error = "; ".join([*unreadable, f"{skipped} job links without a company"])[:500]
+        trouble += unreadable
+        if skipped:
+            trouble.append(f"{skipped} job links without a company")
+        if mails and not alerts:  # the likeliest sign that a site writes its mails in a way not known here
+            trouble.append(f"no job found in {len(mails)} alert mails")
+        if trouble:
+            run.status = "partial" if jobs or files or mails else "failed"
+            run.error = "; ".join(trouble)[:500]
         return saved
     return None

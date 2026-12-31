@@ -27,7 +27,7 @@ FRESHNESS_BANDS = ((3, 15.0), (7, 12.0), (14, 9.0), (30, 6.0), (60, 3.0))
 # Without a posting date we only know when we first saw it, so it can earn at most half.
 FIRST_SEEN_ONLY_CAP = FRESHNESS_POINTS / 2
 # Sources whose rows must never be published (PUBLIC_MODE).
-PRIVATE_SOURCES = ("adzuna", "student_list", "himalayas", "email", "manual")
+PRIVATE_SOURCES = ("adzuna", "student_list", "himalayas", "email", "hackernews_jobs", "manual")
 
 # classify.eligibility's `location_fit` -> (points out of 15, what to tell the student)
 LOCATION_FIT = {

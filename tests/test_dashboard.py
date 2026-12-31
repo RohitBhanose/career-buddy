@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sys
-from datetime import timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -324,9 +324,24 @@ def test_a_row_shows_which_skills_i_have_am_learning_or_miss():
     score = match.Score(50.0, {}, ["sql", "python"], missing, "")
     item = match.ScoredJob({"job_id": "x"}, score)
     lines = ui.skill_line(item, {"python": 0.0, "sql": 0.5}).splitlines()
-    assert lines[:3] == [f"- {ui.HAVE} Python", f"- {ui.LEARNING} SQL", f"- {ui.MISSING} AWS"]
-    assert len(lines) == 2 + ui.MISSING_SHOWN + 1
-    assert "2 more you do not have" in lines[-1]
+    assert lines[:2] == [f"- **{ui.HAVE}** Python", f"- **{ui.LEARNING}** SQL"] and len(lines) == 3
+    named, _, more = lines[2].removeprefix(f"- **{ui.MISSING}** ").partition(" and ")
+    assert named.split(", ")[0] == "AWS" and len(named.split(", ")) == ui.MISSING_SHOWN
+    assert more == "2 more"
+    # On my own resume page nothing is cut short.
+    everything = ui.skill_items([("python", "have"), *((skill, None) for skill in missing)])
+    assert "more" not in everything and len(everything.splitlines()[1].split(", ")) == len(missing)
+
+
+def test_one_line_about_a_job_reads_as_a_sentence():
+    today = date(2026, 12, 31)
+    job = {"eligibility": "eligible_later", "posted_at": datetime(2026, 12, 29)}
+    assert ui.state_line(job, today) == ":green[You can apply later], posted 2 days ago"
+    assert ui.state_line(job | {"eligibility": "eligible_now"}, today) == (
+        ":yellow-background[You can apply now] posted 2 days ago"
+    )
+    assert ui.state_line(job | {"apply_by": date(2027, 1, 5)}, today).endswith(", **apply by 5 Jan 2027**")
+    assert "apply" not in ui.state(job, today, say_who=False)
 
 
 def test_a_row_says_so_when_no_skill_could_be_read():

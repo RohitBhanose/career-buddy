@@ -43,6 +43,9 @@ MARKERS = {
     "application company": "Zzappliedco",
     "application note": "Zzapplicationnote",
     "digest": "Zzdigesttext",
+    "forum title": "Zzforumtitle Engineer",
+    "forum company": "Zzforumco",
+    "forum url": "https://zzforumurl.example.com/1",
     "private run error": "Zzadzunarunerror",
     "public run error": "Zzpublicrunerror",
     "evaluation file": "Zzevaluationtitle",
@@ -106,6 +109,7 @@ def planted(store, monkeypatch):
         private_job("adzuna", "adzuna", "a1", "adzuna", private_only=True),
         private_job("student_list", "student_list_intern", "s1", "student"),
         private_job("email", "email_alerts", "m1", "email"),
+        private_job("hackernews_jobs", "hackernews_jobs", "h1", "forum", private_only=True),
         private_job("himalayas", "himalayas_india", ID_MARKERS[0], "remote", private_only=True),
         # A source nobody has listed yet is private as soon as its rows say so.
         job(

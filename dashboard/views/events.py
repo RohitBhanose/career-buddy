@@ -36,7 +36,7 @@ def read_filters(found: list[dict], today: date) -> list[dict]:
     sure = third.multiselect(
         "Confidence", [word for word in CONFIDENCE if any(e["confidence"] == word for e in found)]
     )
-    with fourth.popover("Filters", icon=":material/tune:", width="stretch"):
+    with fourth.popover("Filters", width="stretch"):
         countries = st.multiselect("Country", sorted({e["country"] for e in found if e["country"]}))
         watched = st.toggle("Watched companies only")
     days = PERIODS[period]

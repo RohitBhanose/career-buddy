@@ -26,7 +26,8 @@ from career_buddy.storage.store import Store, replace_file
 FIRST, DAILY, SORT = "first", "daily", "sort"
 AGAIN = "again"  # this file names the work that is asked for while other work is still running
 JOB_SOURCES = (
-    "Company job boards", "Student list", "Himalayas remote jobs", "Adzuna", "Job-alert emails",
+    "Company job boards", "Employers on Keka", "Student list", "Himalayas remote jobs", "Adzuna",
+    "Job-alert emails", "Hacker News jobs",
 )  # fmt: skip
 BEAT_SECONDS, SILENT_SECONDS = 2, 30  # a process that is silent this long was ended from outside
 

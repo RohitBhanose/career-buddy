@@ -29,12 +29,14 @@ from career_buddy.me import github, pdf, resume, skillset, tailor, vault, wordin
 from career_buddy.radar import forecast
 from career_buddy.radar import trends as radar
 from career_buddy.reports import common
-from career_buddy.sources import adzuna, email_alerts, himalayas, student_list
+from career_buddy.sources import adzuna, email_alerts, himalayas, hn_jobs, student_list
 from career_buddy.storage import rebuild
 from career_buddy.storage.store import Store
 
 PRIVATE_SOURCES = match.PRIVATE_SOURCES
-PRIVATE_RUNS = (adzuna.SOURCE, adzuna.CALL_COUNTER, email_alerts.FEED, himalayas.SOURCE, *student_list.LISTS)
+PRIVATE_RUNS = (
+    adzuna.SOURCE, adzuna.CALL_COUNTER, email_alerts.FEED, himalayas.SOURCE, hn_jobs.SOURCE, *student_list.LISTS,
+)  # fmt: skip
 _LOCK = threading.RLock()
 
 

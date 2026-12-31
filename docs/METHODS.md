@@ -151,8 +151,8 @@ Both readers were AI agents and saw headlines only. Numbers, countries and misse
 - **Our own job boards** get a separate panel: new postings in 28 days against the 28 days before, only for companies fetched
   successfully on at least 80% of days in both periods. Each company's first-day stock is left out, so this needs 51 days.
 - **Open to freshers:** the share of a role's open postings that are `eligible_now` or `eligible_later` for me. A role can be rising
-  and closed to beginners. Lists made for students (the student list, Himalayas searches) are left out because they would
-  inflate it.
+  and closed to beginners. Lists that are not a fair picture of the market (the student list, Himalayas searches, Adzuna,
+  job alerts, Hacker News posts and pasted posts) are left out because they would distort it.
 - **Indeed Hiring Lab** series are shown as published, in their own panel.
 - Sources are never merged into one score.
 

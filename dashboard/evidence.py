@@ -25,7 +25,7 @@ def upload_box(label: str) -> None:
 def github_box(current: str) -> None:
     with st.form("github", border=False):
         user = st.text_input("GitHub user name or link", value=current, placeholder="github.com/your-name")
-        pressed = st.form_submit_button("Read my GitHub", type="primary", icon=":material/code:")
+        pressed = st.form_submit_button("Read my GitHub", type="primary")
     if pressed:
         bar = st.progress(0.0, "Asking GitHub for your repositories")
         try:

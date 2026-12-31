@@ -12,10 +12,12 @@ from dashboard import ui
 
 WORDS = {
     "Company job boards": "Job boards of the companies on the watchlist",
+    "Employers on Keka": "Indian employers that use Keka",
     "Student list": "Internships and new-graduate jobs for students",
     "Himalayas remote jobs": "Remote jobs from Himalayas",
     "Adzuna": "Adzuna",
     "Job-alert emails": "Job-alert emails",
+    "Hacker News jobs": "Jobs posted on Hacker News",
     "Classify jobs": "Working out which ones fit you",
     "Rebuild database": "Putting your list together",
 }

@@ -70,8 +70,12 @@ The daily run asks for the last three days only and gives up after two refusals.
 |---|---|---|
 | Greenhouse, Lever, Ashby, SmartRecruiters, Workable | see `companies.yaml` in `config/fields/*/` | Public posting APIs. Lever at most one request a second, Workable one every six seconds |
 | Employers' own job feeds (`jobfeed`) | `https://<careers site>/sitemal.xml` | No key. A feed for Google's job search on sites that run on SAP SuccessFactors. robots.txt is read before each visit |
+| Boards beyond the watchlist (`more_boards`) | `config/boards_india.csv` | The same public APIs. On 31 December 2026, 10,956 boards were asked and 994 had a post in India from the last year, 13,871 posts in all. Only such posts are kept. Most addresses come from the [StoreSignal ATS job boards directory](https://github.com/storesignalhq/ats-job-boards), CC BY 4.0. `uv run buddy boards scan` looks for new ones |
+| Employers on Keka (`keka_boards`) | `https://<company>.keka.com/careers/api/jobs/default/active` | The address each careers page reads its jobs from. No key, not documented by Keka. robots.txt closes the site except `/careers/` and is read before each visit. One request every 0.4 seconds for all companies together |
 | Internship programmes | `config/internships.yaml` | Kept by hand from each organisation's own page, with the date of reading. Nothing is fetched by the app |
 | Himalayas | `https://himalayas.app/jobs/api/search` | Documented API without a key. Credit, unchanged link, no passing on. Private |
+| Job-alert emails | My own mailbox (IMAP, read-only), or files in `inbox/` | Only mails from the job sites named in `sources/mailbox.py`, of the last 14 days. Nothing in the mailbox is changed. Private |
+| Hacker News jobs | `https://hn.algolia.com/api/v1/items/{thread}` | Posts of the newest "Who is hiring?" thread that are in India or open worldwide. The words belong to their writers. Private |
 | Student list | `speedyapply/2027-AI-College-Jobs`: `INTERN_INTL.md`, `NEW_GRAD_INTL.md` | No licence file. Private |
 | Adzuna | `https://api.adzuna.com/v1/api/jobs/in/search/{page}` | Skipped: no key was provided. At most 25 calls a day. Private |
 | GDELT DOC API | `https://api.gdeltproject.org/api/v2/doc/doc` | At least 6 seconds between calls |
@@ -93,7 +97,24 @@ more names on the public Greenhouse, Lever, Ashby and SmartRecruiters APIs. 150 
 rest had few or no tech posts there, and about a dozen were dead or held only test posts. Sites whose robots.txt closes the feed are left
 alone, among them Ericsson, Infineon, Micron, Qualcomm, NVIDIA and Autodesk. HCLTech is left out for its size (decision 91).
 
-Not used: LinkedIn, Naukri, Internshala, Indeed and Glassdoor (their terms), PharmaTutor, PharmaBharat, Biotecnika and Workday sites (their terms, read
+**Looking for more listings, 31 December 2026.** Read before use, and what followed:
+
+| Service | What I found | Result |
+|---|---|---|
+| Keka | robots.txt allows `/careers/`; the [terms](https://www.keka.com/terms-and-conditions) say nothing about programs. 111 of 111 careers pages answered, with 3,076 posts | used |
+| Breezy | Its [terms](https://breezy.hr/policies/terms) (10 August 2026) forbid access "by any means other than our publicly supported interfaces", and I found no page that calls its feed one | not used |
+| BambooHR | Its [terms](https://www.bamboohr.com/legal/terms-of-service) forbid copying content with a robot | not used |
+| Amazon | robots.txt allows the job search, but I found no terms for amazon.jobs, and those of amazon.in forbid robots. 4 posts matched "intern" in India | not used |
+| Unstop | robots.txt allows a public address, but the page with the terms never showed its text, not even in a browser | by email only |
+| Workable, beyond the watchlist | 2 of 45 boards tried had a post in India, and the API wants six seconds between calls | not scanned |
+| Large lists of US internships | Simplify: 4 of 5,816 open posts in India. Vansh: 0 of 3,186 | not used |
+| Remotive, Remote OK, Jobicy, Arbeitnow | Free APIs that answered. No internship among the newest 100 posts each of Remote OK and Jobicy; Remotive had 9 jobs | not used |
+| Zoho Recruit | robots.txt allows the careers pages; no open feed of all jobs was found | not used |
+
+The first 111 names on Keka were taken from links in a public list of jobs in India on GitHub
+(`Paulie-Aditya/india-internships-and-fresher-jobs`, no licence file). Only the names of the careers sites were used, none of its listings.
+
+Not used: LinkedIn, Naukri, Internshala, Indeed and Glassdoor (their terms; their alerts can come by email), PharmaTutor, PharmaBharat, Biotecnika and Workday sites (their terms, read
 on 31 December 2026), the Science Academies' and the Indian Pharmacopoeia Commission's pages (they refused the request), Recruitee (needs a company token from February 2027),
 The Register (its robots.txt refuses unknown clients).
 

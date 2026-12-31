@@ -12,7 +12,8 @@ from career_buddy.text import clean_url, fold, normalise_title
 
 # Direct company boards are preferred over lists that point at them.
 SOURCE_PRIORITY = {"greenhouse": 0, "lever": 0, "ashby": 0, "smartrecruiters": 0, "recruitee": 0,
-                   "workable": 0, "jobfeed": 0, "himalayas": 1, "student_list": 2, "adzuna": 3, "email": 4}  # fmt: skip
+                   "workable": 0, "jobfeed": 0, "keka": 0, "himalayas": 1, "student_list": 2, "hackernews_jobs": 2,
+                   "adzuna": 3, "email": 4}  # fmt: skip
 TITLE_MIN, LOCATION_MIN, DESCRIPTION_MIN = 90.0, 60.0, 70.0
 
 

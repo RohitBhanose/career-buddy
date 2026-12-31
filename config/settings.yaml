@@ -18,6 +18,7 @@ http:
     hn.algolia.com: 0.5
     api.adzuna.com: 2.5
     himalayas.app: 2.0          # no key, so stay well below their limit
+    .keka.com: 0.4              # one line for all companies on Keka
 
 # What the browser helper does once an application is approved and every question is answered.
 apply:
@@ -25,6 +26,10 @@ apply:
 
 adzuna:
   daily_call_cap: 25
+
+# Job-alert emails. The address and its app password are in .env; the Preferences page adds them.
+mailbox:
+  server: null  # worked out from the address when it is a well-known provider
 
 jobs:
   inactive_after_days_open: 60

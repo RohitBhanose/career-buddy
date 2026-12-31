@@ -65,7 +65,7 @@ def render() -> None:
     busy = sorting()
     mine = data.profile()
     with st.container(key="setup"):
-        if st.button("Go through the setup again", icon=":material/restart_alt:", disabled=busy):
+        if st.button("Go through the setup again", disabled=busy):
             profile.go_again({"field": fields.active(), "method": method_version()})
             st.rerun()
         st.subheader("Your studies")
@@ -85,6 +85,8 @@ def render() -> None:
             ui.save(choose, "Saved.")
         st.subheader("More jobs in India")
         questions.more_jobs()
+        st.subheader("Job alerts by email")
+        questions.job_alerts()
         st.subheader("AI help")
         questions.ai_help()
 

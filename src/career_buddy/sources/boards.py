@@ -22,6 +22,11 @@ from career_buddy.models import FetchResult, Job
 BAD_DATA = (KeyError, TypeError, ValueError, AttributeError, IndexError, OverflowError)
 
 
+def feed_of(company: dict) -> str:
+    """What a board's snapshots are stored under: the company id, or its own name outside the watchlist."""
+    return company.get("feed") or company["id"]
+
+
 class BoardAdapter:
     """Base class for one job-board provider."""
 
@@ -62,7 +67,7 @@ class BoardAdapter:
         return row["id"]
 
     def job_id(self, company: dict, source_job_id: Any) -> str:
-        return f"{self.name}:{company['id']}:{source_job_id}"
+        return f"{self.name}:{feed_of(company)}:{source_job_id}"
 
     def keep_known(self, result: FetchResult, company: dict, row: Any, known_ids: set[str]) -> None:
         try:
@@ -77,7 +82,7 @@ class BoardAdapter:
         fields["source_job_id"] = str(fields["source_job_id"])
         return Job(
             source=self.name,
-            feed_id=company["id"],
+            feed_id=feed_of(company),
             company_id=company["id"],
             company_name=company["name"],
             **fields,
@@ -119,11 +124,13 @@ def adapters() -> dict[str, BoardAdapter]:
     from career_buddy.sources.ashby import Ashby
     from career_buddy.sources.greenhouse import Greenhouse
     from career_buddy.sources.jobfeed import JobFeed
+    from career_buddy.sources.keka import Keka
     from career_buddy.sources.lever import Lever
     from career_buddy.sources.smartrecruiters import SmartRecruiters
     from career_buddy.sources.workable import Workable
 
-    return {a.name: a for a in (Greenhouse(), Lever(), Ashby(), SmartRecruiters(), Workable(), JobFeed())}
+    known = (Greenhouse(), Lever(), Ashby(), SmartRecruiters(), Workable(), JobFeed(), Keka())
+    return {adapter.name: adapter for adapter in known}
 
 
 def iter_board_companies() -> Iterator[dict]:
@@ -131,3 +138,11 @@ def iter_board_companies() -> Iterator[dict]:
     for company in fields.companies():
         if company.get("active", True) and company.get("board"):
             yield company
+
+
+def board_name(feed: str) -> str:
+    """The name a company has at its job-board provider, which is often not the id used here."""
+    from career_buddy import directory  # it needs the adapters of this module
+
+    boards = [*iter_board_companies(), *directory.companies(("greenhouse",))]
+    return next((company["board"]["id"] for company in boards if feed_of(company) == feed), feed)

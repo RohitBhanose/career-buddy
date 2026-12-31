@@ -16,6 +16,7 @@ from urllib.parse import parse_qs, urlsplit
 from career_buddy import config
 from career_buddy.http import FetchError, PoliteClient
 from career_buddy.me import vault
+from career_buddy.sources.boards import board_name
 from career_buddy.text import fold, html_to_text, safe_url
 
 DETAILS, ANSWERS = "details.json", "answers.json"
@@ -157,14 +158,16 @@ def destination(job: dict[str, Any]) -> Destination:
     host, path = (parts.hostname or "").lower(), [p for p in parts.path.split("/") if p]
     if not url or host_matches(url, HANDS_OFF):
         return Destination("by_hand", url)
-    if job.get("source") == "greenhouse" and job.get("feed_id") and job.get("source_job_id"):
-        return _greenhouse(job["feed_id"], str(job["source_job_id"]))
     if host in ("job-boards.greenhouse.io", "boards.greenhouse.io"):
         if len(path) >= 3 and path[1] == "jobs" and path[2].isdigit():
             return _greenhouse(path[0], path[2])
         query = parse_qs(parts.query)
         if query.get("for") and query.get("token"):
             return _greenhouse(query["for"][0], query["token"][0])
+    if job.get("source") == "greenhouse" and job.get("feed_id") and job.get("source_job_id"):
+        return _greenhouse(
+            board_name(job["feed_id"]), str(job["source_job_id"])
+        )  # shown on the company's own site
     if host in ("jobs.lever.co", "jobs.eu.lever.co") and len(path) >= 2:
         return Destination("lever", f"https://{host}/{path[0]}/{path[1]}/apply", path[0], path[1], (host,))
     if host == "jobs.ashbyhq.com" and len(path) >= 2:

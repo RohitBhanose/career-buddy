@@ -55,7 +55,6 @@ searches:
     - backend developer intern
     - AI engineer fresher
     - software engineer fresher
-  himalayas: [engineer, developer, data, machine learning]
   gdelt: "(technology OR software OR startup)"
 
 left_out: []

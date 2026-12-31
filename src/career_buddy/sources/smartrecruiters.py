@@ -6,6 +6,7 @@ The list has no descriptions, so each posting we have not seen before needs one 
 from __future__ import annotations
 
 import logging
+from datetime import datetime
 from urllib.parse import urlencode
 
 from career_buddy.clock import to_utc_naive
@@ -39,7 +40,9 @@ class SmartRecruiters(BoardAdapter):
         base = f"https://api.smartrecruiters.com/v1/companies/{board['id']}/postings"
         result = FetchResult(ok=True)
         failures_in_a_row = 0
-        for posting_id, row in self.list_postings(base, board.get("filter") or {}, client).items():
+        for posting_id, row in self.list_postings(
+            base, board.get("filter") or {}, client, board.get("since")
+        ).items():
             job_id = self.job_id(company, posting_id)
             if job_id in known_ids:
                 result.open_ids.append(job_id)
@@ -57,8 +60,18 @@ class SmartRecruiters(BoardAdapter):
                     raise
         return checked(result)
 
-    def list_postings(self, base: str, filters: dict, client) -> dict[str, dict]:
-        """Every listed posting by id. A failed page raises, so half a list is never saved."""
+    def list_postings(
+        self, base: str, filters: dict, client, since: datetime | None = None
+    ) -> dict[str, dict]:
+        """Every listed posting by id. A failed page raises, so half a list is never saved.
+
+        With `since`, older postings are left out. The newest come first, so a page of old ones is the last one read.
+        """
+
+        def is_old(row: dict) -> bool:
+            released = to_utc_naive(row.get("releasedDate")) if since else None
+            return released is not None and released < since
+
         postings: dict[str, dict] = {}
         offset = 0
         while True:
@@ -69,9 +82,10 @@ class SmartRecruiters(BoardAdapter):
                 if offset < total:
                     raise ValueError(f"page at offset {offset} is empty but {total} postings exist")
                 return postings
-            postings.update({str(row["id"]): row for row in rows})
+            fresh = {str(row["id"]): row for row in rows if not is_old(row)}
+            postings.update(fresh)
             offset += len(rows)
-            if offset >= total:
+            if offset >= total or not fresh:
                 return postings
 
     def to_job(self, company: dict, row: dict) -> Job:

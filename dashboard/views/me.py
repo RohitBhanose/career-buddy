@@ -69,7 +69,6 @@ def standing(key: data.Stamp, mine: data.Me) -> None:
         return
     known = [role for role in found if role.asked]
     if known:
-        ui.skill_key()
         with st.container(key="list_standing"):
             for role in known:
                 standing_row(role)
@@ -252,7 +251,7 @@ def render() -> None:
         next_step(mine)
         standing(key, mine)
         skills_table(mine)
-        st.page_link("views/apply.py", label="Choose a job to apply to", icon=":material/arrow_forward:")
+        st.page_link("views/apply.py", label="Choose a job to apply to")
     with text:
         text_tab(mine)
     with details:

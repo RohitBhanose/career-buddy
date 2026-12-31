@@ -42,7 +42,7 @@ pages = [
 pages.append(st.Page(go_home, title=ui.PAGES[0][1], url_path=HOME, visibility="hidden"))
 page = st.navigation(pages, position="hidden")  # shell.py draws the menu, because it shows counts
 warning = data.ensure_current(patient=True)
-shell.side_menu(data.stamp(), page.title)
+shell.top_menu(data.stamp(), page.title)
 if warning:
     st.warning(warning)
 page.run()

@@ -30,14 +30,12 @@ def narrowing(key: data.Stamp, facts: dict) -> None:
     now = len(data.ranked(key))
     if key.public or not now:
         return
-    steps = [
-        (facts["open"], "open postings collected"),
-        (len(data.jobs(key)), f"are {fields.word()} roles"),
-        (now + len(data.ranked(key, "eligible_later")), "are open to you, now or later"),
-        (now, "you can apply for today"),
-    ]
+    open_to_me = now + len(data.ranked(key, "eligible_later"))
     with st.container(key="narrowing"):
-        st.markdown("\n".join(f"1. **{count:,}** {words}" for count, words in steps))
+        st.markdown(
+            f"Picked from **{facts['open']:,}** open postings. **{len(data.jobs(key)):,}** are {fields.word()} roles, "
+            f"and **{open_to_me:,}** of those are open to you now or later."
+        )
 
 
 def best_matches(key: data.Stamp, groups: list, facts: dict) -> None:
@@ -56,18 +54,17 @@ def best_matches(key: data.Stamp, groups: list, facts: dict) -> None:
                 "matches",
             )
             open_later(key)
-            st.page_link("views/jobs.py", label="Read them on the Jobs page", icon=":material/list:")
+            st.page_link("views/jobs.py", label="Read them on the Jobs page")
         return
     top_match(key, groups[0][0])
     if len(groups) > 1:
-        ui.skill_key()
         with st.container(key="list_matches"):
             for group in groups[1:TOP]:
                 best = group[0]
                 others = len(group) - 1
                 note = f"The same title is also open in {others} other places" if others else ""
-                ui.job_row(key, best.job, best, "today", note)
-    st.page_link("views/jobs.py", label="See every job and filter them", icon=":material/list:")
+                ui.job_row(key, best.job, best, "today", note, say_who=False)
+    st.page_link("views/jobs.py", label="See every job and filter them")
 
 
 def open_later(key: data.Stamp) -> None:
@@ -78,7 +75,7 @@ def open_later(key: data.Stamp) -> None:
     st.subheader("Open to you later")
     with st.container(key="list_later"):
         for group in found:
-            ui.job_row(key, group[0].job, group[0], "today")
+            ui.job_row(key, group[0].job, group[0], "today", say_who=False)
 
 
 def top_match(key: data.Stamp, best: match.ScoredJob) -> None:
@@ -87,16 +84,15 @@ def top_match(key: data.Stamp, best: match.ScoredJob) -> None:
     with st.container(key="feature"):
         with st.container(key="feature_score"):
             st.markdown(f"**{best.score.total:.0f}**  \nof 100")
-            st.progress(min(best.score.total / 100, 1.0))
         with st.container(key="feature_body"):
             st.header(ui.esc(job["title"], 120), anchor=False)
             st.markdown(ui.md(ui.place_line(job)))
-            st.markdown(ui.state(job, key.today).replace("  \n", " "))
+            st.markdown(ui.state_line(job, key.today))
             st.markdown(ui.skill_line(best, data.skill_distances(key)))
             with st.container(horizontal=True, vertical_alignment="center"):
-                if st.button("Read about this job", type="primary", icon=":material/arrow_forward:"):
+                if st.button("Read about this job", type="primary"):
                     ui.open_job(job["job_id"])
-                if st.button("Fit my resume to it", icon=":material/draft:"):
+                if st.button("Fit my resume to it"):
                     ui.open_application(job["job_id"])
 
 
@@ -109,7 +105,7 @@ def newest(key: data.Stamp, facts: dict) -> None:
     with st.container(key="list_newest"):
         for job in found:
             ui.job_row(key, job, None, "today")
-    st.page_link("views/jobs.py", label="See every job and filter them", icon=":material/list:")
+    st.page_link("views/jobs.py", label="See every job and filter them")
 
 
 def programmes(key: data.Stamp) -> None:
@@ -121,7 +117,7 @@ def programmes(key: data.Stamp) -> None:
     st.caption("You apply on their own pages. Check the dates and fees there first, because they can change.")
     with st.container(key="list_programmes"):
         for entry in [*found, *portals]:
-            until = f" · **Apply by {common.day(entry['last_date'])}**" if entry.get("last_date") else ""
+            until = f", **apply by {common.day(entry['last_date'])}**" if entry.get("last_date") else ""
             lines = [
                 f"**{md_link(entry['name'], entry['url'])}**, {ui.esc(entry['host'])}{until}",
                 *(ui.esc(entry[part]) for part in ("money", "when", "who") if entry.get(part)),
@@ -144,7 +140,7 @@ def this_week(key: data.Stamp) -> None:
             f"**{ui.esc(plan.gap.name)}**  \n"
             f"{plan.gap.postings} of {plan.gap.total} postings open to you ask for it."
         )
-        st.page_link("views/coach.py", label="See the plan", icon=":material/school:")
+        st.page_link("views/coach.py", label="See the plan")
 
 
 def make_it_mine() -> None:
@@ -155,7 +151,7 @@ def make_it_mine() -> None:
         st.markdown(
             "These matches use only the skills in your profile file. Add your resume and GitHub to improve them."
         )
-        st.page_link("views/me.py", label="Add my resume", icon=":material/upload_file:")
+        st.page_link("views/me.py", label="Add my resume")
 
 
 def deadlines(key: data.Stamp) -> None:
@@ -203,7 +199,7 @@ def news(key: data.Stamp) -> None:
             ui.event_brief(event)
         more = total - len(found)
         label = f"{more} more on Layoffs and hiring" if more else "All layoffs and hiring"
-        st.page_link("views/events.py", label=label, icon=":material/newspaper:")
+        st.page_link("views/events.py", label=label)
 
 
 def data_problems(facts: dict) -> None:
@@ -241,7 +237,7 @@ def new_day(key: data.Stamp) -> None:
         st.markdown(
             "**Today's jobs have not been read yet.** It takes a few minutes, and you can go on meanwhile."
         )
-        if st.button("Find new jobs", type="primary", icon=":material/refresh:"):
+        if st.button("Find new jobs", type="primary"):
             background.start(background.DAILY)
             st.rerun()
 

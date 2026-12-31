@@ -11,7 +11,7 @@ from datetime import datetime
 from typing import Any
 from urllib.parse import urlsplit
 
-from career_buddy import clock, fields
+from career_buddy import clock
 from career_buddy.http import FetchError, PoliteClient
 from career_buddy.ingest import Ingest, Saved
 from career_buddy.models import FetchResult, Job
@@ -24,14 +24,15 @@ SOURCE = "himalayas"
 CREDIT = "Himalayas (https://himalayas.app)"
 SEARCH = "https://himalayas.app/jobs/api/search"
 FEED = "himalayas_india"
-_ENTRY = {"seniority": "Entry-level", "country": "IN", "employment_type": "Full Time"}
-MAX_PAGES = 40
-
-
-def searches() -> list[dict[str, str]]:
-    """Every internship, and entry-level jobs that match the words of my field."""
-    words = fields.about()["searches"]["himalayas"]
-    return [{"employment_type": "Intern", "country": "IN"}, *(_ENTRY | {"q": word} for word in words)]
+# Every search is for jobs open to India, in any field and any kind of contract. The last two find beginners' jobs
+# that the employer gave no level.
+SEARCHES = (
+    {"employment_type": "Intern", "country": "IN"},
+    {"seniority": "Entry-level", "country": "IN"},
+    {"q": "trainee", "country": "IN"},
+    {"q": "fresher", "country": "IN"},
+)
+MAX_PAGES = 100  # of 20 jobs; the largest search had 34 on 31 December 2026
 
 
 def place(countries: list[str]) -> tuple[str, str | None]:
@@ -107,7 +108,7 @@ def fetch(client: PoliteClient, now: datetime, known: set[str] = frozenset()) ->
     jobs: dict[str, Job] = {}
     unread: set[str] = set()
     try:
-        rejected = sum(_search(client, search, now, jobs, unread) for search in searches())
+        rejected = sum(_search(client, search, now, jobs, unread) for search in SEARCHES)
     except FetchError as exc:
         return FetchResult(ok=False, status=exc.status, error=f"page failed: {exc}")
     except (LookupError, TypeError) as exc:

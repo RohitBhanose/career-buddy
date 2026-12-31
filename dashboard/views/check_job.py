@@ -23,7 +23,7 @@ def add_form(first: bool) -> None:
         place = left.text_input("Place (optional)", placeholder="Pune, India, or Remote")
         link = middle.text_input("Link (optional)", placeholder="https://")
         kind = right.selectbox("Kind", list(manual.KINDS), index=len(manual.KINDS) - 1)
-        pressed = st.form_submit_button("Check this job", type="primary", icon=":material/fact_check:")
+        pressed = st.form_submit_button("Check this job", type="primary")
     st.caption("The post stays on this computer. The site it came from is not contacted.")
     if pressed:
         added: list[str] = []
@@ -65,7 +65,6 @@ def results(key: data.Stamp, items: list) -> None:
                 "Remove this job",
                 key="remove_job",
                 type="tertiary",
-                icon=":material/delete:",
                 on_click=remove,
                 args=(chosen.job["job_id"],),
             )
@@ -85,7 +84,7 @@ def render() -> None:
     if not items or st.session_state.get("adding_job"):
         with st.container(key="card_add_job"):
             add_form(first=not items)
-    elif st.button("Check another job", type="primary", icon=":material/add:"):
+    elif st.button("Check another job", type="primary"):
         st.session_state["adding_job"] = True
         st.rerun()
     if items:

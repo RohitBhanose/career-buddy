@@ -8,7 +8,7 @@ import yaml
 from career_buddy import background, config, fields, pipeline
 from career_buddy.classify import requirements, roles, skills
 from career_buddy.me import profile
-from career_buddy.sources import boards, himalayas
+from career_buddy.sources import boards
 
 PACKS = ("computing", "pharmacy")
 
@@ -67,8 +67,6 @@ def test_only_pharmacy_is_experimental(buddy_home):
 def test_my_field_chooses_the_pack(pharmacist):
     assert fields.active() == "pharmacy" and fields.word() == "pharma"
     assert {c["id"] for c in boards.iter_board_companies()} >= {"abbvie", "eurofins", "ergomed"}
-    asked = {search["q"] for search in himalayas.searches() if "q" in search}
-    assert asked == set(fields.about("pharmacy")["searches"]["himalayas"])
     steps = [name for name, _ in pipeline.collect_steps(None, None, None)]
     assert "Company job boards" in steps and not set(steps) & set(fields.about()["left_out"])
 

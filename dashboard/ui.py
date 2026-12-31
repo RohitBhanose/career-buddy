@@ -56,7 +56,7 @@ EVENT_COLOURS = {
     "hiring_drive": "green",
     "office_opening": "green",
 }
-HAVE, LEARNING, MISSING = ":green[●]", ":green[◐]", ":gray[○]"
+HAVE, LEARNING, MISSING = "You have", "Learning", "Missing"
 MISSING_SHOWN = 5
 SCORE_PARTS = {
     "skills": ("Skills", match.SKILL_POINTS),
@@ -99,8 +99,8 @@ def sentence(text: str) -> str:
 
 
 def badge(text: str, colour: str) -> str:
-    """A coloured label. Only for our own fixed words, never for text from a post."""
-    return f":{colour}-badge[{text}]"
+    """A coloured word; yellow is drawn as a highlighter. Only for our own fixed words, never for text from a post."""
+    return f":yellow-background[{text}]" if colour == "yellow" else f":{colour}[{text}]"
 
 
 # --- Page pieces ---------------------------------------------------------------------------------
@@ -183,10 +183,13 @@ def age(job: dict, today: date) -> str:
     return f"{'Posted' if posted else 'First seen'} {when}"
 
 
-def state(job: dict, today: date) -> str:
-    """Whether I can apply, how old the post is and when it closes, one per line."""
+def state(job: dict, today: date, say_who: bool = True) -> str:
+    """Whether I can apply, how old the post is and when it closes, one per line.
+
+    Without `say_who` the first is left out, for lists whose heading says it for every row.
+    """
     lines = []
-    if job.get("eligibility"):
+    if say_who and job.get("eligibility"):
         colour = ELIGIBILITY_COLOURS.get(job["eligibility"], "gray")
         lines.append(badge(ELIGIBILITY_WORDS[job["eligibility"]], colour))
     lines.append(age(job, today))
@@ -197,26 +200,33 @@ def state(job: dict, today: date) -> str:
     return "  \n".join(line for line in lines if line)
 
 
+def state_line(job: dict, today: date) -> str:
+    """The same facts in one line. A highlighter stroke ends by itself, so no comma follows it."""
+    first, *others = state(job, today).split("  \n")
+    rest = ", ".join(fact[:1].lower() + fact[1:] for fact in others).replace("**Apply by", "**apply by")
+    return f"{first}{' ' if first.startswith(':yellow') else ', '}{rest}" if rest else first
+
+
 def skill_line(scored: match.ScoredJob, distances: dict[str, float]) -> str:
     """Every skill the post asks for that I have or am learning, then the first few I do not have."""
     if not scored.skills_read:
         return "No skills could be read from this post."
     matched = sorted(scored.score.matched, key=lambda skill: distances.get(skill, 1.0))
-    items = [
-        f"{HAVE if distances.get(skill) == 0.0 else LEARNING} {esc(match.skill_name(skill))}"
-        for skill in matched
-    ]
-    items += [f"{MISSING} {esc(match.skill_name(skill))}" for skill in scored.score.missing[:MISSING_SHOWN]]
-    more = len(scored.score.missing) - MISSING_SHOWN
-    if more > 0:
-        items.append(f":gray[and {more} more you do not have]")
-    return "\n".join(f"- {item}" for item in items)
+    have = [skill for skill in matched if distances.get(skill) == 0.0]
+    return skill_words(
+        have, [skill for skill in matched if skill not in have], scored.score.missing, MISSING_SHOWN
+    )
 
 
-def skill_key() -> None:
-    """What the three circles mean, once above a list."""
-    with st.container(key="glyphs"):
-        st.markdown(f"- {HAVE} you have it\n- {LEARNING} you are learning it\n- {MISSING} you do not have it")
+def skill_words(have: list[str], learning: list[str], missing: list[str], most: int | None = None) -> str:
+    """Skills in up to three groups, each named in words, with at most `most` missing ones."""
+    lines = []
+    for title, found in ((HAVE, have), (LEARNING, learning), (MISSING, missing)):
+        shown = found[:most] if title == MISSING else found
+        more = f" and {len(found) - len(shown)} more" if len(found) > len(shown) else ""
+        if found:
+            lines.append(f"- **{title}** {', '.join(esc(match.skill_name(skill)) for skill in shown)}{more}")
+    return "\n".join(lines)
 
 
 def wanted_line(job: dict) -> str:
@@ -233,11 +243,10 @@ def place_line(job: dict) -> str:
 
 
 def score_cell(scored: match.ScoredJob | None, where: str, job_id: str) -> None:
-    """The match out of 100, as a number and a bar."""
+    """The match out of 100. The stylesheet writes it in the margin of the page."""
     with st.container(key=f"score_{where}_{job_id}"):
         if scored:
             st.markdown(f"**{scored.score.total:.0f}**")
-            st.progress(min(scored.score.total / 100, 1.0))
 
 
 def fit_line(scored: match.ScoredJob, distances: dict[str, float]) -> str:
@@ -253,7 +262,14 @@ def open_job(job_id: str) -> None:
     st.switch_page("views/jobs.py", query_params={"job": job_id})
 
 
-def job_row(key: data.Stamp, job: dict, scored: match.ScoredJob | None, where: str, note: str = "") -> None:
+def job_row(
+    key: data.Stamp,
+    job: dict,
+    scored: match.ScoredJob | None,
+    where: str,
+    note: str = "",
+    say_who: bool = True,
+) -> None:
     """One posting across the page: score, title, whether I can apply and the skill fit.
 
     The whole row is a button that opens the job. `style.css` places the children by position, so there
@@ -266,7 +282,7 @@ def job_row(key: data.Stamp, job: dict, scored: match.ScoredJob | None, where: s
         if note:
             lines.append(note)
         st.markdown(md("  \n".join(lines)))
-        st.markdown(state(job, key.today))
+        st.markdown(state(job, key.today, say_who))
         st.markdown(skill_line(scored, data.skill_distances(key)) if scored else wanted_line(job))
         if st.button(f"Open {esc(job['title'], 100)}", key=f"open_{where}_{job['job_id']}"):
             open_job(job["job_id"])
@@ -281,7 +297,7 @@ def pick_row(key: data.Stamp, job: dict, scored: match.ScoredJob | None, where: 
     with st.container(key=f"{kind}_{where}_{job['job_id']}"):
         score_cell(scored, f"pick_{where}", job["job_id"])
         st.markdown(md(f"**{esc(job['title'], 90)}**  \n{place_line(job)}"))
-        facts = [state(job, key.today).replace("  \n", " ")]
+        facts = [state_line(job, key.today)]
         if scored:
             facts.append(fit_line(scored, data.skill_distances(key)))
         st.markdown("  \n".join(facts))
@@ -319,7 +335,7 @@ def job_detail(
     """Everything known about one posting. The reasons and the full text exist only in the private view."""
     with st.container(key=f"detail_head_{where}"):
         with st.container(horizontal=True, vertical_alignment="center", key=f"detail_top_{where}"):
-            st.markdown(state(job, key.today).replace("  \n", " "), width="content")
+            st.markdown(state_line(job, key.today), width="content")
             with st.container(horizontal=True, width="content", key=f"steps_{where}"):
                 step_buttons(ids, job["job_id"], where)
         st.header(esc(job["title"], 140), anchor=False)
@@ -329,11 +345,10 @@ def job_detail(
                 "Fit my resume to this job",
                 key=f"fit_{where}_{job['job_id']}",
                 type="primary",
-                icon=":material/draft:",
             ):
                 open_application(job["job_id"])
             if link := safe_url(job["url"]):
-                st.link_button("Open the post", link, icon=":material/open_in_new:")
+                st.link_button("Open the post", link)
             if not key.public:
                 track_button(key, job["job_id"], where)
     if scored:
@@ -375,15 +390,14 @@ def skill_groups(scored: match.ScoredJob, distances: dict[str, float]) -> None:
         return
     have = [skill for skill in scored.score.matched if distances.get(skill) == 0.0]
     learning = [skill for skill in scored.score.matched if skill not in have]
-    for title, mark, found in (
-        ("You have", HAVE, have),
-        ("You are learning", LEARNING, learning),
-        ("You do not have", MISSING, scored.score.missing),
-    ):
-        if found:
-            items = "\n".join(f"- {mark} {esc(match.skill_name(skill))}" for skill in found)
-            with st.container(key=f"chips_{title.replace(' ', '_').lower()}"):
-                st.markdown(f"### {title}\n{items}")
+    with st.container(key="skilltable"):
+        for title, found in (
+            ("You have", have),
+            ("You are learning", learning),
+            ("You do not have", scored.score.missing),
+        ):
+            if found:
+                st.markdown(f"**{title}**  \n{', '.join(esc(match.skill_name(skill)) for skill in found)}")
 
 
 STEP_GROUPS = (
@@ -422,11 +436,10 @@ def open_application(job_id: str) -> None:
 
 
 def skill_items(skills: list[tuple[str, str | None]]) -> str:
-    """Skills with their circles, as the list the stylesheet draws in one line."""
-    mark = {"have": HAVE, "learning": LEARNING}
-    return "\n".join(
-        f"- {mark.get(level, MISSING)} {esc(match.skill_name(skill))}" for skill, level in skills
-    )
+    """The same groups for skills that come with a level."""
+    groups = {level: [skill for skill, found in skills if found == level] for level in ("have", "learning")}
+    missing = [skill for skill, level in skills if level not in groups]
+    return skill_words(groups["have"], groups["learning"], missing)
 
 
 def track_button(key: data.Stamp, job_id: str, where: str) -> None:
@@ -437,7 +450,6 @@ def track_button(key: data.Stamp, job_id: str, where: str) -> None:
     st.button(
         "Track this job",
         key=f"track_{where}_{job_id}",
-        icon=":material/bookmark_add:",
         help="Saves it to your Applications page. Nothing is sent to the company.",
         on_click=save,
         args=(lambda: data.track_job(job_id), "Saved to Applications."),

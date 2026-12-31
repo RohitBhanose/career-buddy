@@ -13,8 +13,10 @@ LEVELS = {"problem": ("Problem", "orange"), "warning": ("Warning", "orange"), "i
 BOARD = "board:"
 
 CREDITS = (
-    "- Company job boards: the public posting APIs of Greenhouse, Lever, Ashby, SmartRecruiters and Workable. "
-    "Each posting links back to the company's page.\n"
+    "- Company job boards: the public posting APIs of Greenhouse, Lever, Ashby, SmartRecruiters and Workable, "
+    "the job feeds on employers' own sites and the careers pages on Keka. Each posting links back to the company's page.\n"
+    "- Addresses of most boards beyond the watchlist: [StoreSignal ATS job boards directory]"
+    "(https://github.com/storesignalhq/ats-job-boards), CC BY 4.0.\n"
     "- US layoff notices: [CanaryWhistle us-warn-layoffs]"
     "(https://huggingface.co/datasets/CanaryWhistle/us-warn-layoffs), CC BY 4.0. US only, may lag.\n"
     "- Market series: [Indeed Hiring Lab](https://github.com/hiring-lab), CC BY 4.0. India is not included.\n"
@@ -29,7 +31,8 @@ PRIVATE_CREDITS = (
     "figures from their listings.\n"
     "- [speedyapply student list](https://github.com/speedyapply/2027-AI-College-Jobs): no licence file, "
     "so private use only and never republished.\n"
-    "- Job-alert emails you save to `inbox/`: private, experimental."
+    f"- [Hacker News]({common.HACKER_NEWS_URL}) job posts: the words of their writers, so private.\n"
+    "- Job-alert emails from your mailbox or in `inbox/`: private, experimental."
 )
 
 

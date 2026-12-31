@@ -51,7 +51,7 @@ def read_filters(key: data.Stamp, found: list[dict]) -> tuple[data.JobFilter, st
             label_visibility="collapsed",
         )
         order = next(cells).selectbox("Order", [BEST, NEWEST], label_visibility="collapsed")
-    with next(cells).popover("Filters", icon=":material/tune:", width="stretch"):
+    with next(cells).popover("Filters", width="stretch"):
         roles, place, skills, companies = more_filters(found)
     chosen = [match.role_name(r) for r in roles] + [match.skill_name(s) for s in skills] + companies
     if place:

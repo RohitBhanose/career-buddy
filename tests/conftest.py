@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+from career_buddy import config
+
 REPO = Path(__file__).resolve().parents[1]
 
 
@@ -55,12 +57,14 @@ def default_field(request, monkeypatch):
 @pytest.fixture
 def buddy_home(tmp_path, monkeypatch) -> Path:
     """A throwaway project folder with the real config files, a made-up profile and no data."""
-    shutil.copytree(REPO / "config", tmp_path / "config", ignore=shutil.ignore_patterns("*.local.yaml"))
+    shutil.copytree(
+        REPO / "config", tmp_path / "config", ignore=shutil.ignore_patterns("*.local.yaml", "*.tmp")
+    )
     shutil.copy(REPO / "tests" / "fixtures" / "profile.yaml", tmp_path / "config" / "profile.yaml")
     (tmp_path / "data").mkdir()
     (tmp_path / "reports").mkdir()
     monkeypatch.setenv("BUDDY_HOME", str(tmp_path))
-    for name in ("ADZUNA_APP_ID", "ADZUNA_APP_KEY", "ANTHROPIC_API_KEY", "AI_API_KEY", "PUBLIC_MODE"):
+    for name in (*config.SECRET_NAMES, "PUBLIC_MODE"):
         monkeypatch.delenv(name, raising=False)
     return tmp_path
 

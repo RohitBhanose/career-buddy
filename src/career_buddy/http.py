@@ -79,7 +79,12 @@ class PoliteClient:
             transport=transport,
         )
 
+    def _queue(self, host: str) -> str:
+        """Hosts of one service wait in one line: the setting ".keka.com" covers every `<company>.keka.com`."""
+        return next((name for name in self._intervals if name[0] == "." and host.endswith(name)), host)
+
     def _take_turn(self, host: str) -> None:
+        host = self._queue(host)
         interval = self._intervals.get(host, self._default_interval)
         with self._lock:
             now = time.monotonic()
@@ -90,6 +95,7 @@ class PoliteClient:
 
     def _hold(self, host: str, seconds: float) -> None:
         """Keep every thread away from a host that asked for a pause, for at most two minutes."""
+        host = self._queue(host)
         with self._lock:
             until = time.monotonic() + min(seconds, MAX_WAIT_SECONDS)
             self._next_slot[host] = max(until, self._next_slot.get(host, 0.0))

@@ -13,7 +13,9 @@ import yaml
 # The same safe rules either way. The C one reads the skill dictionary ten times faster, when it is there.
 _SAFE = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
 _ROOT = Path(__file__).resolve().parents[2]  # worked out once: `home` is asked for thousands of times a page
-SECRET_NAMES = ("ADZUNA_APP_ID", "ADZUNA_APP_KEY", "ANTHROPIC_API_KEY", "AI_API_KEY")
+SECRET_NAMES = (
+    "ADZUNA_APP_ID", "ADZUNA_APP_KEY", "ANTHROPIC_API_KEY", "AI_API_KEY", "MAIL_ADDRESS", "MAIL_PASSWORD",
+)  # fmt: skip
 _STEP_NS = 1_000_000  # a millisecond, which every usual file system can tell apart
 LOCAL = "settings.local"  # choices made in the app, laid over settings.yaml and ignored by git
 
@@ -118,7 +120,7 @@ def save_secret(name: str, value: str | None) -> None:
     """Put a key into `.env`, or take it out with None. Every other line stays as it is."""
     if name not in SECRET_NAMES:
         raise KeyError(f"unknown secret {name}")
-    if value and not re.fullmatch(r"[A-Za-z0-9._~+/=:-]+", value):
+    if value and not re.fullmatch(r"[A-Za-z0-9._~+/=:@-]+", value):
         raise ValueError("A key has no spaces, quotes or special letters. Copy it again.")
     path = home() / ".env"
     lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []

@@ -57,9 +57,8 @@ searches:
     - pharmacist
     - medical coding fresher
     - B.Pharm intern
-  himalayas: [clinical, pharma, medical, regulatory]
   gdelt: "(pharma OR pharmaceutical OR biotech)"
 
 # Student lists, Hacker News and the Indeed series read here are about software jobs. The headcount
 # file holds technology companies.
-left_out: [Student list, Headcount, Hacker News, Indeed Hiring Lab]
+left_out: [Student list, Headcount, Hacker News, Hacker News jobs, Indeed Hiring Lab]
